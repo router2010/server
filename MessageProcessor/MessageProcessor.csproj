@@ -1,0 +1,295 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{421A44E2-D64F-4F22-937E-182F48AFE21F}</ProjectGuid>
+    <OutputType>Exe</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service</RootNamespace>
+    <AssemblyName>Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service</AssemblyName>
+    <TargetFrameworkVersion>v4.5.2</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <TargetFrameworkProfile />
+    <PublishUrl>publish\</PublishUrl>
+    <Install>true</Install>
+    <InstallFrom>Disk</InstallFrom>
+    <UpdateEnabled>false</UpdateEnabled>
+    <UpdateMode>Foreground</UpdateMode>
+    <UpdateInterval>7</UpdateInterval>
+    <UpdateIntervalUnits>Days</UpdateIntervalUnits>
+    <UpdatePeriodically>false</UpdatePeriodically>
+    <UpdateRequired>false</UpdateRequired>
+    <MapFileExtensions>true</MapFileExtensions>
+    <ApplicationRevision>0</ApplicationRevision>
+    <ApplicationVersion>1.0.0.%2a</ApplicationVersion>
+    <IsWebBootstrapper>false</IsWebBootstrapper>
+    <UseApplicationTrust>false</UseApplicationTrust>
+    <BootstrapperEnabled>true</BootstrapperEnabled>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <PlatformTarget>x64</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">
+    <DebugSymbols>true</DebugSymbols>
+    <OutputPath>bin\x64\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <DebugType>full</DebugType>
+    <PlatformTarget>x64</PlatformTarget>
+    <ErrorReport>prompt</ErrorReport>
+    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+    <Prefer32Bit>true</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">
+    <OutputPath>bin\x64\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>x64</PlatformTarget>
+    <ErrorReport>prompt</ErrorReport>
+    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Dapper">
+      <HintPath>..\packages\Dapper.1.42\lib\net45\Dapper.dll</HintPath>
+    </Reference>
+    <Reference Include="Dapper.Contrib">
+      <HintPath>..\packages\Dapper.Contrib.1.43\lib\net45\Dapper.Contrib.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>..\packages\Newtonsoft.Json.8.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Runtime.Caching" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Common\Constant.cs" />
+    <Compile Include="Common\Converter.cs" />
+    <Compile Include="Common\Cvi.cs" />
+    <Compile Include="Common\Encode.cs" />
+    <Compile Include="Common\Enum.cs" />
+    <Compile Include="Common\HsmCommand.cs" />
+    <Compile Include="Common\NewPinBlock.cs" />
+    <Compile Include="Common\Randomize.cs" />
+    <Compile Include="Common\ResponseCodes.cs" />
+    <Compile Include="Common\Tlv.cs" />
+    <Compile Include="Common\TlvObject.cs" />
+    <Compile Include="Config\FieldAttribute.cs" />
+    <Compile Include="Config\IsoMsgContainer.cs" />
+    <Compile Include="Domain\Cache\CacheManager.cs" />
+    <Compile Include="Domain\Dapper\Repository\HsmEnigma\HsmEnigmaRepository.cs" />
+    <Compile Include="Domain\Dapper\Repository\HsmEnigma\IHsmEnigmaRepository.cs" />
+    <Compile Include="Domain\Dapper\Repository\IRepository.cs" />
+    <Compile Include="Domain\Dapper\Repository\MerchantCategoryCodes\IMerchantCategoryCodesRepository.cs" />
+    <Compile Include="Domain\Dapper\Repository\MerchantCategoryCodes\MerchantCategoryCodesRepository.cs" />
+    <Compile Include="Domain\Dapper\Repository\ResponseCode\IResponseCodeRepository.cs" />
+    <Compile Include="Domain\Dapper\Repository\ResponseCode\ResponseCodeRepository.cs" />
+    <Compile Include="Domain\Dapper\Repository\Transaction\ITransactionRepository.cs" />
+    <Compile Include="Domain\Dapper\Repository\Transaction\Model\AuthorizationModel.cs" />
+    <Compile Include="Domain\Dapper\Repository\Transaction\Model\AuthorizationReversalModel.cs" />
+    <Compile Include="Domain\Dapper\Repository\Transaction\Model\BatchSettlementModel.cs" />
+    <Compile Include="Domain\Dapper\Repository\Transaction\Model\CardRestrictionsModel.cs" />
+    <Compile Include="Domain\Dapper\Repository\Transaction\Model\CardTransferModel.cs" />
+    <Compile Include="Domain\Dapper\Repository\Transaction\TransactionRepository.cs" />
+    <Compile Include="Domain\Dtos\AdditionalAmount.cs" />
+    <Compile Include="Domain\Dtos\AdditionalPrivateData.cs" />
+    <Compile Include="Domain\Dtos\AdviceReasonCode.cs" />
+    <Compile Include="Domain\Dtos\AdviceReversalCode.cs" />
+    <Compile Include="Domain\Dtos\BatchDetail.cs" />
+    <Compile Include="Domain\Dtos\CardDataDto.cs" />
+    <Compile Include="Domain\Dtos\HsmMessage.cs" />
+    <Compile Include="Domain\Dtos\HsmResponses.cs" />
+    <Compile Include="Domain\Dtos\Icc\ApplicationInterchangeProfile.cs" />
+    <Compile Include="Domain\Dtos\Icc\Cvm.cs" />
+    <Compile Include="Domain\Dtos\Icc\IccContainer.cs" />
+    <Compile Include="Domain\Dtos\Icc\TerminalCapability.cs" />
+    <Compile Include="Domain\Dtos\Icc\TerminalType.cs" />
+    <Compile Include="Domain\Dtos\Icc\Tvr.cs" />
+    <Compile Include="Domain\Dtos\MerchantLocation.cs" />
+    <Compile Include="Domain\Dtos\NationalPoinOfServiceCode.cs" />
+    <Compile Include="Domain\Dtos\OriginalData.cs" />
+    <Compile Include="Domain\Dtos\PosEntryMode.cs" />
+    <Compile Include="Domain\Dtos\ReversalReasonCode.cs" />
+    <Compile Include="Domain\Dtos\ServiceCode.cs" />
+    <Compile Include="Domain\Dtos\StarId.cs" />
+    <Compile Include="Domain\Dtos\TransactionDescription.cs" />
+    <Compile Include="Domain\ServiceEntity\ServiceEntityResponse.cs" />
+    <Compile Include="Domain\ServiceEntity\ServicePrimitiveResponse.cs" />
+    <Compile Include="Domain\Tables\CARD_STATUS_LOG.cs" />
+    <Compile Include="Domain\Tables\CARD_TRANSFER.cs" />
+    <Compile Include="Domain\Tables\ENIGMA_DEFAULT_KEYS.cs" />
+    <Compile Include="Domain\Tables\ENIGMA_DEFAULT_KEYS_LOG.cs" />
+    <Compile Include="Domain\Tables\AUTHORIZATION.cs" />
+    <Compile Include="Domain\Tables\AUTHORIZATION_EXTRA.cs" />
+    <Compile Include="Domain\Tables\AUTHORIZATION_PARAM.cs" />
+    <Compile Include="Domain\Tables\AUTHORIZATION_MONET.cs" />
+    <Compile Include="Domain\Tables\CARD_PIN_STATUS.cs" />
+    <Compile Include="Domain\Tables\CARDPRODUCT.cs" />
+    <Compile Include="Domain\Tables\CARD_EXTRA.cs" />
+    <Compile Include="Domain\Tables\CARD.cs" />
+    <Compile Include="Domain\Tables\MERCHANT.cs" />
+    <Compile Include="Domain\Tables\MERCHANT_CARDTYPE_PERMISSION.cs" />
+    <Compile Include="Domain\Tables\MERCHANT_CATEGORY_CODE.cs" />
+    <Compile Include="Domain\Tables\ENIGMA.cs" />
+    <Compile Include="Domain\Tables\FINANCIALINFO.cs" />
+    <Compile Include="Domain\Tables\HSMPARAM.cs" />
+    <Compile Include="Domain\Tables\NETWORK_MESSAGES.cs" />
+    <Compile Include="Domain\Tables\RECONCILIATION_MASTER.cs" />
+    <Compile Include="Domain\Tables\RESPONSE_CODES.cs" />
+    <Compile Include="Domain\UnitOfWork\IUnitOfWork.cs" />
+    <Compile Include="Domain\UnitOfWork\UnitOfWork.cs" />
+    <Compile Include="Exception\MessageParsingException.cs" />
+    <Compile Include="Exception\Model\ErrorModel.cs" />
+    <Compile Include="Extensions\BonusCalculator.cs" />
+    <Compile Include="Extensions\CipherUtility.cs" />
+    <Compile Include="Extensions\CommonExtensions.cs" />
+    <Compile Include="Extensions\CommonReflection.cs" />
+    <Compile Include="Extensions\Reflection\AuthorizationReflection.cs" />
+    <Compile Include="Extensions\Reflection\AuthorizationCardNetReflection.cs" />
+    <Compile Include="Extensions\Reflection\IsoMsgContainerReflection.cs" />
+    <Compile Include="FinancialProcessors\CardNet\CardActivationProcessor.cs" />
+    <Compile Include="FinancialProcessors\CardNet\CardLoadProcessor.cs" />
+    <Compile Include="FinancialProcessors\CardNet\CardTransferProcessor.cs" />
+    <Compile Include="FinancialProcessors\FactoryPattern\IGenerateProcessor.cs" />
+    <Compile Include="Model\AdministrativeModel\AdministrativeMessageResponse.cs" />
+    <Compile Include="Model\BaseModel\Request0500Base.cs" />
+    <Compile Include="Model\BaseModel\Response0510Base.cs" />
+    <Compile Include="Model\MessageModel\ReversalRequest.cs" />
+    <Compile Include="Model\Reconciliation\ReconciliationResponse.cs" />
+    <Compile Include="Model\Reconciliation\ReconciliationRequest.cs" />
+    <Compile Include="Processors\IProcessor.cs" />
+    <Compile Include="FinancialProcessors\FactoryPattern\Model\ProcessorModel.cs" />
+    <Compile Include="FinancialProcessors\FactoryPattern\ProcessorGenerator.cs" />
+    <Compile Include="FinancialProcessors\CardNet\InquiryProcessor.cs" />
+    <Compile Include="FinancialProcessors\MainProcessor.cs" />
+    <Compile Include="FinancialProcessors\CardNet\PurchaseProcessor.cs" />
+    <Compile Include="FinancialProcessors\CardNet\ReturnProcessor.cs" />
+    <Compile Include="FinancialProcessors\CardNet\ReversalProcessor.cs" />
+    <Compile Include="Helper\CommonHelper.cs" />
+    <Compile Include="Helper\CryptographyHelper.cs" />
+    <Compile Include="Helper\HsmMessagingHelper.cs" />
+    <Compile Include="Helper\IsoMessageHelper.cs" />
+    <Compile Include="Helper\MessageParserHelper.cs" />
+    <Compile Include="Helper\TlvHelper.cs" />
+    <Compile Include="Helper\TrackParseHelper.cs" />
+    <Compile Include="Hsm\HsmOperations\HsmOperations.cs" />
+    <Compile Include="Hsm\HsmProcessors\HsmProcessor.cs" />
+    <Compile Include="Hsm\HsmProcessors\IHsmProcessor.cs" />
+    <Compile Include="MessageListener.cs" />
+    <Compile Include="MessageListenerTest.cs" />
+    <Compile Include="MessageParser.cs" />
+    <Compile Include="Model\BaseModel\Request0200Base.cs" />
+    <Compile Include="Model\BaseModel\Response0210Base.cs" />
+    <Compile Include="Model\BaseModel\Response0430Base.cs" />
+    <Compile Include="Model\MessageModel\CardActivationRequest.cs" />
+    <Compile Include="Model\MessageModel\CardActivationResponse.cs" />
+    <Compile Include="Model\MessageModel\CardLoadRequest.cs" />
+    <Compile Include="Model\MessageModel\CardLoadResponse.cs" />
+    <Compile Include="Model\MessageModel\InquiryRequest.cs" />
+    <Compile Include="Model\MessageModel\InquiryResponse.cs" />
+    <Compile Include="Model\MessageModel\PurchaseRequest.cs" />
+    <Compile Include="Model\MessageModel\PurchaseResponse.cs" />
+    <Compile Include="Model\MessageModel\ReturnRequest.cs" />
+    <Compile Include="Model\MessageModel\ReturnResponse.cs" />
+    <Compile Include="Model\MessageModel\ReversalResponse.cs" />
+    <Compile Include="Model\RequestModel.cs" />
+    <Compile Include="Model\ResponseModel.cs" />
+    <Compile Include="Processors\ProcessorGenerator.cs" />
+    <Compile Include="Program.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Reconciliation\CardNet\BatchSettlementProcessor.cs" />
+    <Compile Include="Reconciliation\FactoryPattern\IGenerateProcessor.cs" />
+    <Compile Include="Reconciliation\FactoryPattern\Model\ProcessorModel.cs" />
+    <Compile Include="Reconciliation\FactoryPattern\ProcessorGenerator.cs" />
+    <Compile Include="Reconciliation\ReconciliationProcessor.cs" />
+    <Compile Include="ReturnOperations\CardActivationReturnProcessor.cs" />
+    <Compile Include="ReturnOperations\CardLoadReturnProcessor.cs" />
+    <Compile Include="ReturnOperations\FactoryPattern\IReturnProcessor.cs" />
+    <Compile Include="ReturnOperations\FactoryPattern\Model\ReturnModel.cs" />
+    <Compile Include="ReturnOperations\FactoryPattern\ReturnProcessorGenerator.cs" />
+    <Compile Include="ReturnOperations\PurchaseReturnProcessor.cs" />
+    <Compile Include="ReversalOperations\CardActivationReversalProcessor.cs" />
+    <Compile Include="ReversalOperations\CardLoadReversalProcessor.cs" />
+    <Compile Include="ReversalOperations\CashWithDrawalReversalProcessor.cs" />
+    <Compile Include="ReversalOperations\FactoryPattern\IReversalProcessor.cs" />
+    <Compile Include="ReversalOperations\FactoryPattern\Model\ReversalModel.cs" />
+    <Compile Include="ReversalOperations\FactoryPattern\ReversalProcessorGenerator.cs" />
+    <Compile Include="ReversalOperations\PaymentReversalProcessor.cs" />
+    <Compile Include="ReversalOperations\PurchaseReversalProcessor.cs" />
+    <Compile Include="ReversalOperations\ReturnReversalProcessor.cs" />
+    <Compile Include="Specifications\CardSpecifications\ValidCardExpiryDateSpecification.cs" />
+    <Compile Include="Specifications\CardSpecifications\ValidCardStatusSpecification.cs" />
+    <Compile Include="Specifications\CardTypeSpecifications\ValidCardProductStatusSpecification.cs" />
+    <Compile Include="Specifications\CardTypeSpecifications\ValidCardTypePrepaidStatusSpecification.cs" />
+    <Compile Include="Specifications\SpecificationPattern\AndSpecification.cs" />
+    <Compile Include="Specifications\SpecificationPattern\ISpecification.cs" />
+    <Compile Include="Specifications\SpecificationPattern\NotSpecification.cs" />
+    <Compile Include="Specifications\SpecificationPattern\OrSpecification.cs" />
+    <Compile Include="Specifications\SpecificationPattern\SpecificationExtensionMethods.cs" />
+    <Compile Include="Specifications\TerminalSpecifications\TerminalTypeSpecification.cs" />
+    <Compile Include="Validation\Model\ValidationErrorModel.cs" />
+    <Compile Include="Validation\ValidateRequestMessage.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Logger\Logger.csproj">
+      <Project>{B70D1FC0-05C3-4E13-98E2-8BDCD3A365C7}</Project>
+      <Name>Logger</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <BootstrapperPackage Include=".NETFramework,Version=v4.5.2">
+      <Visible>False</Visible>
+      <ProductName>Microsoft .NET Framework 4.5.2 %28x86 and x64%29</ProductName>
+      <Install>true</Install>
+    </BootstrapperPackage>
+    <BootstrapperPackage Include="Microsoft.Net.Framework.3.5.SP1">
+      <Visible>False</Visible>
+      <ProductName>.NET Framework 3.5 SP1</ProductName>
+      <Install>false</Install>
+    </BootstrapperPackage>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

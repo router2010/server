@@ -1,0 +1,598 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Common;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Config;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Helper;
+
+namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service
+{
+    public static class MessageParser
+    {
+        public static IsoMsgContainer ParseReceiveMessage(byte[] reqMessageBytes)
+        {
+            IsoMsgContainer isoMsgContainer = new IsoMsgContainer { Fields = new List<Iso8583Field>() };
+
+            long tempLong;
+            if (reqMessageBytes == null)
+            {
+                throw new System.Exception("Empty message");
+            }
+            if (reqMessageBytes.Length == 0)
+            {
+                throw new System.Exception("Empty message");
+            }
+            if (reqMessageBytes.Length < 10)
+            {
+                throw new System.Exception("Incomplete message");
+            }
+            byte tempByte = (byte)Math.DivRem(reqMessageBytes[0], 16, out tempLong);
+            isoMsgContainer.Mti.Version = (IsoVersion)tempByte;
+            isoMsgContainer.Mti.Class = (IsoClass)tempLong;
+
+            //Only Authorization, Financial and Reversal Operations are accepted
+            if (isoMsgContainer.Mti.Class != IsoClass.Authorization && isoMsgContainer.Mti.Class != IsoClass.Financial && isoMsgContainer.Mti.Class != IsoClass.Reversal && isoMsgContainer.Mti.Class != IsoClass.Reconciliation && isoMsgContainer.Mti.Class != IsoClass.Network)
+            {
+                throw new System.Exception(string.Format("Invalid MTI Class: {0}", isoMsgContainer.Mti.Class));
+            }
+
+            tempByte = (byte)Math.DivRem(reqMessageBytes[1], 16, out tempLong);
+            isoMsgContainer.Mti.Function = (IsoFunction)tempByte;
+
+            //Only Request,Advice Request are accepted.
+            //if (isoMsgContainer.Mti.Function != IsoFunction.Request && isoMsgContainer.Mti.Function != IsoFunction.Advice)
+            //{
+            //    throw new System.Exception(string.Format("Invalid MTI Function : {0}", isoMsgContainer.Mti.Function));
+            //}
+
+            isoMsgContainer.Mti.Origin = (IsoOrigin)tempLong;
+
+            //Only Acquirer Request and Repeat MTI Origins are accepted
+            //if (isoMsgContainer.Mti.Origin != IsoOrigin.Acquirer && isoMsgContainer.Mti.Origin != IsoOrigin.AcquirerRepeat)
+            //{
+            //    throw new System.Exception(string.Format("Invalid MTI Origin :{0}", isoMsgContainer.Mti.Origin));
+            //}
+
+            int offset = 2;
+            byte[] bitmapBytes = new byte[8];
+            Array.Copy(reqMessageBytes, offset, bitmapBytes, 0, 8);
+            BitArray tempBitArray = new BitArray(bitmapBytes);
+            BitArray bitmap = MessageParserHelper.ReverseBitArray(ref tempBitArray);
+            List<int> fieldList = new List<int>();
+            offset = 10;
+            if (bitmap[0]) //second bitmap is added to message, Caution: only primary and secondary bitmaps are supported!
+            {
+                if (reqMessageBytes.Length < offset)
+                {
+                    throw new System.Exception("Incomplete message (Bitmap 2)");
+                }
+                Array.Resize(ref bitmapBytes, 16);
+                Array.Copy(reqMessageBytes, 2, bitmapBytes, 0, 16);
+                tempBitArray = new BitArray(bitmapBytes);
+                bitmap = MessageParserHelper.ReverseBitArray(ref tempBitArray);
+
+                offset = 18;
+            }
+            ushort i = 1;
+            foreach (bool bitmapField in bitmap)
+            {
+                if (bitmapField)
+                {
+                    if (IsoMessageHelper.Iso8583StaticFields.All(t => t.Number != i))
+                    {
+                        //TODO: Add Log Message {not supported field ignore it and continue}
+                        //throw new MessageParsingException(string.Format("Unsupported Field:{0}", i));
+                        i++;
+                        continue;
+                    }
+                    fieldList.Add(i);
+                }
+                i++;
+            }
+
+            foreach (var fieldNumber in fieldList)
+            {
+                Iso8583Field tempField = IsoMessageHelper.Iso8583StaticFields.First(t => t.Number == fieldNumber);
+
+                tempField.Value = GetFieldValue(tempField.PropertyType, tempField.Format, ref offset, tempField.MaxLength, reqMessageBytes);
+
+                isoMsgContainer.Fields.Add(tempField);
+            }
+            isoMsgContainer.RequestHexMessage = MessageParserHelper.ByteArrayToHexString(reqMessageBytes, false);
+
+            return isoMsgContainer;
+        }
+
+        public static byte[] ParseSendMessage(Object response, ref IsoMsgContainer isoMsgContainer)
+        {
+            List<PropertyInfo> fieldInfos = (from member in response.GetType().GetProperties() select member).ToList();
+
+            List<int> sortedFieldList;
+            object propertyFieldValue;
+            isoMsgContainer.Sort();
+
+            byte[] resMessageBytes = new byte[5120];
+
+            //Prepare MTI
+            resMessageBytes[0] = (byte)((byte)isoMsgContainer.Mti.Version * 16 + (byte)isoMsgContainer.Mti.Class);
+            resMessageBytes[1] = (byte)((byte)(isoMsgContainer.Mti.Function + 1) * 16 + (byte)isoMsgContainer.Mti.Origin);
+
+            int offset = 2;
+
+            //Prepare Message Fields
+            Dictionary<int, object> fieldValues = new Dictionary<int, object>();
+            foreach (PropertyInfo fieldInfo in fieldInfos)
+            {
+                PropertyInfo property = response.GetType().GetProperty(fieldInfo.Name);
+                PropertyFieldAttribute attribute = fieldInfo.GetCustomAttributes(true).FirstOrDefault() as PropertyFieldAttribute;
+                if (property != null && attribute != null)
+                {
+                    propertyFieldValue = fieldInfo.GetValue(response);
+                    if (attribute.Condition == PropertyCondition.Mandatory && (propertyFieldValue != null && !object.Equals(propertyFieldValue, GetDefaultValue(property.PropertyType))))
+                    {
+                        fieldValues.Add(attribute.Seq, Converter.GetObjectValue(property.PropertyType, propertyFieldValue, attribute));
+                    }
+                    if ((attribute.Condition == PropertyCondition.Conditional || attribute.Condition == PropertyCondition.Optional) && (propertyFieldValue != null && !object.Equals(propertyFieldValue, GetDefaultValue(property.PropertyType))))
+                    {
+                        var value = Converter.GetObjectValue(property.PropertyType, propertyFieldValue, attribute);
+                        if (value != null)
+                            fieldValues.Add(attribute.Seq, value);
+                    }
+                }
+            }
+
+            //Prepare Bitmap
+            byte[] bitmap = GetBitMap(fieldValues, out sortedFieldList);
+            Array.Copy(bitmap, 0, resMessageBytes, offset, bitmap.Length);
+
+            offset += bitmap.Length;
+
+            foreach (var item in sortedFieldList)
+            {
+                //add to message
+                propertyFieldValue = fieldValues[item];
+
+                byte[] propertyFieldByteValue = GetFieldValue(propertyFieldValue, IsoMessageHelper.Iso8583StaticFields.Single(r => r.Number == item));
+
+                Array.Copy(propertyFieldByteValue, 0, resMessageBytes, offset, propertyFieldByteValue.Length);
+
+                offset += propertyFieldByteValue.Length;
+            }
+
+            Array.Resize(ref resMessageBytes, offset);
+
+            isoMsgContainer.ResponseHexMessage = MessageParserHelper.ByteArrayToHexString(resMessageBytes, false);
+
+            return resMessageBytes;
+        }
+        private static object GetDefaultValue(Type t)
+        {
+            if (t.IsValueType)
+                return Activator.CreateInstance(t);
+
+            return null;
+        }
+        private static byte[] GetFieldValue(object value, Iso8583Field baseIso8583Field)
+        {
+            byte[] fieldValue = null;
+            int fieldByteLength = (int)Math.Round((decimal)baseIso8583Field.MaxLength / 2, MidpointRounding.AwayFromZero);
+            byte[] variableFieldMsgLength = new byte[1];
+            int fieldLength;
+            byte[] _fieldValue;
+
+            if (baseIso8583Field.PropertyType == PropertyType.LLLV && baseIso8583Field.MaxLength <= 255)
+                baseIso8583Field.PropertyType = PropertyType.LLV;
+
+            switch (baseIso8583Field.PropertyType)
+            {
+                case PropertyType.AN:
+                case PropertyType.ANS:
+                case PropertyType.NS:
+
+                    value = value.ToString().PadLeft((int)(baseIso8583Field.MaxLength - value.ToString().Length), ' ');
+                    Array.Resize(ref fieldValue, value.ToString().Length);
+                    fieldValue = Encoding.Default.GetBytes(value.ToString());
+                    break;
+                case PropertyType.Byte:
+                    //Array.Resize(ref fieldValue, fieldByteLength);
+                    //fieldValue = MessageParserHelper.HexStr2ByteArray(MessageParserHelper.ArrangeOddValue(value, (int)isoField.MaxLength));
+                    Array.Resize(ref fieldValue, fieldByteLength);
+                    byte[] t = (byte[])value;
+                    fieldValue = MessageParserHelper.HexStr2ByteArray(MessageParserHelper.ByteArrayToHexString(t, false));
+                    break;
+
+                case PropertyType.NP:
+                    Array.Resize(ref fieldValue, fieldByteLength);
+                    fieldValue = MessageParserHelper.HexStr2ByteArray(MessageParserHelper.ArrangeOddValue(value, (int)baseIso8583Field.MaxLength));
+                    break;
+
+                case PropertyType.X:
+                    fieldByteLength = (int)baseIso8583Field.MaxLength + 1;
+                    Array.Resize(ref fieldValue, fieldByteLength);
+                    if (int.Parse(value.ToString()) < 0)
+                    {
+                        value = value.ToString().Substring(1, value.ToString().Length - 1);
+                        byte[] currencySign = { 0x44 };
+                        Array.Copy(currencySign, 0, fieldValue, 0, 1);
+                        byte[] val = Encoding.Default.GetBytes(MessageParserHelper.ArrangeOddValue(value, (int)baseIso8583Field.MaxLength)); //MessageParserHelper.HexStr2ByteArray(MessageParserHelper.ArrangeOddValue(value, (int)baseIso8583Field.MaxLength));
+                        Array.Copy(val, 0, fieldValue, 1, val.Length);
+                    }
+                    else
+                    {
+                        value = value.ToString().Substring(1, value.ToString().Length - 1);
+                        byte[] currencySign = { 0x43 };
+                        Array.Copy(currencySign, 0, fieldValue, 0, 1);
+                        byte[] val = Encoding.Default.GetBytes(MessageParserHelper.ArrangeOddValue(value, (int)baseIso8583Field.MaxLength)); //MessageParserHelper.HexStr2ByteArray(MessageParserHelper.ArrangeOddValue(value, (int)baseIso8583Field.MaxLength));
+                        Array.Copy(val, 0, fieldValue, 1, val.Length);
+                    }
+
+                    break;
+
+                case PropertyType.LLV:
+                    fieldLength = value.ToString().Length;
+
+                    if (baseIso8583Field.Format == FieldFormat.Numeric)
+                    {
+                        fieldByteLength = (int)Math.Round((decimal)fieldLength / 2, MidpointRounding.AwayFromZero);
+                        variableFieldMsgLength[0] = (byte)fieldLength;
+                        Array.Resize(ref fieldValue, fieldByteLength + 1);
+                        Array.Copy(variableFieldMsgLength, 0, fieldValue, 0, 1);
+                        _fieldValue = MessageParserHelper.HexStr2ByteArray(MessageParserHelper.ArrangeOddValue(value, 1));
+                        Array.Copy(_fieldValue, 0, fieldValue, 1, fieldByteLength);
+                    }
+                    else if (baseIso8583Field.Format == FieldFormat.Byte)
+                    {
+                        _fieldValue = MessageParserHelper.HexStr2ByteArray(MessageParserHelper.ArrangeOddValue(value, 1));
+                        fieldByteLength = _fieldValue.Length;
+                        variableFieldMsgLength[0] = (byte)fieldByteLength; //MessageParserHelper.HexStr2ByteArray((fieldLength.ToString("X2")))[0];
+                        Array.Resize(ref fieldValue, fieldByteLength + 1);
+                        Array.Copy(variableFieldMsgLength, 0, fieldValue, 0, 1);
+                        Array.Copy(_fieldValue, 0, fieldValue, 1, fieldByteLength);
+                    }
+                    else
+                    {
+                        variableFieldMsgLength[0] = (byte)fieldLength;
+                        Array.Resize(ref fieldValue, fieldLength + 1);
+                        Array.Copy(variableFieldMsgLength, 0, fieldValue, 0, 1);
+                        _fieldValue = Encoding.Default.GetBytes(value.ToString());
+                        Array.Copy(_fieldValue, 0, fieldValue, 1, fieldLength);
+                    }
+                    break;
+
+                case PropertyType.LLLV:
+
+                    Array.Resize(ref variableFieldMsgLength, 2);
+                    fieldLength = value.ToString().Length;
+                    //variableFieldMsgLength = MessageParserHelper.HexStr2ByteArray(fieldLength.ToString().PadLeft(4, '0'));
+                    variableFieldMsgLength = MessageParserHelper.HexStringToByteArray(fieldLength.ToString("X4"), false);
+                    //MessageParserHelper.HexStringToByteArray(fieldLength.ToString().PadLeft(4, '0'),false);
+
+                    if (baseIso8583Field.Format == FieldFormat.Numeric)
+                    {
+                        fieldByteLength = (int)Math.Round((decimal)fieldLength / 2, MidpointRounding.AwayFromZero);
+                        Array.Resize(ref fieldValue, fieldByteLength + 2);
+                        Array.Copy(variableFieldMsgLength, 0, fieldValue, 0, 2);
+
+                        _fieldValue = MessageParserHelper.HexStr2ByteArray(MessageParserHelper.ArrangeOddValue(value, 0));
+                        Array.Copy(_fieldValue, 0, fieldValue, 2, fieldByteLength);
+                        //Array.Resize(ref fieldValue, fieldByteLength + 2);
+                        //Array.Copy(variableFieldMsgLength, 0, fieldValue, 0, 2);
+
+                        //fieldByteLength = (int)Math.Round((decimal)fieldLength / 2, MidpointRounding.AwayFromZero);
+                        //_fieldValue = MessageParserHelper.HexStr2ByteArray(MessageParserHelper.ArrangeOddValue(value, 0));
+                        //Array.Copy(_fieldValue, 0, fieldValue, 2, fieldByteLength);
+                    }
+                    else if (baseIso8583Field.Format == FieldFormat.Byte)
+                    {
+                        _fieldValue = MessageParserHelper.HexStr2ByteArray(MessageParserHelper.ArrangeOddValue(value, 0));
+                        fieldByteLength = _fieldValue.Length;
+                        Array.Resize(ref fieldValue, fieldByteLength + 2);
+                        Array.Copy(variableFieldMsgLength, 0, fieldValue, 0, 2);
+                        Array.Copy(_fieldValue, 0, fieldValue, 2, fieldByteLength);
+                    }
+                    else
+                    {
+                        Array.Resize(ref fieldValue, fieldLength + 2);
+                        _fieldValue = Encoding.Default.GetBytes(value.ToString());
+                        //variableFieldMsgLength = MessageParserHelper.HexStr2ByteArray(_fieldValue.Length.ToString().PadLeft(4, '0'));
+                        variableFieldMsgLength = MessageParserHelper.HexStringToByteArray(_fieldValue.Length.ToString("X4"), false);
+                        Array.Copy(variableFieldMsgLength, 0, fieldValue, 0, 2);
+                        Array.Copy(_fieldValue, 0, fieldValue, 2, fieldLength);
+                        //Array.Resize(ref fieldValue, fieldLength + 2);
+                        //Array.Copy(variableFieldMsgLength, 0, fieldValue, 0, 2);
+
+                        //_fieldValue = Encoding.Default.GetBytes(value.ToString());
+                        //Array.Copy(_fieldValue, 0, fieldValue, 2, fieldLength);
+                    }
+                    break;
+            }
+
+            return fieldValue;
+        }
+        private static byte[] GetBitMap(Dictionary<int, object> fieldValues, out List<int> sortedFieldList)
+        {
+            int maxFieldNumber = 0;
+            byte[] bitmap = new byte[8];
+            bool hasSecondaryBitMap = false;
+            BitArray primaryBitArray = new BitArray(64);
+            BitArray secondaryBitArray = new BitArray(64);
+            sortedFieldList = new List<int>();
+
+            foreach (var item in fieldValues)
+            {
+                var fieldId = item.Key;
+                sortedFieldList.Add(fieldId);
+
+                if (fieldId > maxFieldNumber)
+                    maxFieldNumber = fieldId;
+            }
+            sortedFieldList.Sort();
+
+            int i = 0;
+            primaryBitArray[0] = false;
+            for (int j = 1; j <= 127; j++)
+            {
+                if (j <= 63)
+                {
+                    if (sortedFieldList.Contains(j + 1))
+                    {
+                        primaryBitArray[j] = true;
+                    }
+                    else
+                    {
+                        primaryBitArray[j] = false;
+                    }
+                }
+                else
+                {
+                    if (sortedFieldList.Contains(j + 1))
+                    {
+                        hasSecondaryBitMap = true;
+                        primaryBitArray[0] = true;
+
+                        secondaryBitArray[i] = true;
+                    }
+                    else
+                    {
+                        secondaryBitArray[i] = false;
+                    }
+                    i++;
+                }
+            }
+
+            if (hasSecondaryBitMap)
+                Array.Resize(ref bitmap, 16);
+
+            BitArray tempPrimaryBitmap = MessageParserHelper.ReverseBitArray(ref primaryBitArray);
+            tempPrimaryBitmap.CopyTo(bitmap, 0);
+
+            if (hasSecondaryBitMap)
+            {
+                tempPrimaryBitmap = MessageParserHelper.ReverseBitArray(ref secondaryBitArray);
+                tempPrimaryBitmap.CopyTo(bitmap, 8);
+            }
+
+            return bitmap;
+        }
+        private static object GetFieldValue(PropertyType propertyType, FieldFormat fieldFormat, ref int offset, uint fieldMaxLength, byte[] message)
+        {
+            object fieldValue = null;
+            ushort fieldByteLength = (ushort)Math.Round((decimal)fieldMaxLength / 2, MidpointRounding.AwayFromZero);
+            byte[] fieldByte = new byte[fieldByteLength];
+            byte[] variableFieldMsgLength = new byte[1];
+            byte[] currencySign = new byte[1];
+            int dataLenght;
+
+            if (propertyType == PropertyType.LLLV && fieldMaxLength <= 255)
+                propertyType = PropertyType.LLV;
+
+            switch (propertyType)
+            {
+                case PropertyType.AN:
+                case PropertyType.ANS:
+                case PropertyType.NS:
+                    fieldByteLength = (ushort)fieldMaxLength;
+                    fieldValue = Encoding.Default.GetString(message, offset, fieldByteLength);
+                    offset += fieldByteLength;
+                    break;
+                case PropertyType.Byte:
+                    Array.Resize(ref fieldByte, (int)fieldMaxLength);
+                    Array.Copy(message, offset, fieldByte, 0, fieldMaxLength);
+                    fieldValue = fieldByte;
+                    offset += (int)fieldMaxLength;
+                    break;
+
+                case PropertyType.NP:
+                    Array.Copy(message, offset, fieldByte, 0, fieldByteLength);
+                    fieldValue = MessageParserHelper.HexToString(ref fieldByte, 0, fieldByteLength, false);
+
+                    if ((fieldMaxLength % 2) != 0)
+                        fieldValue = fieldValue.ToString().Substring(1, fieldValue.ToString().Length - 1);
+
+                    offset += fieldByteLength;
+                    break;
+
+                case PropertyType.X:
+                    Array.Copy(message, offset, currencySign, 0, 1);
+                    offset += 1;
+                    fieldByteLength = (ushort)fieldMaxLength;
+                    //Array.Copy(message, offset, fieldByte, 0, fieldByteLength);
+                    //fieldValue = MessageParserHelper.HexToString(ref fieldByte, 0, fieldByteLength, false);
+                    fieldValue = Encoding.Default.GetString(message, offset, fieldByteLength);
+                    if (Encoding.Default.GetString(currencySign) == "D")
+                        fieldValue = string.Format("-{0}", fieldValue);
+
+                    offset += fieldByteLength;
+
+                    break;
+
+                case PropertyType.LLV:
+                    Array.Copy(message, offset, variableFieldMsgLength, 0, 1);
+                    dataLenght = int.Parse(variableFieldMsgLength[0].ToString());
+                    //dataLenght = int.Parse((variableFieldMsgLength[0] >> 4 & 0x0F).ToString() + (variableFieldMsgLength[0] & 0x0F).ToString());
+
+                    if (fieldFormat == FieldFormat.Numeric)
+                    {
+                        fieldByteLength = (ushort)Math.Round((decimal)dataLenght / 2, MidpointRounding.AwayFromZero);
+                        Array.Resize(ref fieldByte, fieldByteLength);
+                        Array.Copy(message, offset + 1, fieldByte, 0, fieldByteLength);
+
+                        fieldValue = MessageParserHelper.ByteArrayToHexString(fieldByte, false);
+
+                        offset += fieldByteLength + 1;
+                    }
+                    else if (fieldFormat == FieldFormat.Byte)
+                    {
+                        Array.Resize(ref fieldByte, dataLenght);
+                        Array.Copy(message, offset + 1, fieldByte, 0, dataLenght);
+
+                        fieldValue = fieldByte;
+
+                        offset += dataLenght + 1;
+                    }
+                    else if (fieldFormat == FieldFormat.NumericSpecial || fieldFormat == FieldFormat.AlphaNumeric || fieldFormat == FieldFormat.AlphaNumericSpecial)
+                    {
+                        Array.Resize(ref fieldByte, dataLenght);
+                        Array.Copy(message, offset + 1, fieldByte, 0, dataLenght);
+
+                        fieldValue = Encoding.Default.GetString(message, offset + 1, dataLenght);
+
+                        offset += dataLenght + 1;
+                    }
+
+                    break;
+
+                case PropertyType.LLLV:
+                    Array.Resize(ref variableFieldMsgLength, 2);
+                    Array.Copy(message, offset, variableFieldMsgLength, 0, 2);
+                    if (BitConverter.IsLittleEndian)
+                        Array.Reverse(variableFieldMsgLength);
+
+                    dataLenght = BitConverter.ToInt16(variableFieldMsgLength, 0);
+
+
+                    Array.Resize(ref fieldByte, dataLenght);
+                    Array.Copy(message, offset + 2, fieldByte, 0, dataLenght);
+
+                    if (fieldFormat == FieldFormat.Numeric)
+                    {
+                        fieldValue = MessageParserHelper.HexToString(ref fieldByte, 0, (ushort)(dataLenght * 2), false);
+                    }
+                    else if (fieldFormat == FieldFormat.NumericSpecial || fieldFormat == FieldFormat.AlphaNumericSpecial || fieldFormat == FieldFormat.AlphaNumeric)
+                    {
+                        fieldValue = Encoding.Default.GetString(message, offset + 2, dataLenght);
+                    }
+
+                    offset += dataLenght + 2;
+
+                    break;
+            }
+
+            return fieldValue;
+        }
+
+        #region TEST
+
+        public static byte[] ParseSendMessageTEST(ref IsoMsgContainer isoMsgContainer)
+        {
+            object propertyFieldValue;
+            isoMsgContainer.Sort();
+
+            byte[] resMessageBytes = new byte[5120];
+
+            //Prepare MTI
+            resMessageBytes[0] = (byte)(((byte)isoMsgContainer.Mti.Version * 16) + (byte)isoMsgContainer.Mti.Class);
+            resMessageBytes[1] = (byte)(((byte)isoMsgContainer.Mti.Function * 16) + (byte)isoMsgContainer.Mti.Origin);
+            int offset = 2;
+
+            //Prepare Bitmap
+            byte[] bitmap = GetBitMapTEST(isoMsgContainer);
+            Array.Copy(bitmap, 0, resMessageBytes, offset, bitmap.Length);
+
+            offset += bitmap.Length;
+
+            //Prepare Message Fields
+            foreach (var isoField in isoMsgContainer.Fields)
+            {
+                if (isoField.Value != null)
+                {
+                    //add to message
+                    propertyFieldValue = isoField.Value;
+
+                    byte[] _propertyFieldByteValue = GetFieldValue(propertyFieldValue, IsoMessageHelper.Iso8583StaticFields.Single(r => r.Number == isoField.Number));
+
+                    Array.Copy(_propertyFieldByteValue, 0, resMessageBytes, offset, _propertyFieldByteValue.Length);
+
+                    offset += _propertyFieldByteValue.Length;
+                }
+            }
+
+            Array.Resize(ref resMessageBytes, offset);
+
+            isoMsgContainer.RequestHexMessage = MessageParserHelper.ByteArrayToHexString(resMessageBytes, false);
+
+            return resMessageBytes;
+        }
+
+        private static byte[] GetBitMapTEST(IsoMsgContainer isoMsgContainer)
+        {
+            byte[] bitmap = new byte[8];
+            bool hasSecondaryBitMap = false;
+            BitArray primaryBitArray = new BitArray(64);
+            BitArray secondaryBitArray = new BitArray(64);
+
+            isoMsgContainer.Sort();
+
+            int i = 0;
+            primaryBitArray[0] = false;
+            for (int j = 1; j <= 127; j++)
+            {
+                if (j <= 63)
+                {
+                    if (isoMsgContainer.Fields.Any(t => t.Number == j + 1))
+                    {
+                        primaryBitArray[j] = true;
+                    }
+                    else
+                    {
+                        primaryBitArray[j] = false;
+                    }
+                }
+                else
+                {
+                    hasSecondaryBitMap = true;
+                    primaryBitArray[0] = true;
+
+                    if (isoMsgContainer.Fields.Any(t => t.Number == j + 1))
+                    {
+                        secondaryBitArray[i] = true;
+                    }
+                    else
+                    {
+                        secondaryBitArray[i] = false;
+                    }
+                    i++;
+                }
+            }
+
+            if (hasSecondaryBitMap)
+                Array.Resize(ref bitmap, 16);
+
+            BitArray tempPrimaryBitmap = MessageParserHelper.ReverseBitArray(ref primaryBitArray);
+            tempPrimaryBitmap.CopyTo(bitmap, 0);
+
+            if (hasSecondaryBitMap)
+            {
+                tempPrimaryBitmap = MessageParserHelper.ReverseBitArray(ref secondaryBitArray);
+                tempPrimaryBitmap.CopyTo(bitmap, 8);
+            }
+
+            return bitmap;
+        }
+
+        #endregion
+    }
+}

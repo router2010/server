@@ -1,0 +1,64 @@
+variables:
+  solution: Verisoft.Slovakia.AuthorizationServer.sln
+  projectPath: Broker
+  project: Broker/Broker.csproj
+  output: C:\output\%CI_PROJECT_NAMESPACE%\%CI_PROJECT_NAME%\%CI_ENVIRONMENT_SLUG%\%CI_COMMIT_TAG%
+  #output: ..\..\deploy\\"%CI_ENVIRONMENT_SLUG%"\\"%CI_COMMIT_TAG%"
+  artifact: deploy/"%CI_ENVIRONMENT_SLUG%"/"%CI_COMMIT_TAG%"
+  msbuild: C:\Program Files (x86)\MSBuild\14.0\Bin\MSBuild.exe
+  nuget: C:\NuGet\nuget.exe
+  nunit: C:\NUnit\NUnit.Framework-3.7.0\bin\net-4.5\nunitlite-runner.exe
+
+stages:
+  - build
+  - deploy staging
+  - deploy production
+
+before_script:
+  - echo Setting encoding...
+  - echo %solution%
+  - echo Restoring NuGet packages...
+  - 'nuget restore "%solution%"'
+
+build:
+ stage: build
+ script:
+  - cmd.exe /C " "%msbuild%" /p:Configuration=Release /t:Clean;Build %solution% " && exit %%ERRORLEVEL%%
+ only:
+   - master
+   
+deploy_staging:
+  stage: deploy staging
+  only:
+    - tags
+  dependencies:
+    - build
+  script:
+  - echo Deploying Staging...
+  - cmd.exe /C " "%msbuild%" "%project%" /p:Configuration=Release /p:Platform=AnyCPU /t:Publish /p:PublishMethod=FileSystem /p:DeleteExistingFiles=True /p:publishUrl="%output%" "
+  - cmd.exe /C " robocopy "%projectPath%"\bin\Release\app.publish "%output%" /COPYALL /E " ^& IF %%ERRORLEVEL%% LEQ 1 exit 0
+  #when: manual
+  environment:
+    name: staging
+  #artifacts:
+    #expire_in: 1 week
+    #paths:
+    #- deploy/"%CI_ENVIRONMENT_SLUG%"/"%CI_COMMIT_TAG%"
+    
+deploy_prod:
+  stage: deploy production
+  only:
+    - tags
+  dependencies:
+    - deploy_staging
+  script:
+  - echo Deploying Production...
+  - cmd.exe /C " "%msbuild%" "%project%" /p:Configuration=Release /p:Platform=AnyCPU /t:Publish /p:PublishMethod=FileSystem /p:DeleteExistingFiles=True /p:publishUrl="%output%" "
+  - cmd.exe /C " robocopy "%projectPath%"\bin\Release\app.publish "%output%" /COPYALL /E " ^& IF %%ERRORLEVEL%% LEQ 1 exit 0
+  when: manual
+  environment:
+    name: production
+  #artifacts:
+    #expire_in: 1 week
+    #paths:
+    #- deploy/"%CI_ENVIRONMENT_SLUG%"/"%CI_COMMIT_TAG%"
