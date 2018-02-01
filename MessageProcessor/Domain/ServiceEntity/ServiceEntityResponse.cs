@@ -26,9 +26,6 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
         {
             get;
             set;
-        }
-        public int? MissingField { get; set; }
-        public bool IsProcessed { get; set; }
-        public bool IsSucceded { get; set; }
+        } 
     }
 }

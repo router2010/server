@@ -6,8 +6,8 @@ using System.Text.RegularExpressions;
 using Newtonsoft.Json;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Common;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Config;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Entities;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.ServiceEntity;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Tables;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.UnitOfWork;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Exception.Model;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Model;
@@ -297,10 +297,10 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
         {
             using (UnitOfWork unitOfWork = new UnitOfWork())
             {
-                ServiceEntityResponse<RESPONSE_CODES> serviceEntityResponse = unitOfWork.ResponseCodeRepository.GetResponseCodeByInternalResponseCode(internalResponseCode);
-                if (serviceEntityResponse.ResponseCode == ResponseCodesInternal.SUCCESSFUL)
+                var responseCode = unitOfWork.ResponseCodesRepository.GetResponseCodeByInternalResponseCode(internalResponseCode);
+                if (responseCode != null)
                 {
-                    return serviceEntityResponse.EntityData.INTERNAL_ERROR_MESSAGE;
+                    return responseCode.INTERNAL_ERROR_MESSAGE;
                 }
             }
             throw new NullReferenceException("Error message not found in database");

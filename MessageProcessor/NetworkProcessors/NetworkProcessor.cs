@@ -1,18 +1,18 @@
 ﻿using System;
-using Verisoft.CardixNET.AuthorizationServer.Star.MessageProcessorIntranet.Service.Common;
-using Verisoft.CardixNET.AuthorizationServer.Star.MessageProcessorIntranet.Service.Config;
-using Verisoft.CardixNET.AuthorizationServer.Star.MessageProcessorIntranet.Service.Domain.ServiceEntity;
-using Verisoft.CardixNET.AuthorizationServer.Star.MessageProcessorIntranet.Service.Domain.Tables;
-using Verisoft.CardixNET.AuthorizationServer.Star.MessageProcessorIntranet.Service.Domain.UnitOfWork;
-using Verisoft.CardixNET.AuthorizationServer.Star.MessageProcessorIntranet.Service.Extensions;
-using Verisoft.CardixNET.AuthorizationServer.Star.MessageProcessorIntranet.Service.Extensions.Reflection;
-using Verisoft.CardixNET.AuthorizationServer.Star.MessageProcessorIntranet.Service.Helper;
-using Verisoft.CardixNET.AuthorizationServer.Star.MessageProcessorIntranet.Service.Model;
-using Verisoft.CardixNET.AuthorizationServer.Star.MessageProcessorIntranet.Service.Model.NetworkModel;
-using Verisoft.CardixNET.AuthorizationServer.Star.MessageProcessorIntranet.Service.Processors;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Common;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Config;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Entities;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.ServiceEntity;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.UnitOfWork;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Extensions;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Extensions.Reflection;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Helper;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Model;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Model.NetworkModel;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Processors;
 using Verisoft.Logger;
 
-namespace Verisoft.CardixNET.AuthorizationServer.Star.MessageProcessorIntranet.Service.NetworkProcessors
+namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.NetworkProcessors
 {
     public class NetworkProcessor : IProcessor
     {
@@ -56,7 +56,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Star.MessageProcessorIntranet.S
 
                 using (UnitOfWork unitOfWork = new UnitOfWork())
                 {
-                    unitOfWork.TransactionRepository.InsertNetworkMessage(NetworkMessages);
+                    //unitOfWork.TransactionRepository.InsertNetworkMessage(NetworkMessages);
                 }
             }
             catch (System.Exception ex)
@@ -78,11 +78,11 @@ namespace Verisoft.CardixNET.AuthorizationServer.Star.MessageProcessorIntranet.S
         {
             NetworkMessages = new NETWORK_MESSAGES
             {
-                REQUEST_MTI = isoMessageContainer.Mti.ToString(),
+                MTI = isoMessageContainer.Mti.ToString(),
                 TX_HOST_DATE = DateTime.Now,
                 TXDATE = DateTime.Now,
                 TX_UTC_DATE = DateTime.UtcNow,
-                REQUEST_ISO_MESSAGE = isoMessageContainer.RequestHexMessage,
+                ISO_MESSAGE = isoMessageContainer.RequestHexMessage,
                 INTERNAL_RESPONSE_CODE = ResponseCodesInternal.SUCCESSFUL
             };
         }
@@ -97,35 +97,15 @@ namespace Verisoft.CardixNET.AuthorizationServer.Star.MessageProcessorIntranet.S
             }
         }
 
-        //private void KeyChange()
-        //{
-        //    if (RequestModel.NetworkManagementInformationCode == "171")
-        //    {
-        //        var useAttallaVariant = bool.Parse(ConfigurationManager.AppSettings["UseAtallaVariant"]);
-        //        var serviceEntityResponseForIWKImport = new HsmOperations().IWKImport(RequestModel.AdditionalPrivateData2, useAttallaVariant);
-        //        if (serviceEntityResponseForIWKImport.ResponseCode != ResponseCodesInternal.SUCCESSFUL)
-        //        {
-        //            NetworkMessages.INTERNAL_RESPONSE_CODE = serviceEntityResponseForIWKImport.ResponseCode;
-        //            Program.LogClass.AddLog(new LogMessage
-        //            {
-        //                Level = LogLevel.Error,
-        //                Type = LogType.Task,
-        //                Message = string.Format("Key:{0} Response Code: {1}", RequestModel.AdditionalPrivateData2, serviceEntityResponseForIWKImport.ResponseCode)
-        //            });
-        //            Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Key:{0} Response Code: {1}", RequestModel.AdditionalPrivateData2, serviceEntityResponseForIWKImport.ResponseCode));
-        //        }
-        //    }
-        //}
-
         private void SetResponseMessage()
         {
             using (UnitOfWork unitOfWork = new UnitOfWork())
             {
-                ServiceEntityResponse<RESPONSE_CODES> serviceEntityResponse = unitOfWork.ResponseCodeRepository.GetResponseCodeByInternalResponseCode(NetworkMessages.INTERNAL_RESPONSE_CODE);
-                if (serviceEntityResponse.ResponseCode == ResponseCodesInternal.SUCCESSFUL)
+                var responseCode = unitOfWork.ResponseCodesRepository.GetResponseCodeByInternalResponseCode(NetworkMessages.INTERNAL_RESPONSE_CODE);
+                if (responseCode != null)
                 {
-                    NetworkMessages.RESPONSE_CODE = serviceEntityResponse.EntityData.RESPONSE_CODE;
-                    NetworkMessages.INTERNAL_ERROR_MESSAGE = serviceEntityResponse.EntityData.INTERNAL_ERROR_MESSAGE;
+                    NetworkMessages.RESPONSE_CODE = responseCode.RESPONSE_CODE;
+                    NetworkMessages.INTERNAL_ERROR_MESSAGE = responseCode.INTERNAL_ERROR_MESSAGE;
                     FillResponseModel();
                 }
             }

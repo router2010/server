@@ -3,15 +3,15 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using Newtonsoft.Json;
-using Verisoft.CardixNET.AuthorizationServer.Star.MessageProcessorIntranet.Service.Common;
-using Verisoft.CardixNET.AuthorizationServer.Star.MessageProcessorIntranet.Service.Config;
-using Verisoft.CardixNET.AuthorizationServer.Star.MessageProcessorIntranet.Service.Domain.Tables;
-using Verisoft.CardixNET.AuthorizationServer.Star.MessageProcessorIntranet.Service.Exception.Model;
-using Verisoft.CardixNET.AuthorizationServer.Star.MessageProcessorIntranet.Service.Model.NetworkModel;
-using Verisoft.CardixNET.AuthorizationServer.Star.MessageProcessorIntranet.Service.Validation.Model;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Common;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Config;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Entities;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Exception.Model;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Model.NetworkModel;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Validation.Model;
 using Verisoft.Logger;
 
-namespace Verisoft.CardixNET.AuthorizationServer.Star.MessageProcessorIntranet.Service.Extensions.Reflection
+namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Extensions.Reflection
 {
     public class NetworkMessageReflection
     {
@@ -89,9 +89,9 @@ namespace Verisoft.CardixNET.AuthorizationServer.Star.MessageProcessorIntranet.S
         {
             MtiStruct mtiStruct = isoMessageContainer.Mti;
             mtiStruct.Function = mtiStruct.Function + 1;
-            networkMessages.RESPONSE_MTI = mtiStruct.ToString();
+            //networkMessages.RESPONSE_MTI = mtiStruct.ToString();
             responseBytes = MessageParser.ParseSendMessage(responseModel, ref isoMessageContainer);
-            networkMessages.RESPONSE_ISO_MESSAGE = isoMessageContainer.ResponseHexMessage;
+            //networkMessages.RESPONSE_ISO_MESSAGE = isoMessageContainer.ResponseHexMessage;
             return networkMessages;
         }
 

@@ -1,7 +1,7 @@
-﻿using Verisoft.CardixNET.AuthorizationServer.Star.MessageProcessorIntranet.Service.Common;
-using Verisoft.CardixNET.AuthorizationServer.Star.MessageProcessorIntranet.Service.Config;
+﻿using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Common;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Config;
 
-namespace Verisoft.CardixNET.AuthorizationServer.Star.MessageProcessorIntranet.Service.Model.NetworkModel
+namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Model.NetworkModel
 {
     public class NetworkMessageResponse : NetworkMessageBase
     {

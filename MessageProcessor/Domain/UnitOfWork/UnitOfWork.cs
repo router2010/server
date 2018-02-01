@@ -1,65 +1,93 @@
 ﻿using System;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Dapper.Repository.HsmEnigma;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Dapper.Repository.MerchantCategoryCodes;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Dapper.Repository.ResponseCode;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Dapper.Repository.Transaction;
+using System.Configuration;
+using System.Data;
+using System.Data.SqlClient;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Services.NetworkMessage;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Services.NetworkMessage.Atom;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Services.ResponseCode;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Services.ResponseCode.Atom;
 
 namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.UnitOfWork
 {
-    /// <summary>
-    /// The Entity Framework implementation of IUnitOfWork
-    /// </summary>
-    public sealed class UnitOfWork : IUnitOfWork
+    public class UnitOfWork : IUnitOfWork
     {
-        /// <summary>
-        /// Initializes a new instance of the UnitOfWork class.
-        /// </summary>
+        private IDbConnection _connection;
+        private IDbTransaction _transaction;
+        private IResponseCodesRepository _responseCodesRepository;
+        private INetworkMessageRepository _networkMessageRepository;
+        private bool _disposed;
+
         public UnitOfWork()
         {
-            TransactionRepository = new TransactionRepository();
-            HsmEnigmaRepository = new HsmEnigmaRepository();
-            ResponseCodeRepository = new ResponseCodeRepository();
-            MerchantCategoryCodesRepository = new MerchantCategoryCodesRepository();
+            _connection = new SqlConnection(ConfigurationManager.ConnectionStrings["DefaultConnection"].ConnectionString);
+            _connection.Open();
+            _transaction = _connection.BeginTransaction();
         }
 
-        public ITransactionRepository TransactionRepository { get; set; }
-        public IHsmEnigmaRepository HsmEnigmaRepository { get; set; }
-        public IResponseCodeRepository ResponseCodeRepository { get; set; }
-        public IMerchantCategoryCodesRepository MerchantCategoryCodesRepository { get; set; }
+        public IResponseCodesRepository ResponseCodesRepository
+        {
+            get { return _responseCodesRepository ?? (_responseCodesRepository = new ResponseCodesRepository(_transaction)); }
+        }
 
-        ///// <summary>
-        ///// Saves all pending changes
-        ///// </summary>
-        ///// <returns>The number of objects in an Added, Modified, or Deleted state</returns>
-        //public int Commit()
-        //{
-        //    // Save changes with the default options
-        //    //return _dbContext.SaveChanges();
-        //    return -1;
-        //}
+        public INetworkMessageRepository NetworkMessageRepository
+        {
+            get { return _networkMessageRepository ?? (_networkMessageRepository = new NetworkMessageRepository(_transaction)); }
+        }
 
-        /// <summary>
-        /// Disposes the current object
-        /// </summary>
+        public void Commit()
+        {
+            try
+            {
+                _transaction.Commit();
+            }
+            catch
+            {
+                _transaction.Rollback();
+                throw;
+            }
+            finally
+            {
+                _transaction.Dispose();
+                _transaction = _connection.BeginTransaction();
+                resetRepositories();
+            }
+        }
+
+        private void resetRepositories()
+        {
+            _responseCodesRepository = null;
+        }
+
         public void Dispose()
-        { 
+        {
+            dispose(true);
             GC.SuppressFinalize(this);
         }
 
-        ///// <summary>
-        ///// Disposes all external resources.
-        ///// </summary>
-        ///// <param name="disposing">The dispose indicator.</param>
-        //private void Dispose(bool disposing)
-        //{
-        //    if (disposing)
-        //    {
-        //        if (TransactionRepository != null)
-        //        {
-        //            TransactionRepository.Dispose();
-        //            TransactionRepository = null;
-        //        }
-        //    }
-        //}
+        private void dispose(bool disposing)
+        {
+            if (!_disposed)
+            {
+                if (disposing)
+                {
+                    if (_transaction != null)
+                    {
+                        _transaction.Dispose();
+                        _transaction = null;
+                    }
+                    if (_connection != null)
+                    {
+                        _connection.Dispose();
+                        _connection = null;
+                    }
+                }
+                _disposed = true;
+            }
+        }
+
+        ~UnitOfWork()
+        {
+            dispose(false);
+        }
     }
 }

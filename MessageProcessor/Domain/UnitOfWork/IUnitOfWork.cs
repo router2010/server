@@ -1,19 +1,15 @@
 ﻿using System;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Dapper.Repository.HsmEnigma;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Dapper.Repository.Transaction;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Services.NetworkMessage;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Services.ResponseCode;
 
 namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.UnitOfWork
 {
     public interface IUnitOfWork : IDisposable
     {
-        ITransactionRepository TransactionRepository { get; set; }
+        IResponseCodesRepository ResponseCodesRepository { get; }
 
-        IHsmEnigmaRepository HsmEnigmaRepository { get; set; }
+        INetworkMessageRepository NetworkMessageRepository { get; }
 
-        ///// <summary>
-        ///// Saves all pending changes
-        ///// </summary>
-        ///// <returns>The number of objects in an Added, Modified, or Deleted state</returns>
-        //int Commit();
+        void Commit();
     }
 }

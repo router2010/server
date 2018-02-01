@@ -1,7 +1,6 @@
 ﻿using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Common;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Config;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.FinancialProcessors;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Reconciliation;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.NetworkProcessors;
 
 
 namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Processors
@@ -14,17 +13,9 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
             switch (mtiStruct.Class)
             {
-                case IsoClass.Authorization:
-                case IsoClass.Financial:
-                case IsoClass.Reversal:
-                    processor = new MainProcessor();
+                case IsoClass.Network:
+                    processor = new NetworkProcessor();
                     break;
-                case IsoClass.Reconciliation:
-                    processor = new ReconciliationProcessor();
-                    break;
-                    //case IsoClass.Network:
-                    //    processor = new NetworkProcessor();
-                    //    break;
             }
             return processor;
         }
