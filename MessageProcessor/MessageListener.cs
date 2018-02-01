@@ -24,6 +24,8 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             }
             catch (System.Exception ex)
             {
+                // burası
+
                 Program.LogClass.AddLog(new LogMessage
                 {
                     Level = LogLevel.Exception,
