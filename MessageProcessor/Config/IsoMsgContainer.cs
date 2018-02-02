@@ -50,12 +50,25 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
     }
 
     [Serializable]
+    public struct SubHeaderStruct
+    {
+        public byte EncryptionIndicator;
+        public byte VendorID;
+        public string SerialNumber;
+        public string RFU;
+        public string MTI;
+        public string ProcessingCode;
+    }
+
+    [Serializable]
     public struct IsoMsgContainer
     {
         public TpduStruct Tpdu;
         public MtiStruct Mti;
+        public SubHeaderStruct Subheader;
         public List<Iso8583Field> Fields;
-        public byte EncryptionKey;
+        public byte HostID;
+      
         public string TerminalIp;
 
         public string RequestHexMessage { get; set; }

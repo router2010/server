@@ -16,7 +16,10 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
         {
             IsoMsgContainer isoMsgContainer = new IsoMsgContainer { Fields = new List<Iso8583Field>() };
 
-            long tempLong;
+            //  long tempLong;
+            int offset = 0;
+            byte[] tempArray = new byte[12];
+
             if (reqMessageBytes == null)
             {
                 throw new System.Exception("Empty message");
@@ -25,44 +28,69 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             {
                 throw new System.Exception("Empty message");
             }
-            if (reqMessageBytes.Length < 10)
+         
+           if(reqMessageBytes.Length < 25) //  header len +  sub header len = 25
             {
                 throw new System.Exception("Incomplete message");
             }
-            byte tempByte = (byte)Math.DivRem(reqMessageBytes[0], 16, out tempLong);
-            isoMsgContainer.Mti.Version = (IsoVersion)tempByte;
-            isoMsgContainer.Mti.Class = (IsoClass)tempLong;
+         
 
-            //Only Authorization, Financial and Reversal Operations are accepted
-            if (isoMsgContainer.Mti.Class != IsoClass.Authorization && isoMsgContainer.Mti.Class != IsoClass.Financial && isoMsgContainer.Mti.Class != IsoClass.Reversal && isoMsgContainer.Mti.Class != IsoClass.Reconciliation && isoMsgContainer.Mti.Class != IsoClass.Network)
+            isoMsgContainer.HostID = reqMessageBytes[offset];
+
+            offset++;
+
+            int SubheaderLen = reqMessageBytes[offset];  
+         
+            offset++;
+
+            isoMsgContainer.Subheader.EncryptionIndicator = reqMessageBytes[offset];
+
+            offset++;
+
+            isoMsgContainer.Subheader.VendorID = reqMessageBytes[offset];
+
+            offset++;
+
+            Array.Copy(reqMessageBytes, offset, tempArray, 0, 12);
+            isoMsgContainer.Subheader.SerialNumber = Encoding.ASCII.GetString(tempArray);
+
+            offset += 12;  // Serial Number Length
+
+            offset += 4;  // RFU
+
+         
+            Array.Resize(ref tempArray, 2);
+            Array.Copy(reqMessageBytes, offset, tempArray, 0, 2);
+            isoMsgContainer.Subheader.MTI = MessageParserHelper.ByteArrayToHexString(tempArray, false);
+       
+
+            if(isoMsgContainer.Subheader.MTI != "0800")
             {
-                throw new System.Exception(string.Format("Invalid MTI Class: {0}", isoMsgContainer.Mti.Class));
+                throw new System.Exception(string.Format("Invalid MTI : {0}", isoMsgContainer.Subheader.MTI));
             }
 
-            tempByte = (byte)Math.DivRem(reqMessageBytes[1], 16, out tempLong);
-            isoMsgContainer.Mti.Function = (IsoFunction)tempByte;
+            offset += 2;
 
-            //Only Request,Advice Request are accepted.
-            //if (isoMsgContainer.Mti.Function != IsoFunction.Request && isoMsgContainer.Mti.Function != IsoFunction.Advice)
-            //{
-            //    throw new System.Exception(string.Format("Invalid MTI Function : {0}", isoMsgContainer.Mti.Function));
-            //}
+            Array.Resize(ref tempArray, 3);
+            Array.Copy(reqMessageBytes, offset, tempArray, 0, 3);
+            isoMsgContainer.Subheader.ProcessingCode = MessageParserHelper.ByteArrayToHexString(tempArray, false);
 
-            isoMsgContainer.Mti.Origin = (IsoOrigin)tempLong;
+            if (isoMsgContainer.Subheader.ProcessingCode != "900000" && isoMsgContainer.Subheader.ProcessingCode != "900001" )
+            {
+                throw new System.Exception(string.Format("Invalid Processing Code : {0}", isoMsgContainer.Subheader.ProcessingCode));
+            }
 
-            //Only Acquirer Request and Repeat MTI Origins are accepted
-            //if (isoMsgContainer.Mti.Origin != IsoOrigin.Acquirer && isoMsgContainer.Mti.Origin != IsoOrigin.AcquirerRepeat)
-            //{
-            //    throw new System.Exception(string.Format("Invalid MTI Origin :{0}", isoMsgContainer.Mti.Origin));
-            //}
+            offset += 3;
 
-            int offset = 2;
+            offset += 2;  // MTI
+
+        
             byte[] bitmapBytes = new byte[8];
             Array.Copy(reqMessageBytes, offset, bitmapBytes, 0, 8);
             BitArray tempBitArray = new BitArray(bitmapBytes);
             BitArray bitmap = MessageParserHelper.ReverseBitArray(ref tempBitArray);
             List<int> fieldList = new List<int>();
-            offset = 10;
+            offset += 8;
             if (bitmap[0]) //second bitmap is added to message, Caution: only primary and secondary bitmaps are supported!
             {
                 if (reqMessageBytes.Length < offset)
@@ -74,7 +102,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                 tempBitArray = new BitArray(bitmapBytes);
                 bitmap = MessageParserHelper.ReverseBitArray(ref tempBitArray);
 
-                offset = 18;
+                offset += 8;
             }
             ushort i = 1;
             foreach (bool bitmapField in bitmap)
@@ -383,6 +411,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             ushort fieldByteLength = (ushort)Math.Round((decimal)fieldMaxLength / 2, MidpointRounding.AwayFromZero);
             byte[] fieldByte = new byte[fieldByteLength];
             byte[] variableFieldMsgLength = new byte[1];
+            byte[] variableFieldMsgLength2 = new byte[2];
             byte[] currencySign = new byte[1];
             int dataLenght;
 
@@ -468,15 +497,15 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                 case PropertyType.LLLV:
                     Array.Resize(ref variableFieldMsgLength, 2);
                     Array.Copy(message, offset, variableFieldMsgLength, 0, 2);
-                    if (BitConverter.IsLittleEndian)
-                        Array.Reverse(variableFieldMsgLength);
+                    /*     if (BitConverter.IsLittleEndian)
+                             Array.Reverse(variableFieldMsgLength);
 
-                    dataLenght = BitConverter.ToInt16(variableFieldMsgLength, 0);
-
-
+                         dataLenght = BitConverter.ToInt16(variableFieldMsgLength, 0);
+                         */
+                    dataLenght = Int32.Parse(MessageParserHelper.ByteArrayToHexString(variableFieldMsgLength, false));
                     Array.Resize(ref fieldByte, dataLenght);
                     Array.Copy(message, offset + 2, fieldByte, 0, dataLenght);
-
+              
                     if (fieldFormat == FieldFormat.Numeric)
                     {
                         fieldValue = MessageParserHelper.HexToString(ref fieldByte, 0, (ushort)(dataLenght * 2), false);

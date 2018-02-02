@@ -62,7 +62,12 @@
 
         BitMap = 7,
 
-        Byte = 8
+        Byte = 8,
+
+        /// <summary>
+        /// Variable data length can be 1-999 or 1-255  - Field Length 2 BYTE
+        /// </summary>
+        LLLV2 = 9
 
     }
 
