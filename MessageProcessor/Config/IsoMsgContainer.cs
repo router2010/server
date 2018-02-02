@@ -68,7 +68,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
         public SubHeaderStruct Subheader;
         public List<Iso8583Field> Fields;
         public byte HostID;
-      
+        public string MTI_;
         public string TerminalIp;
 
         public string RequestHexMessage { get; set; }

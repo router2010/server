@@ -61,12 +61,12 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
          
             Array.Resize(ref tempArray, 2);
             Array.Copy(reqMessageBytes, offset, tempArray, 0, 2);
-            isoMsgContainer.Subheader.MTI = MessageParserHelper.ByteArrayToHexString(tempArray, false);
+            isoMsgContainer.MTI_ = MessageParserHelper.ByteArrayToHexString(tempArray, false);
        
 
-            if(isoMsgContainer.Subheader.MTI != "0800")
+            if(isoMsgContainer.MTI_ != "0800")
             {
-                throw new System.Exception(string.Format("Invalid MTI : {0}", isoMsgContainer.Subheader.MTI));
+                throw new System.Exception(string.Format("Invalid MTI : {0}", isoMsgContainer.MTI_));
             }
 
             offset += 2;
