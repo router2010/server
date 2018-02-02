@@ -16,7 +16,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
         {
             IsoMsgContainer isoMsgContainer = new IsoMsgContainer { Fields = new List<Iso8583Field>() };
 
-            //  long tempLong;
+          
             int offset = 0;
             byte[] tempArray = new byte[12];
 
@@ -29,7 +29,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                 throw new System.Exception("Empty message");
             }
          
-           if(reqMessageBytes.Length < 25) //  header len +  sub header len = 25
+           if(reqMessageBytes.Length < 25) //  header  +  sub header len = 25
             {
                 throw new System.Exception("Incomplete message");
             }
@@ -54,9 +54,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             Array.Copy(reqMessageBytes, offset, tempArray, 0, 12);
             isoMsgContainer.Subheader.SerialNumber = Encoding.ASCII.GetString(tempArray);
 
-            offset += 12;  // Serial Number Length
-
-            offset += 4;  // RFU
+            offset += 12 + 4;  // Serial Number Length + 4 byte RFU
 
          
             Array.Resize(ref tempArray, 2);
@@ -81,9 +79,9 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                 throw new System.Exception(string.Format("Invalid Processing Code : {0}", isoMsgContainer.Subheader.ProcessingCode));
             }
 
-            offset += 3;
+            offset += 3 + 2;  // +2 byte MTI
 
-            offset += 2;  // MTI
+          
 
         
             byte[] bitmapBytes = new byte[8];
