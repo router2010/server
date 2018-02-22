@@ -15,7 +15,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
         public static IsoMsgContainer ParseReceiveMessage(byte[] reqMessageBytes)
         {
             IsoMsgContainer isoMsgContainer = new IsoMsgContainer { Fields = new List<Iso8583Field>() };
-
+           
 
             int offset = 0;
             byte[] tempArray = new byte[12];
@@ -145,12 +145,27 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
         public static byte[] ParseSendMessage(Object response, ref IsoMsgContainer isoMsgContainer)
         {
             List<PropertyInfo> fieldInfos = (from member in response.GetType().GetProperties() select member).ToList();
-
+            List<byte> HeaderAndData = new List<byte>();
             List<int> sortedFieldList;
             object propertyFieldValue;
             isoMsgContainer.Sort();
 
             byte[] resMessageBytes = new byte[5120];
+
+
+            // Prepare Header
+
+            string RFU = "0000";
+
+            HeaderAndData.Add(isoMsgContainer.HostID);
+            HeaderAndData.Add((byte)0x17); // Subheader Length  Default Length : decimal 23
+            HeaderAndData.Add(isoMsgContainer.Subheader.EncryptionIndicator); // Encryption Indicator - 0 = Clear Msg
+            HeaderAndData.Add(isoMsgContainer.Subheader.VendorID);
+            HeaderAndData.AddRange(Encoding.ASCII.GetBytes(isoMsgContainer.Subheader.SerialNumber));
+            HeaderAndData.AddRange(Encoding.ASCII.GetBytes(RFU));
+            HeaderAndData.Add((byte)((byte)isoMsgContainer.Mti.Version * 16 + (byte)isoMsgContainer.Mti.Class));
+            HeaderAndData.Add((byte)((byte)(isoMsgContainer.Mti.Function + 1) * 16 + (byte)isoMsgContainer.Mti.Origin));
+            HeaderAndData.AddRange(Encode.Pack("900001"));  // Dinamik olacak ? 
 
             //Prepare MTI
             resMessageBytes[0] = (byte)((byte)isoMsgContainer.Mti.Version * 16 + (byte)isoMsgContainer.Mti.Class);
@@ -199,10 +214,10 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             }
 
             Array.Resize(ref resMessageBytes, offset);
+            HeaderAndData.AddRange(resMessageBytes);
+            isoMsgContainer.ResponseHexMessage = MessageParserHelper.ByteArrayToHexString(HeaderAndData.ToArray(), false);
 
-            isoMsgContainer.ResponseHexMessage = MessageParserHelper.ByteArrayToHexString(resMessageBytes, false);
-
-            return resMessageBytes;
+            return HeaderAndData.ToArray();
         }
         private static object GetDefaultValue(Type t)
         {

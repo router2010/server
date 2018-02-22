@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Configuration;
 using System.Linq;
+using System.Text;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Common;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Config;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Entities;
@@ -53,7 +54,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                 _commonReflection.TryToFillObject(RequestModel, out ResponseModel);
 
                 if (NetworkMessagesResponse.INTERNAL_RESPONSE_CODE == ResponseCodesInternal.SUCCESSFUL)
-                    GetResponseData();
+                    GetResponseData(isoMessageContainer);
 
                 SetResponseMessage();
 
@@ -132,8 +133,9 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             }
         }
 
-        private void GetResponseData()
+        private void GetResponseData(IsoMsgContainer isoMsgContainer)
         {
+        
             List<byte> dataArray = new List<byte>();
             List<RESPONSE_DATA> responseDatas = new List<RESPONSE_DATA>();
             using (UnitOfWork unitOfWork = new UnitOfWork())
@@ -162,7 +164,13 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                     ResponseModel.PackageData = new byte[dataArray.Count() + 2];
                     Array.Copy(MessageParserHelper.HexStringToByteArray(dataArray.Count().ToString("X4"), false), 0, ResponseModel.PackageData, 0, 2);
                     Array.Copy(dataArray.ToArray(), 0, ResponseModel.PackageData, 2, dataArray.Count());
+
                 }
+  
+
+
+              
+
             }
         }
 
