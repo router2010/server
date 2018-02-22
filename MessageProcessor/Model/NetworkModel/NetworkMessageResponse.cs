@@ -5,7 +5,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 {
     public class NetworkMessageResponse : NetworkMessageBase
     {
-        [PropertyField(Seq = 39, MinLength = 2, MaxLength = 2, FieldType = FieldFormat.AlphaNumeric, Condition = PropertyCondition.Mandatory)]
+        [PropertyField(Seq = 39, MinLength = 2, MaxLength = 2, FieldType = Enums.FieldFormat.AlphaNumeric, Condition = Enums.PropertyCondition.Mandatory)]
         public string ResponseCode { get; set; }
     }
 }

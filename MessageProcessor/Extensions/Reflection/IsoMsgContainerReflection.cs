@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.Serialization;
 using Newtonsoft.Json;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Common;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Config;
@@ -34,7 +35,8 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                 if (propertyInfo != null)
                 {
                     PropertyFieldAttribute attribute = propertyInfo.GetCustomAttributes(true).FirstOrDefault() as PropertyFieldAttribute;
-                    if (attribute != null)
+                    IgnoreDataMemberAttribute ignore = propertyInfo.GetCustomAttributes(true).FirstOrDefault(r => r is IgnoreDataMemberAttribute) as IgnoreDataMemberAttribute;
+                    if (attribute != null && ignore == null)
                     {
                         var property = requestObject.GetType().GetProperty(propertyInfo.Name);
                         if (property == null)

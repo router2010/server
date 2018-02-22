@@ -27,7 +27,6 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
         /// </summary>
         public bool OfflineDataAuthenticationWasNotPerformed { get; set; }
 
-
         //Byte 2
         public bool RequestedServiceNotAllowedForCardProduct { get; set; }
         public bool ApplicationNotYetEffective { get; set; }

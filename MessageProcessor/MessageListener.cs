@@ -34,20 +34,6 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                 requestIsoMsgContainer = new IsoMsgContainer();
                 return Prepare620Message(requestIsoMsgContainer);
             }
-
-         //   if (requestIsoMsgContainer.Mti.Origin != IsoOrigin.Acquirer && requestIsoMsgContainer.Mti.Origin != IsoOrigin.AcquirerRepeat)
-         if(requestIsoMsgContainer._MTI != "0800")
-            {
-                Program.LogClass.AddLog(new LogMessage
-                {
-                    Level = LogLevel.Exception,
-                    Type = LogType.Global,
-                    Message = string.Format("Invalid MTI:{0}", requestIsoMsgContainer._MTI)
-                });
-                Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Invalid MTI:{0}", requestIsoMsgContainer._MTI));
-                return Prepare620Message(requestIsoMsgContainer);
-            }
-
             try
             {
                 using (IProcessor processor = ProcessorGenerator.GetProcessor(requestIsoMsgContainer.Mti))
@@ -118,10 +104,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                 var field37 = requestIsoMsgContainer.Fields.FirstOrDefault(r => r.Number == 37);
                 var field38 = requestIsoMsgContainer.Fields.FirstOrDefault(r => r.Number == 38);
 
-
-
-
-                Console.WriteLine("REQUEST MTI = {0} [Fields : Proc. Code = {1}, Stan(F-11) = {2}, POS Entry Mode = {3}, RRN(F-37) = {4}, Auth. Code(F-38) = {5}]", requestIsoMsgContainer._MTI, field03.Value, field11.Value, field22.Value, field37.Value, field38.Value);
+                Console.WriteLine("REQUEST MTI = {0} [Fields : Proc. Code = {1}, Stan(F-11) = {2}, POS Entry Mode = {3}, RRN(F-37) = {4}, Auth. Code(F-38) = {5}]", requestIsoMsgContainer.Mti, field03.Value, field11.Value, field22.Value, field37.Value, field38.Value);
             }
             catch (System.Exception)
             {
@@ -182,8 +165,8 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                 NetworkManagementInformationCode = 900,
                 AdditionalPrivateData = "Error"
             };
-            isoMsgContainer.Mti.Class = IsoClass.Administrative;
-            isoMsgContainer.Mti.Function = IsoFunction.RequestResponse;
+            isoMsgContainer.Mti.Class = Enums.IsoClass.Administrative;
+            isoMsgContainer.Mti.Function = Enums.IsoFunction.RequestResponse;
             if (isoMsgContainer.Fields == null)
                 isoMsgContainer.Fields = new List<Iso8583Field>();
             else

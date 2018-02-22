@@ -216,7 +216,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             return null;
         }
 
-        public static byte[] GetParserSimpleResponseMessage(MtiStruct mtiStruct, string responseCode, string responseMessage, bool isPureLog)
+        public static byte[] GetParserSimpleResponseMessage(MtiStruct mtiStruct, string responseCode, bool isPureLog)
         {
             if (isPureLog)
             {

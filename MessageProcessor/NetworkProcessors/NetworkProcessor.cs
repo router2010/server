@@ -1,14 +1,15 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Linq;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Common;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Config;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Entities;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.ServiceEntity;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.UnitOfWork;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Extensions;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Extensions.Reflection;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Helper;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Model;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Model.NetworkModel;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Processors;
 using Verisoft.Logger;
 
@@ -17,13 +18,16 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
     public class NetworkProcessor : IProcessor
     {
         private RequestModel RequestModel;
-        private NetworkMessageResponse ResponseModel;
+        private ResponseModel ResponseModel;
 
-        private NETWORK_MESSAGES NetworkMessages;
+        private NETWORK_MESSAGES NetworkMessagesRequest;
+        private NETWORK_MESSAGES NetworkMessagesResponse;
 
         private readonly IsoMsgContainerReflection _isoMsgContainerReflection;
         private readonly NetworkMessageReflection _networkMessageReflection;
         private readonly CommonReflection _commonReflection;
+
+        private TERMINAL _terminal;
 
         public NetworkProcessor()
         {
@@ -34,29 +38,31 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
         public byte[] Process(IsoMsgContainer isoMessageContainer)
         {
-            byte[] resMsg;
+            byte[] resMsg = null;
             try
             {
-                FillNetworkMessageForBeginning(isoMessageContainer);
+                FillNetworkMessageRequestForBeginning(isoMessageContainer);
+                FillNetworkMessageResponseForBeginning(isoMessageContainer);
 
                 FillRequestObjectFromIsoContainer(isoMessageContainer);
 
+                InsertNetworkMessagesRequest();
+
+                CheckTerminal();
+
                 _commonReflection.TryToFillObject(RequestModel, out ResponseModel);
 
-                NetworkMessages = _networkMessageReflection.TryToFillNetworkMessageFromObject(RequestModel, NetworkMessages);
-
-                //if (NetworkMessages.INTERNAL_RESPONSE_CODE == ResponseCodesInternal.SUCCESSFUL)
-                //{
-                //    KeyChange();
-                //}
+                if (NetworkMessagesResponse.INTERNAL_RESPONSE_CODE == ResponseCodesInternal.SUCCESSFUL)
+                    GetResponseData();
 
                 SetResponseMessage();
 
-                NetworkMessages = _networkMessageReflection.FillNetworkMessageResponse(NetworkMessages, isoMessageContainer, ResponseModel, out resMsg);
+                NetworkMessagesResponse = _networkMessageReflection.FillNetworkMessageResponse(NetworkMessagesResponse, isoMessageContainer, ResponseModel, out resMsg);
 
                 using (UnitOfWork unitOfWork = new UnitOfWork())
                 {
-                    //unitOfWork.TransactionRepository.InsertNetworkMessage(NetworkMessages);
+                    unitOfWork.NetworkMessageRepository.Add(NetworkMessagesResponse);
+                    unitOfWork.Commit();
                 }
             }
             catch (System.Exception ex)
@@ -69,14 +75,29 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                 });
 
                 Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Processor Exception:{0}", ex));
-                resMsg = MessageParserHelper.GetParserSimpleResponseMessage(isoMessageContainer.Mti, "SH", "Parser Error", false);
+                resMsg = MessageParserHelper.GetParserSimpleResponseMessage(isoMessageContainer.Mti, "SH", false);
             }
             return resMsg;
         }
 
-        private void FillNetworkMessageForBeginning(IsoMsgContainer isoMessageContainer)
+        private void CheckTerminal()
         {
-            NetworkMessages = new NETWORK_MESSAGES
+            using (UnitOfWork unitOfWork = new UnitOfWork())
+            {
+                _terminal = unitOfWork.TerminalRepository.GetTerminalBySerialNo(RequestModel.DeviceDetail.SerialNo);
+                if (_terminal == null)
+                    NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.NO_RECORD;
+                else
+                {
+                    if (_terminal.STATUS != (int)Enums.Flag.ACTIVE)
+                        NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.TERMINAL_STATUS_NOT_ACTIVE;
+                }
+            }
+        }
+
+        private void FillNetworkMessageRequestForBeginning(IsoMsgContainer isoMessageContainer)
+        {
+            NetworkMessagesRequest = new NETWORK_MESSAGES
             {
                 MTI = isoMessageContainer.Mti.ToString(),
                 TX_HOST_DATE = DateTime.Now,
@@ -87,13 +108,84 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             };
         }
 
+        private void FillNetworkMessageResponseForBeginning(IsoMsgContainer isoMessageContainer)
+        {
+            NetworkMessagesResponse = new NETWORK_MESSAGES
+            {
+                MTI = isoMessageContainer.Mti.ToString(),
+                RET_REFNO = Randomize.GetRandomRRN(),
+                TX_HOST_DATE = DateTime.Now,
+                TXDATE = DateTime.Now,
+                TX_UTC_DATE = DateTime.UtcNow,
+                INTERNAL_RESPONSE_CODE = ResponseCodesInternal.SUCCESSFUL
+            };
+        }
+
+
         private void FillRequestObjectFromIsoContainer(IsoMsgContainer isoMessageContainer)
         {
             if (!_isoMsgContainerReflection.TryToFillRequestObjectFromIsoContainer(isoMessageContainer, out RequestModel))
             {
-                NetworkMessages.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.SYSTEM_ERROR;
-                NetworkMessages.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.SYSTEM_ERROR;
-                NetworkMessages.ERROR_MESSAGE = _isoMsgContainerReflection.ValidationErrorModel.JsonErrorMessage;
+                NetworkMessagesRequest.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.SYSTEM_ERROR;
+                NetworkMessagesRequest.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.SYSTEM_ERROR;
+                NetworkMessagesRequest.ERROR_MESSAGE = _isoMsgContainerReflection.ValidationErrorModel.JsonErrorMessage;
+            }
+        }
+
+        private void GetResponseData()
+        {
+            List<byte> dataArray = new List<byte>();
+            List<RESPONSE_DATA> responseDatas = new List<RESPONSE_DATA>();
+            using (UnitOfWork unitOfWork = new UnitOfWork())
+            {
+                responseDatas = unitOfWork.ResponseDataRepository.GetResponseDataByTerminalId(_terminal.TERMINAL_ID).ToList();
+            }
+
+            if (responseDatas.Any() && RequestModel.AdditionalPrivateData != null && RequestModel.AdditionalPrivateData.ObjectList != null)
+            {
+                foreach (var responseData in responseDatas)
+                {
+                    dataArray.AddRange(responseData.DATA);
+                }
+
+                int packageSize = Convert.ToInt32(ConfigurationManager.AppSettings["ResponsePackageSize"]);
+
+                if (dataArray.Count > packageSize)
+                {
+                    int offset = 0;
+                    var tag09 = RequestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "09");
+                    if (tag09 != null)
+                        offset = Convert.ToInt32(tag09.ValueStr);
+                }
+                else
+                {
+                    ResponseModel.PackageData = new byte[dataArray.Count() + 2];
+                    Array.Copy(MessageParserHelper.HexStringToByteArray(dataArray.Count().ToString("X4"), false), 0, ResponseModel.PackageData, 0, 2);
+                    Array.Copy(dataArray.ToArray(), 0, ResponseModel.PackageData, 2, dataArray.Count());
+                }
+            }
+        }
+
+        private void InsertNetworkMessagesRequest()
+        {
+            NetworkMessagesRequest = _networkMessageReflection.TryToFillNetworkMessageFromObject(RequestModel, NetworkMessagesRequest);
+
+            NetworkMessagesRequest.INTERNAL_RESPONSE_CODE = _networkMessageReflection.ValidationErrorModel.IsValid ? ResponseCodesInternal.SUCCESSFUL : ResponseCodesInternal.SYSTEM_ERROR;
+
+            var response = GetResponseCode(NetworkMessagesRequest.INTERNAL_RESPONSE_CODE);
+            if (response != null)
+            {
+                NetworkMessagesRequest.RESPONSE_CODE = response.RESPONSE_CODE;
+                NetworkMessagesRequest.INTERNAL_ERROR_MESSAGE = response.RESPONSE_CODE == "00" ? "Successful" : response.INTERNAL_ERROR_MESSAGE;
+            }
+
+            if (RequestModel != null && RequestModel.DeviceDetail != null)
+                NetworkMessagesRequest.TERMINAL_SERIAL_NO = RequestModel.DeviceDetail.SerialNo;
+
+            using (UnitOfWork unitOfWork = new UnitOfWork())
+            {
+                unitOfWork.NetworkMessageRepository.Add(NetworkMessagesRequest);
+                unitOfWork.Commit();
             }
         }
 
@@ -101,21 +193,25 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
         {
             using (UnitOfWork unitOfWork = new UnitOfWork())
             {
-                var responseCode = unitOfWork.ResponseCodesRepository.GetResponseCodeByInternalResponseCode(NetworkMessages.INTERNAL_RESPONSE_CODE);
+                var responseCode = unitOfWork.ResponseCodesRepository.GetResponseCodeByInternalResponseCode(NetworkMessagesResponse.INTERNAL_RESPONSE_CODE);
                 if (responseCode != null)
                 {
-                    NetworkMessages.RESPONSE_CODE = responseCode.RESPONSE_CODE;
-                    NetworkMessages.INTERNAL_ERROR_MESSAGE = responseCode.INTERNAL_ERROR_MESSAGE;
-                    FillResponseModel();
+                    NetworkMessagesResponse.RESPONSE_CODE = responseCode.RESPONSE_CODE;
+                    NetworkMessagesResponse.INTERNAL_ERROR_MESSAGE = responseCode.INTERNAL_ERROR_MESSAGE;
                 }
             }
+
+            NetworkMessagesResponse.STAN = RequestModel.Stan;
+            NetworkMessagesResponse.PROCESSING_CODE = ResponseModel.ProcessingCode;
+            NetworkMessagesResponse.TERMINAL_SERIAL_NO = ResponseModel.DeviceDetail.SerialNo;
+            NetworkMessagesResponse.TERMINAL_CODE = _terminal.TERMINAL_CODE;
         }
 
-        private void FillResponseModel()
+        private RESPONSE_CODES GetResponseCode(string internalResponseCode)
         {
-            if (NetworkMessages != null)
+            using (UnitOfWork unitOfWork = new UnitOfWork())
             {
-                ResponseModel.ResponseCode = NetworkMessages.RESPONSE_CODE;
+                return unitOfWork.ResponseCodesRepository.GetResponseCodeByInternalResponseCode(internalResponseCode);
             }
         }
 

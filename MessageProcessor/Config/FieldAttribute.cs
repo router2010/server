@@ -6,7 +6,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
     public abstract class FieldAttribute : Attribute
     {
         public int Seq { get; set; }
-        public virtual FieldFormat FieldType { get; set; }
+        public virtual Enums.FieldFormat FieldType { get; set; }
     }
 
     [AttributeUsage(AttributeTargets.Property)]
@@ -16,11 +16,11 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
         public int MaxLength { get; set; }
 
-        public PropertyType PropertyType { get; set; }
+        public Enums.PropertyType PropertyType { get; set; }
 
-        public PropertyCondition Condition { get; set; }
+        public Enums.PropertyCondition Condition { get; set; }
 
-        public FieldStringFormat Format { get; set; }
+        public Enums.FieldStringFormat Format { get; set; }
 
         public string DatabaseColumnName { get; set; }
          

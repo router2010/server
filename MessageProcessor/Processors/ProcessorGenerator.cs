@@ -5,7 +5,7 @@ using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Serv
 
 namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Processors
 {
-    public class ProcessorGenerator
+    public static class ProcessorGenerator
     {
         public static IProcessor GetProcessor(MtiStruct mtiStruct)
         {
@@ -13,7 +13,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
             switch (mtiStruct.Class)
             {
-                case IsoClass.Network:
+                case Enums.IsoClass.Network:
                     processor = new NetworkProcessor();
                     break;
             }

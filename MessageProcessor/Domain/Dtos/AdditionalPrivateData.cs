@@ -66,17 +66,18 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
         public IList<AdditionalPrivateData> Ltvs { get; set; } = new List<AdditionalPrivateData>();
 
-        public IList<AdditionalPrivateData> ParseTlv(string rawLtv)
+        public IList<AdditionalPrivateData> ParseTlv(byte[] tlvRawData)
         {
-            if (string.IsNullOrWhiteSpace(rawLtv) || rawLtv.Length == 0)
-                throw new ArgumentException("rawLtv");
+            if (tlvRawData == null || tlvRawData.Length == 0)
+                throw new ArgumentException("tlvRawData");
 
             int length = 3; // always 3 digits
             int tagLength = 2; // B2, B3, Y2, Y3 .....
-            for (int i = 0; i < rawLtv.Length;)
+
+            for (int i = 0; i < tlvRawData.Length;)
             {
-                int tempLength = Convert.ToInt32(rawLtv.Substring(i, length));
-                if (i + length + tagLength >= rawLtv.Length)
+                int tempLength = Convert.ToInt32(tlvRawData.Substring(i, length));
+                if (i + length + tagLength >= tlvRawData.Length)
                     break;
 
                 string tempValue = rawLtv.Substring(i + length + tagLength, tempLength - tagLength);

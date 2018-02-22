@@ -6,6 +6,10 @@ using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Serv
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Services.NetworkMessage.Atom;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Services.ResponseCode;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Services.ResponseCode.Atom;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Services.ResponseData;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Services.ResponseData.Atom;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Services.Terminal;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Services.Terminal.Atom;
 
 namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.UnitOfWork
 {
@@ -15,6 +19,8 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
         private IDbTransaction _transaction;
         private IResponseCodesRepository _responseCodesRepository;
         private INetworkMessageRepository _networkMessageRepository;
+        private ITerminalRepository _terminalRepository;
+        private IResponseDataRepository _responseDataRepository;
         private bool _disposed;
 
         public UnitOfWork()
@@ -33,6 +39,9 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
         {
             get { return _networkMessageRepository ?? (_networkMessageRepository = new NetworkMessageRepository(_transaction)); }
         }
+
+        public ITerminalRepository TerminalRepository { get { return _terminalRepository ?? (_terminalRepository = new TerminalRepository(_transaction)); } }
+        public IResponseDataRepository ResponseDataRepository { get { return _responseDataRepository ?? (_responseDataRepository = new ResponseDataRepository(_transaction)); } }
 
         public void Commit()
         {

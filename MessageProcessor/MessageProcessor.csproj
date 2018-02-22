@@ -37,7 +37,7 @@
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -107,11 +107,7 @@
     <Compile Include="Config\FieldAttribute.cs" />
     <Compile Include="Config\IsoMsgContainer.cs" />
     <Compile Include="Domain\Cache\CacheManager.cs" />
-    <Compile Include="Domain\Dtos\AdditionalAmount.cs" />
-    <Compile Include="Domain\Dtos\AdditionalPrivateData.cs" />
-    <Compile Include="Domain\Dtos\AdviceReasonCode.cs" />
-    <Compile Include="Domain\Dtos\AdviceReversalCode.cs" />
-    <Compile Include="Domain\Dtos\BatchDetail.cs" />
+    <Compile Include="Domain\Dtos\DeviceDetail.cs" />
     <Compile Include="Domain\Dtos\HsmMessage.cs" />
     <Compile Include="Domain\Dtos\HsmResponses.cs" />
     <Compile Include="Domain\Dtos\Icc\ApplicationInterchangeProfile.cs" />
@@ -120,21 +116,22 @@
     <Compile Include="Domain\Dtos\Icc\TerminalCapability.cs" />
     <Compile Include="Domain\Dtos\Icc\TerminalType.cs" />
     <Compile Include="Domain\Dtos\Icc\Tvr.cs" />
-    <Compile Include="Domain\Dtos\MerchantLocation.cs" />
     <Compile Include="Domain\Dtos\NationalPoinOfServiceCode.cs" />
-    <Compile Include="Domain\Dtos\OriginalData.cs" />
     <Compile Include="Domain\Dtos\PosEntryMode.cs" />
-    <Compile Include="Domain\Dtos\ReversalReasonCode.cs" />
     <Compile Include="Domain\Dtos\ServiceCode.cs" />
-    <Compile Include="Domain\Dtos\StarId.cs" />
-    <Compile Include="Domain\Dtos\TransactionDescription.cs" />
     <Compile Include="Domain\Entities\NETWORK_MESSAGES.cs" />
     <Compile Include="Domain\Entities\RESPONSE_CODES.cs" />
+    <Compile Include="Domain\Entities\RESPONSE_DATA.cs" />
+    <Compile Include="Domain\Entities\TERMINAL.cs" />
     <Compile Include="Domain\ServiceEntity\ServiceEntityResponse.cs" />
     <Compile Include="Domain\ServiceEntity\ServicePrimitiveResponse.cs" />
     <Compile Include="Domain\Services\NetworkMessage\Atom\NetworkMessageRepository.cs" />
     <Compile Include="Domain\Services\NetworkMessage\INetworkMessageRepository.cs" />
     <Compile Include="Domain\Services\ResponseCode\IResponseCodesRepository.cs" />
+    <Compile Include="Domain\Services\ResponseData\Atom\ResponseDataRepository.cs" />
+    <Compile Include="Domain\Services\ResponseData\IResponseDataRepository.cs" />
+    <Compile Include="Domain\Services\Terminal\Atom\TerminalRepository.cs" />
+    <Compile Include="Domain\Services\Terminal\ITerminalRepository.cs" />
     <Compile Include="Domain\UnitOfWork\IUnitOfWork.cs" />
     <Compile Include="Domain\UnitOfWork\RepositoryBase.cs" />
     <Compile Include="Domain\UnitOfWork\UnitOfWork.cs" />
@@ -145,12 +142,10 @@
     <Compile Include="Extensions\CommonReflection.cs" />
     <Compile Include="Extensions\Reflection\IsoMsgContainerReflection.cs" />
     <Compile Include="Extensions\Reflection\NetworkMessageReflection.cs" />
+    <Compile Include="Helper\TLV\TLV.cs" />
+    <Compile Include="Helper\TLV\TLVObject.cs" />
+    <Compile Include="Helper\TLV\Utils.cs" />
     <Compile Include="Model\AdministrativeModel\AdministrativeMessageResponse.cs" />
-    <Compile Include="Model\BaseModel\Request0500Base.cs" />
-    <Compile Include="Model\BaseModel\Response0510Base.cs" />
-    <Compile Include="Model\NetworkModel\NetworkMessageBase.cs" />
-    <Compile Include="Model\NetworkModel\NetworkMessageRequest.cs" />
-    <Compile Include="Model\NetworkModel\NetworkMessageResponse.cs" />
     <Compile Include="NetworkProcessors\NetworkProcessor.cs" />
     <Compile Include="Processors\IProcessor.cs" />
     <Compile Include="Helper\CommonHelper.cs" />
@@ -162,9 +157,6 @@
     <Compile Include="Helper\TrackParseHelper.cs" />
     <Compile Include="MessageListener.cs" />
     <Compile Include="MessageParser.cs" />
-    <Compile Include="Model\BaseModel\Request0200Base.cs" />
-    <Compile Include="Model\BaseModel\Response0210Base.cs" />
-    <Compile Include="Model\BaseModel\Response0430Base.cs" />
     <Compile Include="Model\RequestModel.cs" />
     <Compile Include="Model\ResponseModel.cs" />
     <Compile Include="Processors\ProcessorGenerator.cs" />
@@ -201,6 +193,8 @@
   <ItemGroup>
     <Folder Include="Domain\Services\NetworkMessage\Model\" />
     <Folder Include="Domain\Services\ResponseCode\Model\" />
+    <Folder Include="Domain\Services\ResponseData\Model\" />
+    <Folder Include="Domain\Services\Terminal\Model\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

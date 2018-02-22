@@ -16,7 +16,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
         {
             IsoMsgContainer isoMsgContainer = new IsoMsgContainer { Fields = new List<Iso8583Field>() };
 
-          
+
             int offset = 0;
             byte[] tempArray = new byte[12];
 
@@ -24,23 +24,23 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             {
                 throw new System.Exception("Empty message");
             }
+
             if (reqMessageBytes.Length == 0)
             {
                 throw new System.Exception("Empty message");
             }
-         
-           if(reqMessageBytes.Length < 25) //  header  +  sub header len = 25
+
+            if (reqMessageBytes.Length < 25) //  header  +  sub header len = 25
             {
                 throw new System.Exception("Incomplete message");
             }
-         
 
             isoMsgContainer.HostID = reqMessageBytes[offset];
 
             offset++;
 
-            int SubheaderLen = reqMessageBytes[offset];  
-         
+            int SubheaderLen = reqMessageBytes[offset];
+
             offset++;
 
             isoMsgContainer.Subheader.EncryptionIndicator = reqMessageBytes[offset];
@@ -56,17 +56,26 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
             offset += 12 + 4;  // Serial Number Length + 4 byte RFU
 
-         
+
             Array.Resize(ref tempArray, 2);
             Array.Copy(reqMessageBytes, offset, tempArray, 0, 2);
-            isoMsgContainer._MTI = MessageParserHelper.ByteArrayToHexString(tempArray, false);
-            isoMsgContainer.Subheader.MTI  = MessageParserHelper.ByteArrayToHexString(tempArray, false);  // Şimdilik hem subheader, hem diğer MTI bilgisini aynı şekilde dolduruyoruz. Birini sileceğiz
+            //isoMsgContainer._MTI = MessageParserHelper.ByteArrayToHexString(tempArray, false);
 
+            long tempLong;
+            byte tempByte = (byte)Math.DivRem(tempArray[0], 16, out tempLong);
+            isoMsgContainer.Mti.Version = (Enums.IsoVersion)tempByte;
+            isoMsgContainer.Mti.Class = (Enums.IsoClass)tempLong;
 
-            if (isoMsgContainer._MTI != "0800")
+            //Only Authorization, Financial and Reversal Operations are accepted
+            if (isoMsgContainer.Mti.Class != Enums.IsoClass.Network)
             {
-                throw new System.Exception(string.Format("Invalid MTI : {0}", isoMsgContainer._MTI));
+                throw new System.Exception(string.Format("Invalid MTI Class: {0}", isoMsgContainer.Mti.Class));
             }
+
+            tempByte = (byte)Math.DivRem(tempArray[1], 16, out tempLong);
+            isoMsgContainer.Mti.Function = (Enums.IsoFunction)tempByte;
+
+            isoMsgContainer.Subheader.MTI = MessageParserHelper.ByteArrayToHexString(tempArray, false);  // Şimdilik hem subheader, hem diğer MTI bilgisini aynı şekilde dolduruyoruz. Birini sileceğiz
 
             offset += 2;
 
@@ -74,16 +83,16 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             Array.Copy(reqMessageBytes, offset, tempArray, 0, 3);
             isoMsgContainer.Subheader.ProcessingCode = MessageParserHelper.ByteArrayToHexString(tempArray, false);
 
-            if (isoMsgContainer.Subheader.ProcessingCode != "900000" && isoMsgContainer.Subheader.ProcessingCode != "900001" )
+            if (isoMsgContainer.Subheader.ProcessingCode != "900000" && isoMsgContainer.Subheader.ProcessingCode != "900001")
             {
                 throw new System.Exception(string.Format("Invalid Processing Code : {0}", isoMsgContainer.Subheader.ProcessingCode));
             }
 
             offset += 3 + 2;  // +2 byte MTI
 
-          
 
-        
+
+
             byte[] bitmapBytes = new byte[8];
             Array.Copy(reqMessageBytes, offset, bitmapBytes, 0, 8);
             BitArray tempBitArray = new BitArray(bitmapBytes);
@@ -158,11 +167,11 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                 if (property != null && attribute != null)
                 {
                     propertyFieldValue = fieldInfo.GetValue(response);
-                    if (attribute.Condition == PropertyCondition.Mandatory && (propertyFieldValue != null && !object.Equals(propertyFieldValue, GetDefaultValue(property.PropertyType))))
+                    if (attribute.Condition == Enums.PropertyCondition.Mandatory && (propertyFieldValue != null && !object.Equals(propertyFieldValue, GetDefaultValue(property.PropertyType))))
                     {
                         fieldValues.Add(attribute.Seq, Converter.GetObjectValue(property.PropertyType, propertyFieldValue, attribute));
                     }
-                    if ((attribute.Condition == PropertyCondition.Conditional || attribute.Condition == PropertyCondition.Optional) && (propertyFieldValue != null && !object.Equals(propertyFieldValue, GetDefaultValue(property.PropertyType))))
+                    if ((attribute.Condition == Enums.PropertyCondition.Conditional || attribute.Condition == Enums.PropertyCondition.Optional) && (propertyFieldValue != null && !object.Equals(propertyFieldValue, GetDefaultValue(property.PropertyType))))
                     {
                         var value = Converter.GetObjectValue(property.PropertyType, propertyFieldValue, attribute);
                         if (value != null)
@@ -210,20 +219,20 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             int fieldLength;
             byte[] _fieldValue;
 
-            if (baseIso8583Field.PropertyType == PropertyType.LLLV && baseIso8583Field.MaxLength <= 255)
-                baseIso8583Field.PropertyType = PropertyType.LLV;
+            if (baseIso8583Field.PropertyType == Enums.PropertyType.LLLV && baseIso8583Field.MaxLength <= 255)
+                baseIso8583Field.PropertyType = Enums.PropertyType.LLV;
 
             switch (baseIso8583Field.PropertyType)
             {
-                case PropertyType.AN:
-                case PropertyType.ANS:
-                case PropertyType.NS:
+                case Enums.PropertyType.AN:
+                case Enums.PropertyType.ANS:
+                case Enums.PropertyType.NS:
 
                     value = value.ToString().PadLeft((int)(baseIso8583Field.MaxLength - value.ToString().Length), ' ');
                     Array.Resize(ref fieldValue, value.ToString().Length);
                     fieldValue = Encoding.Default.GetBytes(value.ToString());
                     break;
-                case PropertyType.Byte:
+                case Enums.PropertyType.Byte:
                     //Array.Resize(ref fieldValue, fieldByteLength);
                     //fieldValue = MessageParserHelper.HexStr2ByteArray(MessageParserHelper.ArrangeOddValue(value, (int)isoField.MaxLength));
                     Array.Resize(ref fieldValue, fieldByteLength);
@@ -231,12 +240,12 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                     fieldValue = MessageParserHelper.HexStr2ByteArray(MessageParserHelper.ByteArrayToHexString(t, false));
                     break;
 
-                case PropertyType.NP:
+                case Enums.PropertyType.NP:
                     Array.Resize(ref fieldValue, fieldByteLength);
                     fieldValue = MessageParserHelper.HexStr2ByteArray(MessageParserHelper.ArrangeOddValue(value, (int)baseIso8583Field.MaxLength));
                     break;
 
-                case PropertyType.X:
+                case Enums.PropertyType.X:
                     fieldByteLength = (int)baseIso8583Field.MaxLength + 1;
                     Array.Resize(ref fieldValue, fieldByteLength);
                     if (int.Parse(value.ToString()) < 0)
@@ -258,10 +267,10 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
                     break;
 
-                case PropertyType.LLV:
+                case Enums.PropertyType.LLV:
                     fieldLength = value.ToString().Length;
 
-                    if (baseIso8583Field.Format == FieldFormat.Numeric)
+                    if (baseIso8583Field.Format == Enums.FieldFormat.Numeric)
                     {
                         fieldByteLength = (int)Math.Round((decimal)fieldLength / 2, MidpointRounding.AwayFromZero);
                         variableFieldMsgLength[0] = (byte)fieldLength;
@@ -270,7 +279,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                         _fieldValue = MessageParserHelper.HexStr2ByteArray(MessageParserHelper.ArrangeOddValue(value, 1));
                         Array.Copy(_fieldValue, 0, fieldValue, 1, fieldByteLength);
                     }
-                    else if (baseIso8583Field.Format == FieldFormat.Byte)
+                    else if (baseIso8583Field.Format == Enums.FieldFormat.Byte)
                     {
                         _fieldValue = MessageParserHelper.HexStr2ByteArray(MessageParserHelper.ArrangeOddValue(value, 1));
                         fieldByteLength = _fieldValue.Length;
@@ -289,7 +298,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                     }
                     break;
 
-                case PropertyType.LLLV:
+                case Enums.PropertyType.LLLV:
 
                     Array.Resize(ref variableFieldMsgLength, 2);
                     fieldLength = value.ToString().Length;
@@ -297,7 +306,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                     variableFieldMsgLength = MessageParserHelper.HexStringToByteArray(fieldLength.ToString("X4"), false);
                     //MessageParserHelper.HexStringToByteArray(fieldLength.ToString().PadLeft(4, '0'),false);
 
-                    if (baseIso8583Field.Format == FieldFormat.Numeric)
+                    if (baseIso8583Field.Format == Enums.FieldFormat.Numeric)
                     {
                         fieldByteLength = (int)Math.Round((decimal)fieldLength / 2, MidpointRounding.AwayFromZero);
                         Array.Resize(ref fieldValue, fieldByteLength + 2);
@@ -312,7 +321,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                         //_fieldValue = MessageParserHelper.HexStr2ByteArray(MessageParserHelper.ArrangeOddValue(value, 0));
                         //Array.Copy(_fieldValue, 0, fieldValue, 2, fieldByteLength);
                     }
-                    else if (baseIso8583Field.Format == FieldFormat.Byte)
+                    else if (baseIso8583Field.Format == Enums.FieldFormat.Byte)
                     {
                         _fieldValue = MessageParserHelper.HexStr2ByteArray(MessageParserHelper.ArrangeOddValue(value, 0));
                         fieldByteLength = _fieldValue.Length;
@@ -404,7 +413,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
             return bitmap;
         }
-        private static object GetFieldValue(PropertyType propertyType, FieldFormat fieldFormat, ref int offset, uint fieldMaxLength, byte[] message)
+        private static object GetFieldValue(Enums.PropertyType propertyType, Enums.FieldFormat fieldFormat, ref int offset, uint fieldMaxLength, byte[] message)
         {
             object fieldValue = null;
             ushort fieldByteLength = (ushort)Math.Round((decimal)fieldMaxLength / 2, MidpointRounding.AwayFromZero);
@@ -414,26 +423,26 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             byte[] currencySign = new byte[1];
             int dataLenght;
 
-            if (propertyType == PropertyType.LLLV && fieldMaxLength <= 255)
-                propertyType = PropertyType.LLV;
+            if (propertyType == Enums.PropertyType.LLLV && fieldMaxLength <= 255)
+                propertyType = Enums.PropertyType.LLV;
 
             switch (propertyType)
             {
-                case PropertyType.AN:
-                case PropertyType.ANS:
-                case PropertyType.NS:
+                case Enums.PropertyType.AN:
+                case Enums.PropertyType.ANS:
+                case Enums.PropertyType.NS:
                     fieldByteLength = (ushort)fieldMaxLength;
                     fieldValue = Encoding.Default.GetString(message, offset, fieldByteLength);
                     offset += fieldByteLength;
                     break;
-                case PropertyType.Byte:
+                case Enums.PropertyType.Byte:
                     Array.Resize(ref fieldByte, (int)fieldMaxLength);
                     Array.Copy(message, offset, fieldByte, 0, fieldMaxLength);
                     fieldValue = fieldByte;
                     offset += (int)fieldMaxLength;
                     break;
 
-                case PropertyType.NP:
+                case Enums.PropertyType.NP:
                     Array.Copy(message, offset, fieldByte, 0, fieldByteLength);
                     fieldValue = MessageParserHelper.HexToString(ref fieldByte, 0, fieldByteLength, false);
 
@@ -443,7 +452,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                     offset += fieldByteLength;
                     break;
 
-                case PropertyType.X:
+                case Enums.PropertyType.X:
                     Array.Copy(message, offset, currencySign, 0, 1);
                     offset += 1;
                     fieldByteLength = (ushort)fieldMaxLength;
@@ -457,12 +466,12 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
                     break;
 
-                case PropertyType.LLV:
+                case Enums.PropertyType.LLV:
                     Array.Copy(message, offset, variableFieldMsgLength, 0, 1);
                     dataLenght = int.Parse(variableFieldMsgLength[0].ToString());
                     //dataLenght = int.Parse((variableFieldMsgLength[0] >> 4 & 0x0F).ToString() + (variableFieldMsgLength[0] & 0x0F).ToString());
 
-                    if (fieldFormat == FieldFormat.Numeric)
+                    if (fieldFormat == Enums.FieldFormat.Numeric)
                     {
                         fieldByteLength = (ushort)Math.Round((decimal)dataLenght / 2, MidpointRounding.AwayFromZero);
                         Array.Resize(ref fieldByte, fieldByteLength);
@@ -472,7 +481,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
                         offset += fieldByteLength + 1;
                     }
-                    else if (fieldFormat == FieldFormat.Byte)
+                    else if (fieldFormat == Enums.FieldFormat.Byte)
                     {
                         Array.Resize(ref fieldByte, dataLenght);
                         Array.Copy(message, offset + 1, fieldByte, 0, dataLenght);
@@ -481,7 +490,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
                         offset += dataLenght + 1;
                     }
-                    else if (fieldFormat == FieldFormat.NumericSpecial || fieldFormat == FieldFormat.AlphaNumeric || fieldFormat == FieldFormat.AlphaNumericSpecial)
+                    else if (fieldFormat == Enums.FieldFormat.NumericSpecial || fieldFormat == Enums.FieldFormat.AlphaNumeric || fieldFormat == Enums.FieldFormat.AlphaNumericSpecial)
                     {
                         Array.Resize(ref fieldByte, dataLenght);
                         Array.Copy(message, offset + 1, fieldByte, 0, dataLenght);
@@ -493,7 +502,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
                     break;
 
-                case PropertyType.LLLV:
+                case Enums.PropertyType.LLLV:
                     Array.Resize(ref variableFieldMsgLength, 2);
                     Array.Copy(message, offset, variableFieldMsgLength, 0, 2);
                     /*     if (BitConverter.IsLittleEndian)
@@ -504,14 +513,18 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                     dataLenght = Int32.Parse(MessageParserHelper.ByteArrayToHexString(variableFieldMsgLength, false));
                     Array.Resize(ref fieldByte, dataLenght);
                     Array.Copy(message, offset + 2, fieldByte, 0, dataLenght);
-              
-                    if (fieldFormat == FieldFormat.Numeric)
+
+                    if (fieldFormat == Enums.FieldFormat.Numeric)
                     {
                         fieldValue = MessageParserHelper.HexToString(ref fieldByte, 0, (ushort)(dataLenght * 2), false);
                     }
-                    else if (fieldFormat == FieldFormat.NumericSpecial || fieldFormat == FieldFormat.AlphaNumericSpecial || fieldFormat == FieldFormat.AlphaNumeric)
+                    else if (fieldFormat == Enums.FieldFormat.NumericSpecial || fieldFormat == Enums.FieldFormat.AlphaNumericSpecial || fieldFormat == Enums.FieldFormat.AlphaNumeric)
                     {
                         fieldValue = Encoding.Default.GetString(message, offset + 2, dataLenght);
+                    }
+                    else if (fieldFormat == Enums.FieldFormat.Byte)
+                    {
+                        fieldValue = fieldByte;
                     }
 
                     offset += dataLenght + 2;

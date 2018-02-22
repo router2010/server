@@ -7,7 +7,7 @@ using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Serv
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Config;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Entities;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Exception.Model;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Model.NetworkModel;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Model;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Validation.Model;
 using Verisoft.Logger;
 
@@ -19,6 +19,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
         {
             ValidationErrorModel = new ValidationErrorModel();
         }
+
         public ValidationErrorModel ValidationErrorModel { get; set; }
 
         public NETWORK_MESSAGES TryToFillNetworkMessageFromObject<T>(T requestModel, NETWORK_MESSAGES networkMessages)
@@ -85,13 +86,13 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
         }
          
 
-        public NETWORK_MESSAGES FillNetworkMessageResponse(NETWORK_MESSAGES networkMessages, IsoMsgContainer isoMessageContainer, NetworkMessageResponse responseModel, out byte[] responseBytes)
+        public NETWORK_MESSAGES FillNetworkMessageResponse(NETWORK_MESSAGES networkMessages, IsoMsgContainer isoMessageContainer, ResponseModel responseModel, out byte[] responseBytes)
         {
             MtiStruct mtiStruct = isoMessageContainer.Mti;
             mtiStruct.Function = mtiStruct.Function + 1;
-            //networkMessages.RESPONSE_MTI = mtiStruct.ToString();
+            networkMessages.MTI = mtiStruct.ToString();
             responseBytes = MessageParser.ParseSendMessage(responseModel, ref isoMessageContainer);
-            //networkMessages.RESPONSE_ISO_MESSAGE = isoMessageContainer.ResponseHexMessage;
+            networkMessages.ISO_MESSAGE = isoMessageContainer.ResponseHexMessage;
             return networkMessages;
         }
 

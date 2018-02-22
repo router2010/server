@@ -8,8 +8,8 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
     public struct Iso8583Field
     {
         public byte Number;
-        public FieldFormat Format;
-        public PropertyType PropertyType;
+        public Enums.FieldFormat Format;
+        public Enums.PropertyType PropertyType;
         public uint Length;
         public uint MaxLength;
         public object Value;
@@ -29,10 +29,10 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
     [Serializable]
     public struct MtiStruct
     {
-        public IsoVersion Version;
-        public IsoClass Class;
-        public IsoFunction Function;
-        public IsoOrigin Origin;
+        public Enums.IsoVersion Version;
+        public Enums.IsoClass Class;
+        public Enums.IsoFunction Function;
+        public Enums.IsoOrigin Origin;
 
         public override string ToString()
         {
@@ -41,9 +41,9 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             {
                 mtiStr = ((byte)Version).ToString("D1") + ((byte)Class).ToString("D1") + ((byte)Function).ToString("D1") + ((byte)Origin).ToString("D1");
             }
-            catch
+            catch (System.Exception ex)
             {
-                mtiStr = "";
+                throw new System.Exception("MTI parsing error in MtiStruct", ex);
             }
             return (mtiStr);
         }
@@ -68,7 +68,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
         public SubHeaderStruct Subheader;
         public List<Iso8583Field> Fields;
         public byte HostID;
-        public string _MTI;
+        //public string _MTI;
         public string TerminalIp;
 
         public string RequestHexMessage { get; set; }

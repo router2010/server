@@ -26,7 +26,7 @@
         public const string UNSUPPORTED_TRANSACTION = "0022";
         public const string EXCEEDS_WITHDRAWAL_AMOUNT_LIMIT = "0023"; //Müşterinin günlük atm para çekme limit hatası
         public const string EXCEEDS_WITHDRAWAL_FREQUENCY_LIMIT = "0024"; // Atm'nin bir seferde verebileceği para limit hatası
-        public const string NO_TRANSACTION_FOUND = "0025";
+        public const string NO_RECORD = "0025";
         public const string INVALID_PREAUT_RELEASE_DATE = "0026";
         public const string UNSUPPORTED_PAN_ENTRY_MODE_IN_POS_ENTRY_MODE = "0029";
         public const string HSM_CONNECTION_ERROR = "0034";
@@ -95,7 +95,7 @@
         public const string MISSING_ICC_TAG_9C = "0097";
         public const string MISSING_ICC_TAG_9F37 = "0098";
         public const string MISSING_ICC_TAG_82 = "0099";
-        public const string MISSING_ICC_TAG_9F36 = "0100";
+        public const string TERMINAL_STATUS_NOT_ACTIVE = "0100";
         public const string MISSING_ICC_TAG_9F10 = "0101";
         public const string MISSING_ICC_TAG_9F26 = "0102";
         public const string MISSING_ICC_TAG_84 = "0103";

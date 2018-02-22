@@ -4,6 +4,7 @@ using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Serv
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Dtos;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Dtos.Icc;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Helper;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Helper.TLV;
 
 namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Common
 {
@@ -28,7 +29,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             }
             else if (propertyType == typeof(decimal) || propertyType == typeof(decimal?))
             {
-                if (attribute.Format != FieldStringFormat.Null)
+                if (attribute.Format != Enums.FieldStringFormat.Null)
                     return SetDecimalValue(decimal.Parse(value.ToString()), attribute.Format);
                 else
                     return decimal.Parse(value.ToString()) / 100;
@@ -61,7 +62,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             }
             else if (propertyType == typeof(DateTime) || propertyType == typeof(DateTime?))
             {
-                if (attribute.Format != FieldStringFormat.Null)
+                if (attribute.Format != Enums.FieldStringFormat.Null)
                     return SetDateTimeValue(value.ToString(), attribute.Format);
                 else
                     return Convert.ToDateTime(value.ToString());
@@ -120,98 +121,42 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
                 return posEntryMode;
             }
-            else if (propertyType == typeof(MerchantLocation))
+            else if (propertyType == typeof(DeviceDetail))
             {
                 Type type = value.GetType();
-                MerchantLocation merchantLocation = new MerchantLocation();
+                DeviceDetail deviceDetail = new DeviceDetail();
                 if (type == typeof(string))
                 {
                     string val = value.ToString();
                     if (!string.IsNullOrEmpty(val) && val.Length == 40)
                     {
-                        merchantLocation.MERCHANT_ADDRESS = val.Substring(0, 23);
-                        merchantLocation.MERCHANT_CITY = val.Substring(23, 13);
-                        merchantLocation.MERCHANT_STATE = val.Substring(36, 2);
-                        merchantLocation.MERCHANT_COUNTRY = val.Substring(38, 2);
+                        deviceDetail.SerialNo = val.Substring(0, 12);
+                        deviceDetail.RFU = val.Substring(12, 4);
+                        deviceDetail.VendorCode = val.Substring(16, 3);
+                        deviceDetail.TermType = val.Substring(19, 3);
+                        deviceDetail.ApplicationVersion = val.Substring(22, 4);
+                        deviceDetail.OSVersion = val.Substring(26, 4);
+                        deviceDetail.DefaultAcquirerId = val.Substring(30, 4);
+                        deviceDetail.RFU_2 = val.Substring(34, 6);
                     }
                 }
-                else if (type == typeof(MerchantLocation))
-                    merchantLocation = value as MerchantLocation;
+                else if (type == typeof(DeviceDetail))
+                    deviceDetail = value as DeviceDetail;
 
-                return merchantLocation;
+                return deviceDetail;
             }
-            else if (propertyType == typeof(AdditionalAmount))
+            else if (propertyType == typeof(TLV))
             {
                 Type type = value.GetType();
-                AdditionalAmount additionalAmount = new AdditionalAmount();
-                if (type == typeof(string))
+                TLV additionalPrivateData = new TLV();
+                if (type == typeof(byte[]))
                 {
-                    string val = value.ToString();
-                    if (!string.IsNullOrEmpty(val) && val.Length == 12)
-                    {
-                        additionalAmount.AccountType = val.Substring(0, 2).Trim();
-                        additionalAmount.AmountType = val.Substring(2, 2).Trim();
-                        additionalAmount.CurrencyCode = val.Substring(4, 3).Trim();
-                        additionalAmount.AmountSign = val.Substring(7, 1).Trim();
-                        additionalAmount.Amount = decimal.Parse(val.Substring(8, 4).Trim()) / 100;
-                    }
+                    additionalPrivateData.ParseTlv((byte[])value);
                 }
-                else if (type == typeof(AdditionalAmount))
-                    additionalAmount = value as AdditionalAmount;
-
-                return additionalAmount;
-            }
-            else if (propertyType == typeof(AdditionalPrivateData))
-            {
-                Type type = value.GetType();
-                AdditionalPrivateData additionalPrivateData = new AdditionalPrivateData();
-                if (type == typeof(string))
-                {
-                    string val = value.ToString();
-                    if (!string.IsNullOrEmpty(val))
-                    {
-                        additionalPrivateData.ParseTlv(val);
-                    }
-                }
-                else if (type == typeof(AdditionalPrivateData))
-                    additionalPrivateData = value as AdditionalPrivateData;
+                else if (type == typeof(TLV))
+                    additionalPrivateData = value as TLV;
 
                 return additionalPrivateData;
-            }
-            else if (propertyType == typeof(AdviceReversalCode))
-            {
-                Type type = value.GetType();
-                AdviceReversalCode adviceReversalCode = new AdviceReversalCode();
-                if (type == typeof(string))
-                {
-                    adviceReversalCode = new AdviceReversalCode(value.ToString());
-                }
-                else if (type == typeof(AdviceReversalCode))
-                    adviceReversalCode = value as AdviceReversalCode;
-
-                return adviceReversalCode;
-            }
-            else if (propertyType == typeof(OriginalData))
-            {
-                Type type = value.GetType();
-                OriginalData originalData = new OriginalData();
-                if (type == typeof(string))
-                {
-                    string val = value.ToString();
-                    if (!string.IsNullOrEmpty(val) && val.Length == 42)
-                    {
-                        originalData.MessageType = val.Substring(0, 4);
-                        originalData.Stan = val.Substring(4, 6);
-                        //originalData.TransactionDate = val.Substring(10, 10);
-                        originalData.TransactionDate = SetDateTimeValue(val.Substring(10, 10), FieldStringFormat.TransactionDateTime);
-                        originalData.AcquiringInstitutionIdCode = val.Substring(20, 11);
-                        originalData.ForwardingInstitutionIdCode = val.Substring(31, 11);
-                    }
-                }
-                else if (type == typeof(OriginalData))
-                    originalData = value as OriginalData;
-
-                return originalData;
             }
             else if (propertyType == typeof(IccContainer))
             {
@@ -226,10 +171,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
                 return iccContainer;
             }
-            else if (propertyType == typeof(StarId))
-            {
-                return new StarId(value.ToString());
-            }
+
             else if (propertyType == typeof(Track1))
             {
                 Track1 track1 = new Track1(value.ToString());
@@ -240,35 +182,17 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                 Track2 track2 = new Track2(value.ToString());
                 return track2;
             }
-            else if (propertyType == typeof(BatchDetail))
-            {
-                Type type = value.GetType();
-                BatchDetail batchDetail = new BatchDetail();
-                if (type == typeof(string))
-                {
-                    string val = value.ToString();
-                    if (!string.IsNullOrEmpty(val) && val.Length == 12)
-                    {
-                        batchDetail.SeqNo = Convert.ToInt32(val.Substring(0, 6));
-                        batchDetail.BatchNo = Convert.ToInt32(val.Substring(6, 6));
-                    }
-                }
-                else if (type == typeof(BatchDetail))
-                    batchDetail = value as BatchDetail;
-
-                return batchDetail;
-            }
             return value;
         }
 
-        private static DateTime SetDateTimeValue(string value, FieldStringFormat format)
+        private static DateTime SetDateTimeValue(string value, Enums.FieldStringFormat format)
         {
             DateTime dt = new DateTime();
             switch (format)
             {
                 //Format: MMDDhhmmss
                 //Mevcut yıla göre ayarlanmıştır.
-                case FieldStringFormat.TransactionDateTime:
+                case Enums.FieldStringFormat.TransactionDateTime:
                     {
                         if (value == new DateTime().ToString(CultureInfo.InvariantCulture))
                             return dt;
@@ -277,7 +201,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                     }
                 //Format: MMDD
                 //Mevcut yıla göre ayarlanmıştır.
-                case FieldStringFormat.MMDD:
+                case Enums.FieldStringFormat.MMDD:
                     {
                         if (value == new DateTime().ToString(CultureInfo.InvariantCulture))
                             return dt;
@@ -286,7 +210,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                     }
                 //Format: YYMM
                 //İlgili ayın son güne göre ayarlanmıştır.
-                case FieldStringFormat.YYMM:
+                case Enums.FieldStringFormat.YYMM:
                     {
                         if (value == new DateTime().ToString(CultureInfo.InvariantCulture))
                             return dt;
@@ -306,12 +230,12 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             return dt;
         }
 
-        private static decimal SetDecimalValue(decimal value, FieldStringFormat format)
+        private static decimal SetDecimalValue(decimal value, Enums.FieldStringFormat format)
         {
             switch (format)
             {
                 //Format: aBBBBBBB 
-                case FieldStringFormat.aBBBBBBB:
+                case Enums.FieldStringFormat.aBBBBBBB:
                     {
                         string[] valueArray = value.ToString(CultureInfo.InvariantCulture).Split(',');
                         if (valueArray.Length == 2)
@@ -332,7 +256,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             if (propertyType == typeof(decimal) || propertyType == typeof(decimal?))
             {
                 value = (int)(decimal.Parse(value.ToString()) * 100);
-                if (attribute.Format != FieldStringFormat.Null)
+                if (attribute.Format != Enums.FieldStringFormat.Null)
                     return GetDecimalValue(decimal.Parse(value.ToString()), attribute);
             }
             if (propertyType == typeof(string) || propertyType == typeof(int) || propertyType == typeof(int?) || propertyType == typeof(long) ||
@@ -356,7 +280,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             }
             else if (propertyType == typeof(DateTime) || propertyType == typeof(DateTime?))
             {
-                if (attribute.Format != FieldStringFormat.Null)
+                if (attribute.Format != Enums.FieldStringFormat.Null)
                     return GetDateTimeValue(Convert.ToDateTime(value), attribute);
                 else
                     return value.ToString();
@@ -369,21 +293,17 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             {
                 return value.ToString();
             }
-            else if (propertyType == typeof(MerchantLocation))
+            else if (propertyType == typeof(DeviceDetail))
             {
                 return value.ToString();
             }
-            else if (propertyType == typeof(OriginalData))
+            else if (propertyType == typeof(TLV))
             {
-                return value.ToString();
-            }
-            else if (propertyType == typeof(StarId))
-            {
-                return value.ToString();
-            }
-            else if (propertyType == typeof(AdditionalPrivateData))
-            {
-                return value.ToString();
+                var obj = (TLV)value;
+                if (obj.rawByteTLVData == null)
+                    return null;
+                else
+                    return (obj.rawByteTLVData);
             }
             else if (propertyType == typeof(IccContainer))
             {
@@ -401,7 +321,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             switch (attribute.Format)
             {
                 //Format: aBBBBBBB 
-                case FieldStringFormat.aBBBBBBB:
+                case Enums.FieldStringFormat.aBBBBBBB:
                     {
                         string[] valueArray = value.ToString(CultureInfo.InvariantCulture).Split(',');
                         if (valueArray.Length == 2)
@@ -428,13 +348,13 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             switch (attribute.Format)
             {
                 //Format: MMDDhhmmss
-                case FieldStringFormat.TransactionDateTime:
+                case Enums.FieldStringFormat.TransactionDateTime:
                     return string.Format("{0}{1}{2}{3}{4}", value.Month.ToString().PadLeft(2, '0'), value.Day.ToString().PadLeft(2, '0'), value.Hour.ToString().PadLeft(2, '0'), value.Minute.ToString().PadLeft(2, '0'), value.Second.ToString().PadLeft(2, '0'));
                 //Format: MMDD
-                case FieldStringFormat.MMDD:
+                case Enums.FieldStringFormat.MMDD:
                     return string.Format("{0}{1}", value.Month.ToString().PadLeft(2, '0'), value.Day.ToString().PadLeft(2, '0'));
                 //Format: YYMM
-                case FieldStringFormat.YYMM:
+                case Enums.FieldStringFormat.YYMM:
                     return string.Format("{0}{1}", value.Year.ToString().Substring(2, 2).PadLeft(2, '0'), value.Month.ToString("").PadLeft(2, '0'));
             }
             return String.Empty;

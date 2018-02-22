@@ -15,6 +15,12 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
         public string STAN { get; set; }
 
+        public string RET_REFNO { get; set; }
+
+        public string TERMINAL_SERIAL_NO { get; set; }
+
+        public string TERMINAL_CODE { get; set; }
+
         public DateTime TXDATE { get; set; }
 
         public DateTime TX_HOST_DATE { get; set; }

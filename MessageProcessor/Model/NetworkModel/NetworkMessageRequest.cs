@@ -8,7 +8,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
         /// <summary>
         /// Message security code.
         /// </summary>
-        [PropertyField(Seq = 96, MinLength = 8, MaxLength = 8, FieldType = FieldFormat.AlphaNumeric, DatabaseColumnName = "MESSAGE_SECURITY_CODE")]
+        [PropertyField(Seq = 96, MinLength = 8, MaxLength = 8, FieldType = Enums.FieldFormat.AlphaNumeric, DatabaseColumnName = "MESSAGE_SECURITY_CODE")]
         public string MessageSecurityCode { get; set; }
     }
 }

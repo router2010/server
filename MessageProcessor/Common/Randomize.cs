@@ -25,18 +25,5 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             _rand = m => rakamAndBigCharacters[R.Next(rakamAndBigCharacters.Length)].ToString();
             return Regex.Replace("XXXXXXXXXXXX", "X", _rand);
         }
-
-        public static int GenerateRandomNumber(int floor)
-        {
-            var min = "1";
-            var max = "9";
-            for (var i = 0; i < floor - 1; i++)
-            {
-                min += "0";
-                max += "9";
-            }
-            var random = new Random();
-            return random.Next(Convert.ToInt32(min), Convert.ToInt32(max));
-        }
     }
 }

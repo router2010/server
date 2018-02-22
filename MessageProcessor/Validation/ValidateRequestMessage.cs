@@ -44,7 +44,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                             if (isoValidationError.ResponseCode == ResponseCodesInternal.DATA_LENGTH_NOT_VALID_RANGE)
                                 baseRequestModelProperty.SetValue(baseRequestModel, null);
 
-                            if (attribute.Condition == PropertyCondition.Optional)
+                            if (attribute.Condition == Enums.PropertyCondition.Optional)
                             {
                                 baseRequestModelProperty.SetValue(baseRequestModel, null);
                                 ValidationErrorModel.ErrorList.Remove(isoValidationError);
@@ -66,7 +66,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             var defaultValue = GetDefaultValue(propertyType);
             switch (propertyFieldAttribute.Condition)
             {
-                case PropertyCondition.Mandatory:
+                case Enums.PropertyCondition.Mandatory:
                     if (fieldValue == null)
                     {
                         string fieldError = GetErrorMessage(ResponseCodesInternal.NULL_DATA);
@@ -138,7 +138,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                             });
                             //return isoValidationErrors;
                         }
-                        if (propertyFieldAttribute.FieldType == FieldFormat.Numeric)
+                        if (propertyFieldAttribute.FieldType == Enums.FieldFormat.Numeric)
                         {
                             if (!Regex.IsMatch(fieldValue.ToString(), @"^\d+$")) //regex olabilir
                             {
@@ -159,7 +159,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                         }
                     }
                     break;
-                case PropertyCondition.Conditional:
+                case Enums.PropertyCondition.Conditional:
                     if (fieldValue != null)
                     {
                         if (propertyType == typeof(string))
@@ -198,7 +198,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                                 });
                                 //return isoValidationErrors;
                             }
-                            if (propertyFieldAttribute.FieldType == FieldFormat.Numeric)
+                            if (propertyFieldAttribute.FieldType == Enums.FieldFormat.Numeric)
                             {
                                 if (!Regex.IsMatch(fieldValue.ToString(), @"^\d+$")) //regex olabilir
                                 {
@@ -220,7 +220,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                         }
                     }
                     break;
-                case PropertyCondition.Optional:
+                case Enums.PropertyCondition.Optional:
                     if (fieldValue != null)
                     {
                         if (propertyType == typeof(string))
@@ -259,7 +259,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                                 });
                                 //return isoValidationErrors;
                             }
-                            if (propertyFieldAttribute.FieldType == FieldFormat.Numeric)
+                            if (propertyFieldAttribute.FieldType == Enums.FieldFormat.Numeric)
                             {
                                 if (!Regex.IsMatch(fieldValue.ToString(), @"^\d+$")) //regex olabilir
                                 {
