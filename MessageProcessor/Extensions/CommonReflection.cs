@@ -5,7 +5,6 @@ using System.Reflection;
 using System.Runtime.Serialization;
 using Newtonsoft.Json;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Config;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Dtos.Icc;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Exception.Model;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Validation.Model;
 using Verisoft.Logger;
@@ -44,10 +43,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                         {
                             try
                             {
-                                if (fieldInfo.PropertyType == typeof(IccContainer))
-                                    propertyResponse.SetValue(responseObject, new IccContainer());
-                                else
-                                    propertyResponse.SetValue(responseObject, value);
+                                propertyResponse.SetValue(responseObject, value);
                             }
                             catch (System.Exception ex)
                             {

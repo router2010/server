@@ -1,10 +1,7 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Common;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Config;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Helper;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Model.AdministrativeModel;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Processors;
 using Verisoft.Logger;
 
@@ -14,12 +11,12 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
     {
         public byte[] MessageHandler(byte[] requestMessage)
         {
-            byte[] responseMessage = null;
+            byte[] responseMessage = null; 
             IsoMsgContainer requestIsoMsgContainer;
             try
             {
                 requestIsoMsgContainer = MessageParser.ParseReceiveMessage(requestMessage);
-                WriteRequestInfo(true, requestIsoMsgContainer);
+                WriteRequestInfo(requestIsoMsgContainer);
                 WriteRequestMessage(requestMessage);
             }
             catch (System.Exception ex)
@@ -32,7 +29,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                 });
                 Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Requested ISO Message can not parsed. Message:{0}, Error:{1}", MessageParserHelper.ByteArrayToHexString(requestMessage, false), ex));
                 requestIsoMsgContainer = new IsoMsgContainer();
-                return Prepare620Message(requestIsoMsgContainer);
+                //return Prepare620Message(requestIsoMsgContainer);
             }
             try
             {
@@ -40,16 +37,14 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                 {
                     if (processor == null)
                     {
-                        return Prepare620Message(requestIsoMsgContainer);
+                        Program.TraceClass.AddTraceIf(Program.TraceEnabled, "Invalid MTI");
+                        return responseMessage; // default bir mesaj gönderilecek.
                     }
                     responseMessage = processor.Process(requestIsoMsgContainer);
                 }
 
                 if (responseMessage == null)
-                {
                     Program.TraceClass.AddTraceIf(Program.TraceEnabled, "Invalid MTI");
-                    return Prepare620Message(requestIsoMsgContainer);
-                }
             }
             catch (System.Exception ex)
             {
@@ -59,12 +54,11 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                     Type = LogType.Global,
                     Message = string.Format("Message Can not Sent:{0}", ex)
                 });
-
                 Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Message Can not Sent:{0}", ex));
-                return Prepare620Message(requestIsoMsgContainer);
+                // default bir mesaj gönderilecek.
             }
-            var responseIsoMsgContainer = MessageParser.ParseReceiveMessage(responseMessage);
-            WriteResponseInfo(true, responseIsoMsgContainer);
+            //var responseIsoMsgContainer = MessageParser.ParseReceiveMessage(responseMessage);
+            //WriteResponseInfo(responseIsoMsgContainer);
             return AddMessageLengthToResponseMessage(responseMessage);
         }
 
@@ -92,7 +86,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             return null;
         }
 
-        private static void WriteRequestInfo(bool debugStatus, IsoMsgContainer requestIsoMsgContainer)
+        private static void WriteRequestInfo(IsoMsgContainer requestIsoMsgContainer)
         {
             if (requestIsoMsgContainer.Fields == null)
                 return;
@@ -106,13 +100,19 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
                 Console.WriteLine("REQUEST MTI = {0} [Fields : Proc. Code = {1}, Stan(F-11) = {2}, POS Entry Mode = {3}, RRN(F-37) = {4}, Auth. Code(F-38) = {5}]", requestIsoMsgContainer.Mti, field03.Value, field11.Value, field22.Value, field37.Value, field38.Value);
             }
-            catch (System.Exception)
+            catch (System.Exception ex)
             {
-                return;
+                Program.LogClass.AddLog(new LogMessage
+                {
+                    Level = LogLevel.Exception,
+                    Type = LogType.Global,
+                    Message = string.Format("Request Message can not write on screen :{0}", ex)
+                });
+                Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Request Message can not write on screen :{0}", ex));
             }
         }
 
-        private static void WriteResponseInfo(bool debugStatus, IsoMsgContainer requestIsoMsgContainer)
+        private static void WriteResponseInfo(IsoMsgContainer requestIsoMsgContainer)
         {
             if (requestIsoMsgContainer.Fields == null)
                 return;
@@ -127,9 +127,15 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                 var field39 = requestIsoMsgContainer.Fields.FirstOrDefault(r => r.Number == 39);
                 Console.WriteLine("RESPONSE MTI = {0} [Fields : Proc. Code = {1}, Stan(F-11) = {2}, POS Entry Mode = {3}, RRN(F-37) = {4}, Auth. Code(F-38) = {5}, Response Code = {6}]", requestIsoMsgContainer.Mti, field03.Value, field11.Value, field22.Value, field37.Value, field38.Value, field39.Value);
             }
-            catch (System.Exception)
+            catch (System.Exception ex)
             {
-                return;
+                Program.LogClass.AddLog(new LogMessage
+                {
+                    Level = LogLevel.Exception,
+                    Type = LogType.Global,
+                    Message = string.Format("Response Message can not write on screen :{0}", ex)
+                });
+                Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Response Message can not write on screen :{0}", ex));
             }
         }
 
@@ -155,27 +161,6 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                 });
                 Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Request Message can not get from Inbound :{0}", ex));
             }
-        }
-
-        private byte[] Prepare620Message(IsoMsgContainer isoMsgContainer)
-        {
-            AdministrativeMessageResponse administrativeMessageResponse = new AdministrativeMessageResponse
-            {
-                TransactionDate = DateTime.UtcNow,
-                NetworkManagementInformationCode = 900,
-                AdditionalPrivateData = "Error"
-            };
-            isoMsgContainer.Mti.Class = Enums.IsoClass.Administrative;
-            isoMsgContainer.Mti.Function = Enums.IsoFunction.RequestResponse;
-            if (isoMsgContainer.Fields == null)
-                isoMsgContainer.Fields = new List<Iso8583Field>();
-            else
-            {
-                Iso8583Field stan = isoMsgContainer.Fields.FirstOrDefault(r => r.Number == 11);
-                administrativeMessageResponse.Stan = stan.Value as string;
-            }
-
-            return MessageParser.ParseSendMessage(administrativeMessageResponse, ref isoMsgContainer);
         }
 
         public void Dispose()

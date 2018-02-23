@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Configuration;
 using System.Linq;
-using System.Text;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Common;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Config;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Entities;
@@ -29,6 +28,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
         private readonly CommonReflection _commonReflection;
 
         private TERMINAL _terminal;
+        private bool _isLastResponseMessagePart;
 
         public NetworkProcessor()
         {
@@ -54,11 +54,11 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                 _commonReflection.TryToFillObject(RequestModel, out ResponseModel);
 
                 if (NetworkMessagesResponse.INTERNAL_RESPONSE_CODE == ResponseCodesInternal.SUCCESSFUL)
-                    GetResponseData(isoMessageContainer);
+                    GetResponseData();
 
                 SetResponseMessage();
 
-                NetworkMessagesResponse = _networkMessageReflection.FillNetworkMessageResponse(NetworkMessagesResponse, isoMessageContainer, ResponseModel, out resMsg);
+                NetworkMessagesResponse = _networkMessageReflection.FillNetworkMessageResponse(NetworkMessagesResponse, isoMessageContainer, ResponseModel, _isLastResponseMessagePart, out resMsg);
 
                 using (UnitOfWork unitOfWork = new UnitOfWork())
                 {
@@ -133,9 +133,8 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             }
         }
 
-        private void GetResponseData(IsoMsgContainer isoMsgContainer)
+        private void GetResponseData()
         {
-        
             List<byte> dataArray = new List<byte>();
             List<RESPONSE_DATA> responseDatas = new List<RESPONSE_DATA>();
             using (UnitOfWork unitOfWork = new UnitOfWork())
@@ -152,25 +151,21 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
                 int packageSize = Convert.ToInt32(ConfigurationManager.AppSettings["ResponsePackageSize"]);
 
-                if (dataArray.Count > packageSize)
+                var arrayList = dataArray.Split(packageSize);
+                int offset = 0;
+                if (arrayList.Count() > 1)
                 {
-                    int offset = 0;
+                    _isLastResponseMessagePart = false;
                     var tag09 = RequestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "09");
                     if (tag09 != null)
                         offset = Convert.ToInt32(tag09.ValueStr);
                 }
                 else
-                {
-                    ResponseModel.PackageData = new byte[dataArray.Count() + 2];
-                    Array.Copy(MessageParserHelper.HexStringToByteArray(dataArray.Count().ToString("X4"), false), 0, ResponseModel.PackageData, 0, 2);
-                    Array.Copy(dataArray.ToArray(), 0, ResponseModel.PackageData, 2, dataArray.Count());
+                    _isLastResponseMessagePart = true;
 
-                }
-  
-
-
-              
-
+                ResponseModel.PackageData = new byte[dataArray.Count() + 2];
+                Array.Copy(MessageParserHelper.HexStringToByteArray(dataArray.Count().ToString("X4"), false), 0, ResponseModel.PackageData, 0, 2);
+                Array.Copy(dataArray.ToArray(), 0, ResponseModel.PackageData, 2, dataArray.Count());
             }
         }
 
@@ -212,7 +207,11 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             NetworkMessagesResponse.STAN = RequestModel.Stan;
             NetworkMessagesResponse.PROCESSING_CODE = ResponseModel.ProcessingCode;
             NetworkMessagesResponse.TERMINAL_SERIAL_NO = ResponseModel.DeviceDetail.SerialNo;
-            NetworkMessagesResponse.TERMINAL_CODE = _terminal.TERMINAL_CODE;
+            ResponseModel.ResponseCode = NetworkMessagesResponse.RESPONSE_CODE;
+            ResponseModel.RetRefNo = NetworkMessagesResponse.RET_REFNO;
+
+            if (_terminal != null)
+                NetworkMessagesResponse.TERMINAL_CODE = _terminal.TERMINAL_CODE;
         }
 
         private RESPONSE_CODES GetResponseCode(string internalResponseCode)

@@ -33,7 +33,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
         /// Position 1-4 Julian date (YDDD), For example: January 15, 2006 = 6015 / Position 5-12 Actual terminal sequence number.
         /// </summary>
         [PropertyField(Seq = 37, MinLength = 12, MaxLength = 12, FieldType = Enums.FieldFormat.AlphaNumeric, DatabaseColumnName = "RET_REFNO")]
-        public string PosRefno { get; set; }
+        public string RetRefNo { get; set; }
 
         [PropertyField(Seq = 39, MinLength = 2, MaxLength = 2, FieldType = Enums.FieldFormat.AlphaNumeric)]
         public string ResponseCode { get; set; }

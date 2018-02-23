@@ -15,7 +15,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
         public static IsoMsgContainer ParseReceiveMessage(byte[] reqMessageBytes)
         {
             IsoMsgContainer isoMsgContainer = new IsoMsgContainer { Fields = new List<Iso8583Field>() };
-           
+
 
             int offset = 0;
             byte[] tempArray = new byte[12];
@@ -90,9 +90,6 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
             offset += 3 + 2;  // +2 byte MTI
 
-
-
-
             byte[] bitmapBytes = new byte[8];
             Array.Copy(reqMessageBytes, offset, bitmapBytes, 0, 8);
             BitArray tempBitArray = new BitArray(bitmapBytes);
@@ -141,11 +138,10 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
             return isoMsgContainer;
         }
-
-        public static byte[] ParseSendMessage(Object response, ref IsoMsgContainer isoMsgContainer)
+        public static byte[] ParseSendMessage(Object response, bool isLastPart, ref IsoMsgContainer isoMsgContainer)
         {
             List<PropertyInfo> fieldInfos = (from member in response.GetType().GetProperties() select member).ToList();
-            List<byte> HeaderAndData = new List<byte>();
+            List<byte> headerAndData = new List<byte>();
             List<int> sortedFieldList;
             object propertyFieldValue;
             isoMsgContainer.Sort();
@@ -156,16 +152,20 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             // Prepare Header
 
             string RFU = "0000";
+            string processingCode = "900000";
 
-            HeaderAndData.Add(isoMsgContainer.HostID);
-            HeaderAndData.Add((byte)0x17); // Subheader Length  Default Length : decimal 23
-            HeaderAndData.Add(isoMsgContainer.Subheader.EncryptionIndicator); // Encryption Indicator - 0 = Clear Msg
-            HeaderAndData.Add(isoMsgContainer.Subheader.VendorID);
-            HeaderAndData.AddRange(Encoding.ASCII.GetBytes(isoMsgContainer.Subheader.SerialNumber));
-            HeaderAndData.AddRange(Encoding.ASCII.GetBytes(RFU));
-            HeaderAndData.Add((byte)((byte)isoMsgContainer.Mti.Version * 16 + (byte)isoMsgContainer.Mti.Class));
-            HeaderAndData.Add((byte)((byte)(isoMsgContainer.Mti.Function + 1) * 16 + (byte)isoMsgContainer.Mti.Origin));
-            HeaderAndData.AddRange(Encode.Pack("900001"));  // Dinamik olacak ? 
+            if (!isLastPart)
+                processingCode = "900001";
+    
+            headerAndData.Add(isoMsgContainer.HostID);
+            headerAndData.Add((byte)0x17); // Subheader Length  Default Length : decimal 23
+            headerAndData.Add(isoMsgContainer.Subheader.EncryptionIndicator); // Encryption Indicator - 0 = Clear Msg
+            headerAndData.Add(isoMsgContainer.Subheader.VendorID);
+            headerAndData.AddRange(Encoding.ASCII.GetBytes(isoMsgContainer.Subheader.SerialNumber));
+            headerAndData.AddRange(Encoding.ASCII.GetBytes(RFU));
+            headerAndData.Add((byte)((byte)isoMsgContainer.Mti.Version * 16 + (byte)isoMsgContainer.Mti.Class));
+            headerAndData.Add((byte)((byte)(isoMsgContainer.Mti.Function + 1) * 16 + (byte)isoMsgContainer.Mti.Origin));
+            headerAndData.AddRange(MessageParserHelper.Pack(processingCode));  // Dinamik olacak ? 
 
             //Prepare MTI
             resMessageBytes[0] = (byte)((byte)isoMsgContainer.Mti.Version * 16 + (byte)isoMsgContainer.Mti.Class);
@@ -214,10 +214,10 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             }
 
             Array.Resize(ref resMessageBytes, offset);
-            HeaderAndData.AddRange(resMessageBytes);
-            isoMsgContainer.ResponseHexMessage = MessageParserHelper.ByteArrayToHexString(HeaderAndData.ToArray(), false);
+            headerAndData.AddRange(resMessageBytes);
+            isoMsgContainer.ResponseHexMessage = MessageParserHelper.ByteArrayToHexString(headerAndData.ToArray(), false);
 
-            return HeaderAndData.ToArray();
+            return headerAndData.ToArray();
         }
         private static object GetDefaultValue(Type t)
         {
@@ -549,106 +549,5 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
             return fieldValue;
         }
-
-        #region TEST
-
-        public static byte[] ParseSendMessageTEST(ref IsoMsgContainer isoMsgContainer)
-        {
-            object propertyFieldValue;
-            isoMsgContainer.Sort();
-
-            byte[] resMessageBytes = new byte[5120];
-
-            //Prepare MTI
-            resMessageBytes[0] = (byte)(((byte)isoMsgContainer.Mti.Version * 16) + (byte)isoMsgContainer.Mti.Class);
-            resMessageBytes[1] = (byte)(((byte)isoMsgContainer.Mti.Function * 16) + (byte)isoMsgContainer.Mti.Origin);
-            int offset = 2;
-
-            //Prepare Bitmap
-            byte[] bitmap = GetBitMapTEST(isoMsgContainer);
-            Array.Copy(bitmap, 0, resMessageBytes, offset, bitmap.Length);
-
-            offset += bitmap.Length;
-
-            //Prepare Message Fields
-            foreach (var isoField in isoMsgContainer.Fields)
-            {
-                if (isoField.Value != null)
-                {
-                    //add to message
-                    propertyFieldValue = isoField.Value;
-
-                    byte[] _propertyFieldByteValue = GetFieldValue(propertyFieldValue, IsoMessageHelper.Iso8583StaticFields.Single(r => r.Number == isoField.Number));
-
-                    Array.Copy(_propertyFieldByteValue, 0, resMessageBytes, offset, _propertyFieldByteValue.Length);
-
-                    offset += _propertyFieldByteValue.Length;
-                }
-            }
-
-            Array.Resize(ref resMessageBytes, offset);
-
-            isoMsgContainer.RequestHexMessage = MessageParserHelper.ByteArrayToHexString(resMessageBytes, false);
-
-            return resMessageBytes;
-        }
-
-        private static byte[] GetBitMapTEST(IsoMsgContainer isoMsgContainer)
-        {
-            byte[] bitmap = new byte[8];
-            bool hasSecondaryBitMap = false;
-            BitArray primaryBitArray = new BitArray(64);
-            BitArray secondaryBitArray = new BitArray(64);
-
-            isoMsgContainer.Sort();
-
-            int i = 0;
-            primaryBitArray[0] = false;
-            for (int j = 1; j <= 127; j++)
-            {
-                if (j <= 63)
-                {
-                    if (isoMsgContainer.Fields.Any(t => t.Number == j + 1))
-                    {
-                        primaryBitArray[j] = true;
-                    }
-                    else
-                    {
-                        primaryBitArray[j] = false;
-                    }
-                }
-                else
-                {
-                    hasSecondaryBitMap = true;
-                    primaryBitArray[0] = true;
-
-                    if (isoMsgContainer.Fields.Any(t => t.Number == j + 1))
-                    {
-                        secondaryBitArray[i] = true;
-                    }
-                    else
-                    {
-                        secondaryBitArray[i] = false;
-                    }
-                    i++;
-                }
-            }
-
-            if (hasSecondaryBitMap)
-                Array.Resize(ref bitmap, 16);
-
-            BitArray tempPrimaryBitmap = MessageParserHelper.ReverseBitArray(ref primaryBitArray);
-            tempPrimaryBitmap.CopyTo(bitmap, 0);
-
-            if (hasSecondaryBitMap)
-            {
-                tempPrimaryBitmap = MessageParserHelper.ReverseBitArray(ref secondaryBitArray);
-                tempPrimaryBitmap.CopyTo(bitmap, 8);
-            }
-
-            return bitmap;
-        }
-
-        #endregion
     }
 }

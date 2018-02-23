@@ -2,8 +2,6 @@
 using System.Globalization;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Config;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Dtos;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Dtos.Icc;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Helper;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Helper.TLV;
 
 namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Common
@@ -67,60 +65,6 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                 else
                     return Convert.ToDateTime(value.ToString());
             }
-            else if (propertyType == typeof(NationalPointOfService))
-            {
-                Type type = value.GetType();
-                NationalPointOfService nationalPointOfService = new NationalPointOfService();
-                if (type == typeof(string))
-                {
-                    string val = value.ToString();
-                    if (!string.IsNullOrEmpty(val))
-                    {
-                        if (val.Length >= 1)
-                            nationalPointOfService.TerminalOperation = (TerminalOperation)Enum.Parse(typeof(TerminalOperation), val.Substring(0, 1));
-                        if (val.Length >= 2)
-                            nationalPointOfService.CustomerOperation = (CustomerOperation)Enum.Parse(typeof(CustomerOperation), val.Substring(1, 1));
-                        if (val.Length >= 3)
-                            nationalPointOfService.OnOffPremise = (OnOffPremise)Enum.Parse(typeof(OnOffPremise), val.Substring(2, 1));
-                        if (val.Length >= 4)
-                            nationalPointOfService.CardholderPresence = (CardholderPresence)Enum.Parse(typeof(CardholderPresence), val.Substring(3, 1));
-                        if (val.Length >= 5)
-                            nationalPointOfService.CardPresence = (CardPresence)Enum.Parse(typeof(CardPresence), val.Substring(4, 1));
-                        if (val.Length >= 6)
-                            nationalPointOfService.DeviceCardRetention = (DeviceCardRetention)Enum.Parse(typeof(DeviceCardRetention), val.Substring(5, 1));
-                        if (val.Length >= 7)
-                            nationalPointOfService.TransactionDisposition = (TransactionDisposition)Enum.Parse(typeof(TransactionDisposition), val.Substring(6, 1));
-                        if (val.Length >= 9)
-                            nationalPointOfService.SecurityCondition = (SecurityCondition)Enum.Parse(typeof(SecurityCondition), val.Substring(8, 1));
-                        if (val.Length >= 10)
-                            nationalPointOfService.TerminalType = val.Substring(8, 2);
-                        if (val.Length == 11)
-                            nationalPointOfService.TerminalInputCapability = val.Substring(10, 1);
-                    }
-                }
-                else if (type == typeof(NationalPointOfService))
-                    nationalPointOfService = value as NationalPointOfService;
-                return nationalPointOfService;
-            }
-            else if (propertyType == typeof(PosEntryMode))
-            {
-                Type type = value.GetType();
-                PosEntryMode posEntryMode = new PosEntryMode();
-                if (type == typeof(string))
-                {
-                    string val = value.ToString();
-                    if (!string.IsNullOrEmpty(val) && val.Length == 3)
-                    {
-                        string posEntryModeFirst = val.Substring(0, 2);
-                        posEntryMode.PosEntryModeFirst = posEntryModeFirst;
-                        posEntryMode.PinEntryModeSecond = (PinEntryMode)Enum.Parse(typeof(PinEntryMode), val.Substring(2, 1));
-                    }
-                }
-                else if (type == typeof(PosEntryMode))
-                    posEntryMode = value as PosEntryMode;
-
-                return posEntryMode;
-            }
             else if (propertyType == typeof(DeviceDetail))
             {
                 Type type = value.GetType();
@@ -157,30 +101,6 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                     additionalPrivateData = value as TLV;
 
                 return additionalPrivateData;
-            }
-            else if (propertyType == typeof(IccContainer))
-            {
-                Type type = value.GetType();
-                IccContainer iccContainer = new IccContainer((byte[])value);
-                if (type == typeof(string))
-                {
-                    string val = value.ToString();
-                }
-                else if (type == typeof(IccContainer))
-                    iccContainer = value as IccContainer;
-
-                return iccContainer;
-            }
-
-            else if (propertyType == typeof(Track1))
-            {
-                Track1 track1 = new Track1(value.ToString());
-                return track1;
-            }
-            else if (propertyType == typeof(Track2))
-            {
-                Track2 track2 = new Track2(value.ToString());
-                return track2;
             }
             return value;
         }
@@ -285,14 +205,6 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                 else
                     return value.ToString();
             }
-            else if (propertyType == typeof(PosEntryMode))
-            {
-                return value.ToString();
-            }
-            else if (propertyType == typeof(NationalPointOfService))
-            {
-                return value.ToString();
-            }
             else if (propertyType == typeof(DeviceDetail))
             {
                 return value.ToString();
@@ -304,14 +216,6 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                     return null;
                 else
                     return (obj.rawByteTLVData);
-            }
-            else if (propertyType == typeof(IccContainer))
-            {
-                var obj = (IccContainer)value;
-                if (obj.IccData == null)
-                    return null;
-                else
-                    return ((IccContainer)value);
             }
             return value;
         }
