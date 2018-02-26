@@ -9,6 +9,7 @@ using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Serv
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Extensions;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Extensions.Reflection;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Helper;
+using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Helper.TLV;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Model;
 using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Processors;
 using Verisoft.Logger;
@@ -79,6 +80,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                 Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Processor Exception:{0}", ex));
                 resMsg = MessageParserHelper.GetParserSimpleResponseMessage(isoMessageContainer.Mti, "SH", false);
             }
+
             return resMsg;
         }
 
@@ -92,7 +94,8 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                 else
                 {
                     if (_terminal.STATUS != (int)Enums.Flag.ACTIVE)
-                        NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.TERMINAL_STATUS_NOT_ACTIVE;
+                        NetworkMessagesResponse.INTERNAL_RESPONSE_CODE =
+                            ResponseCodesInternal.TERMINAL_STATUS_NOT_ACTIVE;
                 }
             }
         }
@@ -126,7 +129,8 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
         private void FillRequestObjectFromIsoContainer(IsoMsgContainer isoMessageContainer)
         {
-            if (!_isoMsgContainerReflection.TryToFillRequestObjectFromIsoContainer(isoMessageContainer, out RequestModel))
+            if (!_isoMsgContainerReflection.TryToFillRequestObjectFromIsoContainer(isoMessageContainer,
+                out RequestModel))
             {
                 NetworkMessagesRequest.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.SYSTEM_ERROR;
                 NetworkMessagesRequest.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.SYSTEM_ERROR;
@@ -138,14 +142,15 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
         {
             List<byte> dataArray = new List<byte>();
             List<RESPONSE_DATA> responseDatas = new List<RESPONSE_DATA>();
-            int tmsoffset = 0, FulllPackageSize = 0,CopySize=0;
+            int tmsoffset = 0, FulllPackageSize = 0, CopySize = 0;
 
             using (UnitOfWork unitOfWork = new UnitOfWork())
             {
-                responseDatas = unitOfWork.ResponseDataRepository.GetResponseDataByTerminalId(_terminal.TERMINAL_ID).ToList();
+                responseDatas = unitOfWork.ResponseDataRepository.GetResponseDataByTerminalId(_terminal.TERMINAL_ID)
+                    .ToList();
             }
 
-            if (responseDatas.Any() && RequestModel.AdditionalPrivateData != null && RequestModel.AdditionalPrivateData.ObjectList != null)
+            if (responseDatas.Any())
             {
                 int RespMaxPackageSize = Convert.ToInt32(ConfigurationManager.AppSettings["ResponseMaxPackageSize"]);
                 byte[] data = new byte[RespMaxPackageSize];
@@ -155,70 +160,101 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                     dataArray.AddRange(responseData.DATA);
                 }
 
-                
+
                 FulllPackageSize = dataArray.Count();
 
                 tmsoffset = 0;
 
                 if (FulllPackageSize > RespMaxPackageSize)
-                   CopySize = RespMaxPackageSize;
-                else
-                   CopySize = FulllPackageSize;
-
-
-                var tag09 = RequestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "09");
-
-                if (tag09 != null)
                 {
-                    int ValueOftag09 = Convert.ToInt32(tag09);
-                    tmsoffset = ValueOftag09 + RespMaxPackageSize; // ilk paketteki 999
+                    CopySize = RespMaxPackageSize;
+                    _isLastResponseMessagePart = false;
+                    ResponseModel.ProcessingCode = "900001";
+                }
+                else
+                {
+                    CopySize = FulllPackageSize;
+                    _isLastResponseMessagePart = true;
+                    ResponseModel.ProcessingCode = "900000";
+                }
 
-                    CopySize = FulllPackageSize - tmsoffset;
+                if (RequestModel.AdditionalPrivateData != null && RequestModel.AdditionalPrivateData.ObjectList != null)
+                {
+                    var tag09 = RequestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "09");
 
-                    if (CopySize > RespMaxPackageSize)
-                        CopySize = RespMaxPackageSize;
-               }
-      
+                    if (tag09 != null)
+                    {
+                        // DataLen = DataLength[0] << 8  2 | DataLength[1] << 8  1 | DataLength[2] << 8 * 0;
+                        //int ValueOftag09 = Convert.ToInt32(MessageParserHelper.ByteArrayToHexString(tag09.Value,false));
+                        int ValueOftag09 = tag09.Value[0] << 8 * 3 | tag09.Value[1] << 8 * 2 | tag09.Value[2] << 8 * 1 | tag09.Value[3] << 8 * 0;
+                        tmsoffset = ValueOftag09 + RespMaxPackageSize; // ilk paketteki 999
+
+                        CopySize = FulllPackageSize - tmsoffset;
+
+                        if (CopySize > RespMaxPackageSize)
+                        {
+                            CopySize = RespMaxPackageSize;
+                            _isLastResponseMessagePart = false;
+                            ResponseModel.ProcessingCode = "900001";
+                        }
+                        else
+                        {
+                            _isLastResponseMessagePart = true;
+                            ResponseModel.ProcessingCode = "900000";
+                        }
+                    }
+                }
+               
+
                 Array.Resize(ref data, CopySize);
                 Array.Copy(dataArray.ToArray(), tmsoffset, data, 0, CopySize);
 
                 PrepareField63(tmsoffset, FulllPackageSize, dataArray.ToArray());
 
                 ResponseModel.PackageData = new byte[data.Count() + 2];
-                Array.Copy(MessageParserHelper.HexStringToByteArray(data.Count().ToString("X4"), false), 0, ResponseModel.PackageData, 0, 2);
+                Array.Copy(MessageParserHelper.Pack(data.Count().ToString().PadLeft(4, '0')), 0, ResponseModel.PackageData, 0, 2);
                 Array.Copy(data.ToArray(), 0, ResponseModel.PackageData, 2, data.Count());
-
-
             }
         }
 
-        private void PrepareField63(int offset, int PackageSize, byte[]DataArray)
+        private void PrepareField63(int offset, int PackageSize, byte[] DataArray)
         {
             List<byte> Field63 = new List<byte>();
 
-            Field63.Add(0x08);  // Tag 08
-            Field63.Add(0x0D);  // Tag Len - 13 fixed
+            //Field63.Add(0x08); // Tag 08
+            //Field63.Add(0x00); // Tag Len - 13 fixed
+            //Field63.Add(0x0D); // Tag Len - 13 fixed
             Field63.Add(0x00); // Compression Type
             Field63.AddRange(MessageParserHelper.HexStringToByteArray(offset.ToString("X8"), false));
             Field63.AddRange(MessageParserHelper.HexStringToByteArray(PackageSize.ToString("X8"), false));
             Field63.AddRange(MessageParserHelper.CRCTremol(DataArray, 0, PackageSize));
 
-            ResponseModel.AdditionalPrivateData = new byte[Field63.Count() + 2];
-            Array.Copy(MessageParserHelper.HexStringToByteArray(Field63.Count().ToString("X4"), false), 0, ResponseModel.AdditionalPrivateData, 0, 2);
-            Array.Copy(Field63.ToArray(), 0, ResponseModel.AdditionalPrivateData, 2, Field63.Count());
 
+            TLVObject tlvObject = new TLVObject("08", Field63.ToArray());
+            ResponseModel.AdditionalPrivateData = new TLV();
+
+            ResponseModel.AdditionalPrivateData.addTLVObject(tlvObject);
+
+            //ResponseModel.AdditionalPrivateData = new byte[Field63.Count() + 2];
+            //Array.Copy(MessageParserHelper.HexStringToByteArray(Field63.Count().ToString("X4"), false), 0, ResponseModel.AdditionalPrivateData, 0, 2);
+            //Array.Copy(Field63.ToArray(), 0, ResponseModel.AdditionalPrivateData, 2, Field63.Count());
         }
+
         private void InsertNetworkMessagesRequest()
         {
-            NetworkMessagesRequest = _networkMessageReflection.TryToFillNetworkMessageFromObject(RequestModel, NetworkMessagesRequest);
+            NetworkMessagesRequest =
+                _networkMessageReflection.TryToFillNetworkMessageFromObject(RequestModel, NetworkMessagesRequest);
 
-            NetworkMessagesRequest.INTERNAL_RESPONSE_CODE = _networkMessageReflection.ValidationErrorModel.IsValid ? ResponseCodesInternal.SUCCESSFUL : ResponseCodesInternal.SYSTEM_ERROR;
+            NetworkMessagesRequest.INTERNAL_RESPONSE_CODE = _networkMessageReflection.ValidationErrorModel.IsValid
+                ? ResponseCodesInternal.SUCCESSFUL
+                : ResponseCodesInternal.SYSTEM_ERROR;
 
             var response = GetResponseCode(NetworkMessagesRequest.INTERNAL_RESPONSE_CODE);
             if (response != null)
             {
                 NetworkMessagesRequest.RESPONSE_CODE = response.RESPONSE_CODE;
-                NetworkMessagesRequest.INTERNAL_ERROR_MESSAGE = response.RESPONSE_CODE == "00" ? "Successful" : response.INTERNAL_ERROR_MESSAGE;
+                NetworkMessagesRequest.INTERNAL_ERROR_MESSAGE =
+                    response.RESPONSE_CODE == "00" ? "Successful" : response.INTERNAL_ERROR_MESSAGE;
             }
 
             if (RequestModel != null && RequestModel.DeviceDetail != null)
@@ -235,7 +271,9 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
         {
             using (UnitOfWork unitOfWork = new UnitOfWork())
             {
-                var responseCode = unitOfWork.ResponseCodesRepository.GetResponseCodeByInternalResponseCode(NetworkMessagesResponse.INTERNAL_RESPONSE_CODE);
+                var responseCode =
+                    unitOfWork.ResponseCodesRepository.GetResponseCodeByInternalResponseCode(NetworkMessagesResponse
+                        .INTERNAL_RESPONSE_CODE);
                 if (responseCode != null)
                 {
                     NetworkMessagesResponse.RESPONSE_CODE = responseCode.RESPONSE_CODE;

@@ -156,7 +156,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
             if (!isLastPart)
                 processingCode = "900001";
-    
+            
             headerAndData.Add(isoMsgContainer.HostID);
             headerAndData.Add((byte)0x17); // Subheader Length  Default Length : decimal 23
             headerAndData.Add(isoMsgContainer.Subheader.EncryptionIndicator); // Encryption Indicator - 0 = Clear Msg
@@ -338,11 +338,22 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                     }
                     else if (baseIso8583Field.Format == Enums.FieldFormat.Byte)
                     {
-                        _fieldValue = MessageParserHelper.HexStr2ByteArray(MessageParserHelper.ArrangeOddValue(value, 0));
-                        fieldByteLength = _fieldValue.Length;
-                        Array.Resize(ref fieldValue, fieldByteLength + 2);
-                        Array.Copy(variableFieldMsgLength, 0, fieldValue, 0, 2);
-                        Array.Copy(_fieldValue, 0, fieldValue, 2, fieldByteLength);
+                        //_fieldValue = MessageParserHelper.HexStr2ByteArray(MessageParserHelper.ArrangeOddValue(value, 0));
+                        //fieldByteLength = _fieldValue.Length;
+                        //Array.Resize(ref fieldValue, fieldByteLength + 2);
+                        //Array.Copy(variableFieldMsgLength, 0, fieldValue, 0, 2);
+                        //Array.Copy(_fieldValue, 0, fieldValue, 2, fieldByteLength);
+                        byte[] data = value as byte[];
+                        if (data != null)
+                        {
+                            fieldValue = new byte[data.Count() + 2];
+
+                            var length = MessageParserHelper.Pack(data.Count().ToString().PadLeft(4, '0'));
+
+                            Array.Copy(length, 0, fieldValue, 0, length.Count());
+                            Array.Copy(data, 0, fieldValue, 2, data.Count());
+                        }
+                        //fieldValue = value as byte[];
                     }
                     else
                     {

@@ -33,13 +33,14 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             {
                 PropertyFieldAttribute attribute = fieldInfo.GetCustomAttributes(true).FirstOrDefault(r => r is PropertyFieldAttribute) as PropertyFieldAttribute;
                 IgnoreDataMemberAttribute ignore = fieldInfo.GetCustomAttributes(true).FirstOrDefault(r => r is IgnoreDataMemberAttribute) as IgnoreDataMemberAttribute;
-                var value = fieldInfo.GetValue(requestObject);
-                if (value != null)
+                var propertyResponse = responseObject.GetType().GetProperty(fieldInfo.Name);
+                if (propertyResponse != null)
                 {
-                    if (attribute != null && ignore == null)
+                    var ignoreResponse = propertyResponse.GetCustomAttributes(true).FirstOrDefault(r => r is IgnoreDataMemberAttribute) as IgnoreDataMemberAttribute;
+                    var value = fieldInfo.GetValue(requestObject);
+                    if (value != null)
                     {
-                        var propertyResponse = responseObject.GetType().GetProperty(fieldInfo.Name);
-                        if (propertyResponse != null)
+                        if (attribute != null && ignore == null && ignoreResponse == null)
                         {
                             try
                             {

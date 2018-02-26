@@ -39,7 +39,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             {
                 return Utils.ToHexStr(mValue, 0, mValue.Length);
             }
-        }   
+        }
         public byte[] Tag
         {
             get
@@ -100,7 +100,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             tagStr = tag;
             mLen = value.Length;
             mValue = value;
-            SetLengthBytes();
+            SetF63Length();
 
             this.parent = null;
         }
@@ -154,7 +154,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             StringBuilder sb = new StringBuilder();
 
             sb.Append("TAG:" + tagStr + " LEN:" + mLen.ToString() + Utils.ToHexStr(" DATA:", mValue, mValue.Length));
-            if(this.parent !=null)
+            if (this.parent != null)
                 sb.Append(" Parent:" + this.parent.TagStr);
             else
                 sb.Append(" Parent: ROOT");
@@ -162,9 +162,9 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
             if (this.childList.Count == 0)
                 sb.Append("N/A");
-            
+
             foreach (TLVObject obj in this.childList)
-                sb.Append( obj.tagStr + " ");
+                sb.Append(obj.tagStr + " ");
 
             return sb.ToString();
         }
@@ -172,7 +172,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
         public byte[] ToByteArray()
         {
 
-            byte[] Length=null;
+            byte[] Length = null;
 
             if (mLen < 128)
             {
@@ -191,8 +191,8 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             {
                 Length = new byte[3];
                 Length[0] = 0x82;
-                Length[1] = (byte) (mLen / 256);
-                Length[2] = (byte) (mLen % 256);
+                Length[1] = (byte)(mLen / 256);
+                Length[2] = (byte)(mLen % 256);
                 lenWidth = 3;
             }
 
@@ -207,6 +207,15 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             return ret;
         }
 
+        private void SetF63Length()
+        {
+            lenBytes = new byte[2];
+            lenBytes[0] = 0x00;
+            lenBytes[1] = (byte)mLen;
+            lenWidth = 2;
+
+        }
+
         private void SetLengthBytes()
         {
             if (mLen < 128)
@@ -217,17 +226,17 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             }
             else if (mLen < 256)
             {
-    	        lenBytes = new byte[2];
+                lenBytes = new byte[2];
                 lenBytes[0] = 0x81;
                 lenBytes[0] = (byte)mLen;
                 lenWidth = 2;
             }
             else
             {
-    	        lenBytes = new byte[3];
+                lenBytes = new byte[3];
                 lenBytes[0] = 0x82;
-    	        lenBytes[1] = (byte) (mLen / 256);
-    	        lenBytes[2] = (byte) (mLen % 256);
+                lenBytes[1] = (byte)(mLen / 256);
+                lenBytes[2] = (byte)(mLen % 256);
                 lenWidth = 3;
             }
         }

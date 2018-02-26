@@ -212,10 +212,11 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             else if (propertyType == typeof(TLV))
             {
                 var obj = (TLV)value;
-                if (obj.rawByteTLVData == null)
-                    return null;
-                else
-                    return (obj.rawByteTLVData);
+                return obj.getTLVBytes();
+                //if (obj.rawByteTLVData == null)
+                //    return null;
+                //else
+                //    return (obj.rawByteTLVData);
             }
             return value;
         }
