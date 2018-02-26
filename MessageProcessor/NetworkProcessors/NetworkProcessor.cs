@@ -138,7 +138,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
         {
             List<byte> dataArray = new List<byte>();
             List<RESPONSE_DATA> responseDatas = new List<RESPONSE_DATA>();
-            int tmsoffset = 0, posoffset = 0,FulllPackageSize = 0,CopySize=0;
+            int tmsoffset = 0, FulllPackageSize = 0,CopySize=0;
 
             using (UnitOfWork unitOfWork = new UnitOfWork())
             {
@@ -166,7 +166,6 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                    CopySize = FulllPackageSize;
 
 
-
                 var tag09 = RequestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "09");
 
                 if (tag09 != null)
@@ -178,47 +177,37 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
                     if (CopySize > RespMaxPackageSize)
                         CopySize = RespMaxPackageSize;
-
-                        
-                }
-
+               }
+      
                 Array.Resize(ref data, CopySize);
                 Array.Copy(dataArray.ToArray(), tmsoffset, data, 0, CopySize);
 
-
-
+                PrepareField63(tmsoffset, FulllPackageSize, dataArray.ToArray());
 
                 ResponseModel.PackageData = new byte[data.Count() + 2];
                 Array.Copy(MessageParserHelper.HexStringToByteArray(data.Count().ToString("X4"), false), 0, ResponseModel.PackageData, 0, 2);
                 Array.Copy(data.ToArray(), 0, ResponseModel.PackageData, 2, data.Count());
 
-                //if (arrayList.Count() > 1)
-                //{
-                //    _isLastResponseMessagePart = false;
-                //    var tag09 = RequestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "09");
-                //    if (tag09 != null)
-                //    {
-                //        offset = Convert.ToInt32(tag09.ValueStr);
-
-                //        if (offset != 0)
-                //        {
-
-                //        }
-                //    }
-                //    else
-                //    {
-                //        data = arrayList.FirstOrDefault();
-                //    }
-                //}
-                //else
-                //{
-                //    _isLastResponseMessagePart = true;
-                //    data = arrayList.FirstOrDefault();
-                //}
 
             }
         }
 
+        private void PrepareField63(int offset, int PackageSize, byte[]DataArray)
+        {
+            List<byte> Field63 = new List<byte>();
+
+            Field63.Add(0x08);  // Tag 08
+            Field63.Add(0x0D);  // Tag Len - 13 fixed
+            Field63.Add(0x00); // Compression Type
+            Field63.AddRange(MessageParserHelper.HexStringToByteArray(offset.ToString("X8"), false));
+            Field63.AddRange(MessageParserHelper.HexStringToByteArray(PackageSize.ToString("X8"), false));
+            Field63.AddRange(MessageParserHelper.CRCTremol(DataArray, 0, PackageSize));
+
+            ResponseModel.AdditionalPrivateData = new byte[Field63.Count() + 2];
+            Array.Copy(MessageParserHelper.HexStringToByteArray(Field63.Count().ToString("X4"), false), 0, ResponseModel.AdditionalPrivateData, 0, 2);
+            Array.Copy(Field63.ToArray(), 0, ResponseModel.AdditionalPrivateData, 2, Field63.Count());
+
+        }
         private void InsertNetworkMessagesRequest()
         {
             NetworkMessagesRequest = _networkMessageReflection.TryToFillNetworkMessageFromObject(RequestModel, NetworkMessagesRequest);

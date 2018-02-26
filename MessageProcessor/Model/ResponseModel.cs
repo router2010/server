@@ -44,8 +44,8 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
         [PropertyField(Seq = 62, MinLength = 0, MaxLength = 12, FieldType = Enums.FieldFormat.AlphaNumericSpecial)]
         public byte[] PackageData { get; set; }
 
-        //[PropertyField(Seq = 63, MinLength = 0, MaxLength = 255, FieldType = Enums.FieldFormat.AlphaNumericSpecial)]
-        //[IgnoreDataMember]
-        //public TLV AdditionalPrivateData { get; set; }
+        [PropertyField(Seq = 63, MinLength = 0, MaxLength = 255, FieldType = Enums.FieldFormat.AlphaNumericSpecial)]
+        [IgnoreDataMember]
+        public byte[] AdditionalPrivateData { get; set; }
     }
 }
