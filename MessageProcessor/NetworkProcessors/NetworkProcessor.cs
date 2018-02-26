@@ -138,6 +138,8 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
         {
             List<byte> dataArray = new List<byte>();
             List<RESPONSE_DATA> responseDatas = new List<RESPONSE_DATA>();
+            int tmsoffset = 0, posoffset = 0,FulllPackageSize = 0,CopySize=0;
+
             using (UnitOfWork unitOfWork = new UnitOfWork())
             {
                 responseDatas = unitOfWork.ResponseDataRepository.GetResponseDataByTerminalId(_terminal.TERMINAL_ID).ToList();
@@ -145,44 +147,75 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
             if (responseDatas.Any() && RequestModel.AdditionalPrivateData != null && RequestModel.AdditionalPrivateData.ObjectList != null)
             {
+                int RespMaxPackageSize = Convert.ToInt32(ConfigurationManager.AppSettings["ResponseMaxPackageSize"]);
+                byte[] data = new byte[RespMaxPackageSize];
+
                 foreach (var responseData in responseDatas)
                 {
                     dataArray.AddRange(responseData.DATA);
                 }
 
-                int packageSize = Convert.ToInt32(ConfigurationManager.AppSettings["ResponsePackageSize"]);
+                
+                FulllPackageSize = dataArray.Count();
 
-                byte[] data = new byte[999];
+                tmsoffset = 0;
 
-                var arrayList = dataArray.Split(packageSize);
-                int offset = 0;
-                if (arrayList.Count() > 1)
-                {
-                    _isLastResponseMessagePart = false;
-                    var tag09 = RequestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "09");
-                    if (tag09 != null)
-                    {
-                        offset = Convert.ToInt32(tag09.ValueStr);
-
-                        if (offset != 0)
-                        {
-
-                        }
-                    }
-                    else
-                    {
-                        data = arrayList.FirstOrDefault();
-                    }
-                }
+                if (FulllPackageSize > RespMaxPackageSize)
+                   CopySize = RespMaxPackageSize;
                 else
+                   CopySize = FulllPackageSize;
+
+
+
+                var tag09 = RequestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "09");
+
+                if (tag09 != null)
                 {
-                    _isLastResponseMessagePart = true;
-                    data = arrayList.FirstOrDefault();
+                    int ValueOftag09 = Convert.ToInt32(tag09);
+                    tmsoffset = ValueOftag09 + RespMaxPackageSize; // ilk paketteki 999
+
+                    CopySize = FulllPackageSize - tmsoffset;
+
+                    if (CopySize > RespMaxPackageSize)
+                        CopySize = RespMaxPackageSize;
+
+                        
                 }
+
+                Array.Resize(ref data, CopySize);
+                Array.Copy(dataArray.ToArray(), tmsoffset, data, 0, CopySize);
+
+
+
 
                 ResponseModel.PackageData = new byte[data.Count() + 2];
                 Array.Copy(MessageParserHelper.HexStringToByteArray(data.Count().ToString("X4"), false), 0, ResponseModel.PackageData, 0, 2);
                 Array.Copy(data.ToArray(), 0, ResponseModel.PackageData, 2, data.Count());
+
+                //if (arrayList.Count() > 1)
+                //{
+                //    _isLastResponseMessagePart = false;
+                //    var tag09 = RequestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "09");
+                //    if (tag09 != null)
+                //    {
+                //        offset = Convert.ToInt32(tag09.ValueStr);
+
+                //        if (offset != 0)
+                //        {
+
+                //        }
+                //    }
+                //    else
+                //    {
+                //        data = arrayList.FirstOrDefault();
+                //    }
+                //}
+                //else
+                //{
+                //    _isLastResponseMessagePart = true;
+                //    data = arrayList.FirstOrDefault();
+                //}
+
             }
         }
 
