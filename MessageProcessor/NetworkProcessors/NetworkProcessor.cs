@@ -43,6 +43,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             try
             {
                 FillNetworkMessageRequestForBeginning(isoMessageContainer);
+
                 FillNetworkMessageResponseForBeginning(isoMessageContainer);
 
                 FillRequestObjectFromIsoContainer(isoMessageContainer);
@@ -151,6 +152,8 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
                 int packageSize = Convert.ToInt32(ConfigurationManager.AppSettings["ResponsePackageSize"]);
 
+                byte[] data = new byte[999];
+
                 var arrayList = dataArray.Split(packageSize);
                 int offset = 0;
                 if (arrayList.Count() > 1)
@@ -158,14 +161,28 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                     _isLastResponseMessagePart = false;
                     var tag09 = RequestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "09");
                     if (tag09 != null)
+                    {
                         offset = Convert.ToInt32(tag09.ValueStr);
+
+                        if (offset != 0)
+                        {
+
+                        }
+                    }
+                    else
+                    {
+                        data = arrayList.FirstOrDefault();
+                    }
                 }
                 else
+                {
                     _isLastResponseMessagePart = true;
+                    data = arrayList.FirstOrDefault();
+                }
 
-                ResponseModel.PackageData = new byte[dataArray.Count() + 2];
-                Array.Copy(MessageParserHelper.HexStringToByteArray(dataArray.Count().ToString("X4"), false), 0, ResponseModel.PackageData, 0, 2);
-                Array.Copy(dataArray.ToArray(), 0, ResponseModel.PackageData, 2, dataArray.Count());
+                ResponseModel.PackageData = new byte[data.Count() + 2];
+                Array.Copy(MessageParserHelper.HexStringToByteArray(data.Count().ToString("X4"), false), 0, ResponseModel.PackageData, 0, 2);
+                Array.Copy(data.ToArray(), 0, ResponseModel.PackageData, 2, data.Count());
             }
         }
 
