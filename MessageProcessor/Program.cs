@@ -32,8 +32,6 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
         private static readonly ManualResetEvent _manualResetEvent = new ManualResetEvent(false);
 
-        private static readonly ManualResetEvent _mre = new ManualResetEvent(false);
-
         public static readonly object syncer = new object();
 
 
@@ -110,8 +108,6 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
                 NEXT_MSG: readBuffer = readBuffer.Take(_numberOfBytesRead).ToArray();
 
-                _mre.Reset();
-
                 TraceClass.AddTraceIf(TraceEnabled, string.Format("New message arrived:{0}", MessageParserHelper.ByteArrayToHexString(readBuffer, false)));
 
                 messageListener = new MessageListener();
@@ -120,6 +116,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
                 _posStream.Write(responseMessage, 0, responseMessage.Length);
 
+                TraceClass.AddTraceIf(TraceEnabled, string.Format("Response message sent to client :{0}", MessageParserHelper.ByteArrayToHexString(readBuffer, false)));
 
                 readBuffer = new byte[2048];
                 _numberOfBytesRead = 0;

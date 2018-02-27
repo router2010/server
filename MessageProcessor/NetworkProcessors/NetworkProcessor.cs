@@ -45,13 +45,13 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             {
                 FillNetworkMessageRequestForBeginning(isoMessageContainer);
 
-                FillNetworkMessageResponseForBeginning(isoMessageContainer);
-
                 FillRequestObjectFromIsoContainer(isoMessageContainer);
 
                 InsertNetworkMessagesRequest();
 
                 CheckTerminal();
+
+                FillNetworkMessageResponseForBeginning(isoMessageContainer);
 
                 _commonReflection.TryToFillObject(RequestModel, out ResponseModel);
 
@@ -184,8 +184,6 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
                     if (tag09 != null)
                     {
-                        // DataLen = DataLength[0] << 8  2 | DataLength[1] << 8  1 | DataLength[2] << 8 * 0;
-                        //int ValueOftag09 = Convert.ToInt32(MessageParserHelper.ByteArrayToHexString(tag09.Value,false));
                         int ValueOftag09 = tag09.Value[0] << 8 * 3 | tag09.Value[1] << 8 * 2 | tag09.Value[2] << 8 * 1 | tag09.Value[3] << 8 * 0;
                         tmsoffset = ValueOftag09 + RespMaxPackageSize; // ilk paketteki 999
 

@@ -138,6 +138,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
             return isoMsgContainer;
         }
+
         public static byte[] ParseSendMessage(Object response, bool isLastPart, ref IsoMsgContainer isoMsgContainer)
         {
             List<PropertyInfo> fieldInfos = (from member in response.GetType().GetProperties() select member).ToList();
@@ -219,6 +220,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             isoMsgContainer.ResponseHexMessage = MessageParserHelper.ByteArrayToHexString(headerAndData.ToArray(), false);
             return headerAndData.ToArray();
         }
+
         private static object GetDefaultValue(Type t)
         {
             if (t.IsValueType)
@@ -226,6 +228,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
             return null;
         }
+
         private static byte[] GetFieldValue(object value, Iso8583Field baseIso8583Field)
         {
             byte[] fieldValue = null;
@@ -360,6 +363,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
             return fieldValue;
         }
+
         private static byte[] GetBitMap(Dictionary<int, object> fieldValues, out List<int> sortedFieldList)
         {
             int maxFieldNumber = 0;
@@ -425,13 +429,13 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
             return bitmap;
         }
+
         private static object GetFieldValue(Enums.PropertyType propertyType, Enums.FieldFormat fieldFormat, ref int offset, uint fieldMaxLength, byte[] message)
         {
             object fieldValue = null;
             ushort fieldByteLength = (ushort)Math.Round((decimal)fieldMaxLength / 2, MidpointRounding.AwayFromZero);
             byte[] fieldByte = new byte[fieldByteLength];
             byte[] variableFieldMsgLength = new byte[1];
-            byte[] variableFieldMsgLength2 = new byte[2];
             byte[] currencySign = new byte[1];
             int dataLenght;
 
@@ -468,8 +472,6 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                     Array.Copy(message, offset, currencySign, 0, 1);
                     offset += 1;
                     fieldByteLength = (ushort)fieldMaxLength;
-                    //Array.Copy(message, offset, fieldByte, 0, fieldByteLength);
-                    //fieldValue = MessageParserHelper.HexToString(ref fieldByte, 0, fieldByteLength, false);
                     fieldValue = Encoding.Default.GetString(message, offset, fieldByteLength);
                     if (Encoding.Default.GetString(currencySign) == "D")
                         fieldValue = string.Format("-{0}", fieldValue);
@@ -480,8 +482,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
                 case Enums.PropertyType.LLV:
                     Array.Copy(message, offset, variableFieldMsgLength, 0, 1);
-                    dataLenght = int.Parse(variableFieldMsgLength[0].ToString());
-                    //dataLenght = int.Parse((variableFieldMsgLength[0] >> 4 & 0x0F).ToString() + (variableFieldMsgLength[0] & 0x0F).ToString());
+                    dataLenght = int.Parse(variableFieldMsgLength[0].ToString()); 
 
                     if (fieldFormat == Enums.FieldFormat.Numeric)
                     {
@@ -517,11 +518,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                 case Enums.PropertyType.LLLV:
                     Array.Resize(ref variableFieldMsgLength, 2);
                     Array.Copy(message, offset, variableFieldMsgLength, 0, 2);
-                    /*     if (BitConverter.IsLittleEndian)
-                             Array.Reverse(variableFieldMsgLength);
-
-                         dataLenght = BitConverter.ToInt16(variableFieldMsgLength, 0);
-                         */
+                 
                     dataLenght = Int32.Parse(MessageParserHelper.ByteArrayToHexString(variableFieldMsgLength, false));
                     Array.Resize(ref fieldByte, dataLenght);
                     Array.Copy(message, offset + 2, fieldByte, 0, dataLenght);

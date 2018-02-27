@@ -11,13 +11,13 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
     {
         public byte[] MessageHandler(byte[] requestMessage)
         {
-            byte[] responseMessage = null; 
+            byte[] responseMessage = null;
             IsoMsgContainer requestIsoMsgContainer;
             try
             {
                 requestIsoMsgContainer = MessageParser.ParseReceiveMessage(requestMessage);
                 WriteRequestInfo(requestIsoMsgContainer);
-                WriteRequestMessage(requestMessage);
+                // WriteRequestMessage(requestMessage);
             }
             catch (System.Exception ex)
             {
@@ -59,6 +59,9 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             }
             //var responseIsoMsgContainer = MessageParser.ParseReceiveMessage(responseMessage);
             //WriteResponseInfo(responseIsoMsgContainer);
+
+            //WriteResponseMessage(responseMessage);
+
             return AddMessageLengthToResponseMessage(responseMessage);
         }
 
@@ -94,11 +97,10 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             {
                 var field03 = requestIsoMsgContainer.Fields.FirstOrDefault(r => r.Number == 3);
                 var field11 = requestIsoMsgContainer.Fields.FirstOrDefault(r => r.Number == 11);
-                var field22 = requestIsoMsgContainer.Fields.FirstOrDefault(r => r.Number == 22);
-                var field37 = requestIsoMsgContainer.Fields.FirstOrDefault(r => r.Number == 37);
-                var field38 = requestIsoMsgContainer.Fields.FirstOrDefault(r => r.Number == 38);
+                var field12 = requestIsoMsgContainer.Fields.FirstOrDefault(r => r.Number == 12);
+                var field13 = requestIsoMsgContainer.Fields.FirstOrDefault(r => r.Number == 13);
 
-                Console.WriteLine("REQUEST MTI = {0} [Fields : Proc. Code = {1}, Stan(F-11) = {2}, POS Entry Mode = {3}, RRN(F-37) = {4}, Auth. Code(F-38) = {5}]", requestIsoMsgContainer.Mti, field03.Value, field11.Value, field22.Value, field37.Value, field38.Value);
+                Console.WriteLine("REQUEST MTI = {0} [Fields : Proc. Code = {1}, Stan(F-11) = {2}, Time(F-12) = {3}, Date(F-13) = {4}]", requestIsoMsgContainer.Mti, field03.Value, field11.Value, field12.Value, field13.Value);
             }
             catch (System.Exception ex)
             {
@@ -121,11 +123,10 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             {
                 var field03 = requestIsoMsgContainer.Fields.FirstOrDefault(r => r.Number == 3);
                 var field11 = requestIsoMsgContainer.Fields.FirstOrDefault(r => r.Number == 11);
-                var field22 = requestIsoMsgContainer.Fields.FirstOrDefault(r => r.Number == 22);
-                var field37 = requestIsoMsgContainer.Fields.FirstOrDefault(r => r.Number == 37);
-                var field38 = requestIsoMsgContainer.Fields.FirstOrDefault(r => r.Number == 38);
-                var field39 = requestIsoMsgContainer.Fields.FirstOrDefault(r => r.Number == 39);
-                Console.WriteLine("RESPONSE MTI = {0} [Fields : Proc. Code = {1}, Stan(F-11) = {2}, POS Entry Mode = {3}, RRN(F-37) = {4}, Auth. Code(F-38) = {5}, Response Code = {6}]", requestIsoMsgContainer.Mti, field03.Value, field11.Value, field22.Value, field37.Value, field38.Value, field39.Value);
+                var field12 = requestIsoMsgContainer.Fields.FirstOrDefault(r => r.Number == 12);
+                var field13 = requestIsoMsgContainer.Fields.FirstOrDefault(r => r.Number == 13);
+
+                Console.WriteLine("RESPONSE MTI = {0} [Fields : Proc. Code = {1}, Stan(F-11) = {2}, Time(F-12) = {3}, Date(F-13) = {4}]", requestIsoMsgContainer.Mti, field03.Value, field11.Value, field12.Value, field13.Value);
             }
             catch (System.Exception ex)
             {
@@ -141,11 +142,14 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
         private void WriteRequestMessage(byte[] requestMessage)
         {
-            byte[] variableFieldMsgLength = MessageParserHelper.HexStringToByteArray(requestMessage.Length.ToString("X4"), false); //MessageParserHelper.HexStr2ByteArray(responseMessage.Length.ToString().PadLeft(4, '0'));
+            #region Neden var olduğu anlaşılamadı??
+            //byte[] variableFieldMsgLength = MessageParserHelper.HexStringToByteArray(requestMessage.Length.ToString("X4"), false); //MessageParserHelper.HexStr2ByteArray(responseMessage.Length.ToString().PadLeft(4, '0'));
 
-            byte[] requestByteArray = new byte[requestMessage.Length + 2];
-            Array.Copy(variableFieldMsgLength, requestByteArray, variableFieldMsgLength.Length);
-            Array.Copy(requestMessage, 0, requestByteArray, variableFieldMsgLength.Length, requestMessage.Length);
+            //byte[] requestByteArray = new byte[requestMessage.Length + 2];
+            //Array.Copy(variableFieldMsgLength, requestByteArray, variableFieldMsgLength.Length);
+            //Array.Copy(requestMessage, 0, requestByteArray, variableFieldMsgLength.Length, requestMessage.Length);
+
+            #endregion
 
             try
             {
@@ -162,6 +166,25 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                 Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Request Message can not get from Inbound :{0}", ex));
             }
         }
+
+        private void WriteResponseMessage(byte[] requestMessage)
+        {
+            try
+            {
+                Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Response Message is Successfully sent to client:{0}", MessageParserHelper.ByteArrayToHexString(requestMessage, false)));
+            }
+            catch (System.Exception ex)
+            {
+                Program.LogClass.AddLog(new LogMessage
+                {
+                    Level = LogLevel.Exception,
+                    Type = LogType.Global,
+                    Message = string.Format("Response Message can not Successfully sent to client :{0}", ex)
+                });
+                Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Response Message can not Successfully sent to client :{0}", ex));
+            }
+        }
+
 
         public void Dispose()
         {
