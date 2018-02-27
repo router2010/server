@@ -161,8 +161,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                         if (valueArray.Length == 2)
                             return Convert.ToDecimal(string.Format("{0}{1}{2}", valueArray[1].Length, valueArray[0], valueArray[1]));
                         else
-                            return 0;
-                        //return Convert.ToDecimal(string.Format("{0}{1}{2}", valueArray[0].Length, valueArray[0], valueArray[0]));
+                            return 0; 
                     }
             }
             return value;
@@ -183,16 +182,6 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                 propertyType == typeof(long?) || propertyType == typeof(decimal) || propertyType == typeof(decimal?))
             {
                 return value.ToString();
-                #region PAD LEFT
-                //string val = value.ToString();
-                //if (attribute.MinLength == val.Length || attribute.MaxLength == val.Length)
-                //    return value.ToString();
-                //else if (val.Length < attribute.MinLength)
-                //{
-                //    val = val.PadLeft(attribute.MinLength, '0');
-                //    return val;
-                //}
-                #endregion
             }
             else if (propertyType == typeof(byte[]))
             {
@@ -213,10 +202,6 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             {
                 var obj = (TLV)value;
                 return obj.getTLVBytes();
-                //if (obj.rawByteTLVData == null)
-                //    return null;
-                //else
-                //    return (obj.rawByteTLVData);
             }
             return value;
         }

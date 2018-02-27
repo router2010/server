@@ -214,9 +214,9 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             }
 
             Array.Resize(ref resMessageBytes, offset);
-            headerAndData.AddRange(resMessageBytes);
+            headerAndData.AddRange(resMessageBytes);            
+            headerAndData.AddRange(MessageParserHelper.CRCTremol(resMessageBytes, 0, resMessageBytes.Count()));
             isoMsgContainer.ResponseHexMessage = MessageParserHelper.ByteArrayToHexString(headerAndData.ToArray(), false);
-
             return headerAndData.ToArray();
         }
         private static object GetDefaultValue(Type t)
@@ -248,8 +248,6 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                     fieldValue = Encoding.Default.GetBytes(value.ToString());
                     break;
                 case Enums.PropertyType.Byte:
-                    //Array.Resize(ref fieldValue, fieldByteLength);
-                    //fieldValue = MessageParserHelper.HexStr2ByteArray(MessageParserHelper.ArrangeOddValue(value, (int)isoField.MaxLength));
                     Array.Resize(ref fieldValue, fieldByteLength);
                     byte[] t = (byte[])value;
                     fieldValue = MessageParserHelper.HexStr2ByteArray(MessageParserHelper.ByteArrayToHexString(t, false));
@@ -298,7 +296,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                     {
                         _fieldValue = MessageParserHelper.HexStr2ByteArray(MessageParserHelper.ArrangeOddValue(value, 1));
                         fieldByteLength = _fieldValue.Length;
-                        variableFieldMsgLength[0] = (byte)fieldByteLength; //MessageParserHelper.HexStr2ByteArray((fieldLength.ToString("X2")))[0];
+                        variableFieldMsgLength[0] = (byte)fieldByteLength;
                         Array.Resize(ref fieldValue, fieldByteLength + 1);
                         Array.Copy(variableFieldMsgLength, 0, fieldValue, 0, 1);
                         Array.Copy(_fieldValue, 0, fieldValue, 1, fieldByteLength);
@@ -316,10 +314,8 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                 case Enums.PropertyType.LLLV:
 
                     Array.Resize(ref variableFieldMsgLength, 2);
-                    fieldLength = value.ToString().Length;
-                    //variableFieldMsgLength = MessageParserHelper.HexStr2ByteArray(fieldLength.ToString().PadLeft(4, '0'));
-                    variableFieldMsgLength = MessageParserHelper.HexStringToByteArray(fieldLength.ToString("X4"), false);
-                    //MessageParserHelper.HexStringToByteArray(fieldLength.ToString().PadLeft(4, '0'),false);
+                    fieldLength = value.ToString().Length; 
+                    variableFieldMsgLength = MessageParserHelper.HexStringToByteArray(fieldLength.ToString("X4"), false); 
 
                     if (baseIso8583Field.Format == Enums.FieldFormat.Numeric)
                     {
@@ -328,13 +324,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                         Array.Copy(variableFieldMsgLength, 0, fieldValue, 0, 2);
 
                         _fieldValue = MessageParserHelper.HexStr2ByteArray(MessageParserHelper.ArrangeOddValue(value, 0));
-                        Array.Copy(_fieldValue, 0, fieldValue, 2, fieldByteLength);
-                        //Array.Resize(ref fieldValue, fieldByteLength + 2);
-                        //Array.Copy(variableFieldMsgLength, 0, fieldValue, 0, 2);
-
-                        //fieldByteLength = (int)Math.Round((decimal)fieldLength / 2, MidpointRounding.AwayFromZero);
-                        //_fieldValue = MessageParserHelper.HexStr2ByteArray(MessageParserHelper.ArrangeOddValue(value, 0));
-                        //Array.Copy(_fieldValue, 0, fieldValue, 2, fieldByteLength);
+                        Array.Copy(_fieldValue, 0, fieldValue, 2, fieldByteLength); 
                     }
                     else if (baseIso8583Field.Format == Enums.FieldFormat.Byte)
                     {
@@ -343,6 +333,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                         //Array.Resize(ref fieldValue, fieldByteLength + 2);
                         //Array.Copy(variableFieldMsgLength, 0, fieldValue, 0, 2);
                         //Array.Copy(_fieldValue, 0, fieldValue, 2, fieldByteLength);
+
                         byte[] data = value as byte[];
                         if (data != null)
                         {
@@ -353,21 +344,16 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                             Array.Copy(length, 0, fieldValue, 0, length.Count());
                             Array.Copy(data, 0, fieldValue, 2, data.Count());
                         }
+                        
                         //fieldValue = value as byte[];
                     }
                     else
                     {
                         Array.Resize(ref fieldValue, fieldLength + 2);
-                        _fieldValue = Encoding.Default.GetBytes(value.ToString());
-                        //variableFieldMsgLength = MessageParserHelper.HexStr2ByteArray(_fieldValue.Length.ToString().PadLeft(4, '0'));
+                        _fieldValue = Encoding.Default.GetBytes(value.ToString()); 
                         variableFieldMsgLength = MessageParserHelper.HexStringToByteArray(_fieldValue.Length.ToString("X4"), false);
                         Array.Copy(variableFieldMsgLength, 0, fieldValue, 0, 2);
                         Array.Copy(_fieldValue, 0, fieldValue, 2, fieldLength);
-                        //Array.Resize(ref fieldValue, fieldLength + 2);
-                        //Array.Copy(variableFieldMsgLength, 0, fieldValue, 0, 2);
-
-                        //_fieldValue = Encoding.Default.GetBytes(value.ToString());
-                        //Array.Copy(_fieldValue, 0, fieldValue, 2, fieldLength);
                     }
                     break;
             }

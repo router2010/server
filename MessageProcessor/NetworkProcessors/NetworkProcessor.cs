@@ -142,7 +142,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
         {
             List<byte> dataArray = new List<byte>();
             List<RESPONSE_DATA> responseDatas = new List<RESPONSE_DATA>();
-            int tmsoffset = 0, FulllPackageSize = 0, CopySize = 0;
+            int tmsoffset = 0, fulllPackageSize = 0, copySize = 0;
 
             using (UnitOfWork unitOfWork = new UnitOfWork())
             {
@@ -161,19 +161,19 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                 }
 
 
-                FulllPackageSize = dataArray.Count();
+                fulllPackageSize = dataArray.Count();
 
                 tmsoffset = 0;
 
-                if (FulllPackageSize > RespMaxPackageSize)
+                if (fulllPackageSize > RespMaxPackageSize)
                 {
-                    CopySize = RespMaxPackageSize;
+                    copySize = RespMaxPackageSize;
                     _isLastResponseMessagePart = false;
                     ResponseModel.ProcessingCode = "900001";
                 }
                 else
                 {
-                    CopySize = FulllPackageSize;
+                    copySize = fulllPackageSize;
                     _isLastResponseMessagePart = true;
                     ResponseModel.ProcessingCode = "900000";
                 }
@@ -189,11 +189,11 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                         int ValueOftag09 = tag09.Value[0] << 8 * 3 | tag09.Value[1] << 8 * 2 | tag09.Value[2] << 8 * 1 | tag09.Value[3] << 8 * 0;
                         tmsoffset = ValueOftag09 + RespMaxPackageSize; // ilk paketteki 999
 
-                        CopySize = FulllPackageSize - tmsoffset;
+                        copySize = fulllPackageSize - tmsoffset;
 
-                        if (CopySize > RespMaxPackageSize)
+                        if (copySize > RespMaxPackageSize)
                         {
-                            CopySize = RespMaxPackageSize;
+                            copySize = RespMaxPackageSize;
                             _isLastResponseMessagePart = false;
                             ResponseModel.ProcessingCode = "900001";
                         }
@@ -206,10 +206,10 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                 }
                
 
-                Array.Resize(ref data, CopySize);
-                Array.Copy(dataArray.ToArray(), tmsoffset, data, 0, CopySize);
+                Array.Resize(ref data, copySize);
+                Array.Copy(dataArray.ToArray(), tmsoffset, data, 0, copySize);
 
-                PrepareField63(tmsoffset, FulllPackageSize, dataArray.ToArray());
+                PrepareField63(tmsoffset, fulllPackageSize, dataArray.ToArray());
 
                 ResponseModel.PackageData = new byte[data.Count() + 2];
                 Array.Copy(MessageParserHelper.Pack(data.Count().ToString().PadLeft(4, '0')), 0, ResponseModel.PackageData, 0, 2);

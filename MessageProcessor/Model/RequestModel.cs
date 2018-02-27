@@ -32,7 +32,6 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
         public DeviceDetail DeviceDetail { get; set; }
 
         [PropertyField(Seq = 63, MinLength = 0, MaxLength = 255, FieldType = Enums.FieldFormat.AlphaNumericSpecial)]
-        //[IgnoreDataMember]
         public TLV AdditionalPrivateData { get; set; }
     }
 }
