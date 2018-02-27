@@ -31,6 +31,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
 
         private static readonly ManualResetEvent _manualResetEvent = new ManualResetEvent(false);
+        private static readonly ManualResetEvent _closeProgramEvent = new ManualResetEvent(false);
 
         public static readonly object syncer = new object();
 
@@ -72,7 +73,11 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
             _inboundThread.Start();
 
-            _manualResetEvent.WaitOne();
+            _closeProgramEvent.WaitOne();
+            //Console.WriteLine("Kapamak için enter a basın...");
+            //Console.ReadLine();
+
+            //  _manualResetEvent.WaitOne();
         }
 
         private static void ReadDataFromClient(TcpClient tcpClient)
@@ -80,52 +85,47 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             NetworkStream _posStream = null;
             MessageListener messageListener = null;
 
+            var readBuffer = new byte[5192];
             try
             {
-                _posStream = tcpClient.GetStream();
 
-                if (!_posStream.CanRead)
-                    return;
-
-                var readBuffer = new byte[2048];
-                int _numberOfBytesRead = 0;
-                while (true)
+                while (tcpClient.Connected)
                 {
-                    if (tcpClient.Client.Available == 0 && _numberOfBytesRead == 0)
-                    {
-                        Thread.Sleep(10);
-                        continue;
-                    }
-
+                    _posStream = tcpClient.GetStream();
                     _posStream.ReadTimeout = 30 * 1000;
+                    if ((!_posStream.CanRead) )
+                        return;
+ 
+                    int readBytes=0;
+                    //while(tcpClient.Client.Available>0)
+                        readBytes  = _posStream.Read(readBuffer, readBytes, 5192);
 
-                    _numberOfBytesRead += _posStream.Read(readBuffer, _numberOfBytesRead, tcpClient.Client.Available);
-                    Thread.Sleep(30);
-                    if (tcpClient.Client.Available == 0)
+                    if (readBytes > 0)
+                    {
+                        byte[] onlyData = new byte[readBytes];
+                        Array.Copy(readBuffer, onlyData, readBytes);
+
+                        
+                        TraceClass.AddTraceIf(TraceEnabled,
+                            string.Format("New message arrived:{0}",
+                                MessageParserHelper.ByteArrayToHexString(onlyData, false)));
+
+                        //ne yapıyorsan yap. MK
+                        messageListener = new MessageListener();
+
+                        var responseMessage = messageListener.MessageHandler(onlyData.Skip(2).ToArray());
+                        TraceClass.AddTraceIf(TraceEnabled,
+                            string.Format("Response message sent to client :{0}",
+                                MessageParserHelper.ByteArrayToHexString(onlyData, false)));
+
+                        _posStream.Write(responseMessage, 0, responseMessage.Length);
+
+                    }
+                    else
                         break;
+
                 }
-
-
-                NEXT_MSG: readBuffer = readBuffer.Take(_numberOfBytesRead).ToArray();
-
-                TraceClass.AddTraceIf(TraceEnabled, string.Format("New message arrived:{0}", MessageParserHelper.ByteArrayToHexString(readBuffer, false)));
-
-                messageListener = new MessageListener();
-
-                var responseMessage = messageListener.MessageHandler(readBuffer.Skip(2).ToArray());
-
-                _posStream.Write(responseMessage, 0, responseMessage.Length);
-
-                TraceClass.AddTraceIf(TraceEnabled, string.Format("Response message sent to client :{0}", MessageParserHelper.ByteArrayToHexString(readBuffer, false)));
-
-                readBuffer = new byte[2048];
-                _numberOfBytesRead = 0;
-                Thread.Sleep(5000); // takes 2.3 sec avg
-                _numberOfBytesRead = _posStream.Read(readBuffer, 0, tcpClient.Client.Available);
-                if (_numberOfBytesRead > 0)
-                    goto NEXT_MSG;
-
-
+                
             }
             catch (System.Exception ex)
             {
@@ -144,8 +144,6 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                     _posStream.Dispose();
                 if (tcpClient != null)
                     tcpClient.Close();
-                if (messageListener != null)
-                    messageListener.Dispose();
             }
         }
 
@@ -199,31 +197,44 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
         {
             while (true)
             {
-
+                Thread.Sleep(100);
                 try
                 {
+                    
 
-                    while (TcpServerListener.Pending() == false)
-                        Thread.Sleep(50);
+                    TcpServerListener.BeginAcceptTcpClient(new AsyncCallback(DoAcceptTcpClientCallback),
+                        TcpServerListener);
+
+                    _manualResetEvent.WaitOne();
 
 
-                    var _clientDevice = TcpServerListener.AcceptTcpClient();
 
-                    TraceClass.AddTraceIf(TraceEnabled, string.Format("New Connection Arrived:{0}", _clientDevice.Client.RemoteEndPoint));
 
-                    LogClass.AddLog(new LogMessage
-                    {
-                        Level = LogLevel.Info,
-                        Type = LogType.Global,
-                        Message = string.Format("New Connection Arrived:{0}", _clientDevice.Client.RemoteEndPoint)
-                    });
 
-                    var clientThread = new Thread(() => ReadDataFromClient(_clientDevice))
-                    {
-                        IsBackground = true,
-                        Name = _clientDevice.Client.RemoteEndPoint.ToString()
-                    };
-                    clientThread.Start();
+
+
+
+                    //while (TcpServerListener.Pending() == false)
+                    //    Thread.Sleep(50);
+
+
+                    //var _clientDevice = TcpServerListener.AcceptTcpClient();
+
+                    //TraceClass.AddTraceIf(TraceEnabled, string.Format("New Connection Arrived:{0}", _clientDevice.Client.RemoteEndPoint));
+
+                    //LogClass.AddLog(new LogMessage
+                    //{
+                    //    Level = LogLevel.Info,
+                    //    Type = LogType.Global,
+                    //    Message = string.Format("New Connection Arrived:{0}", _clientDevice.Client.RemoteEndPoint)
+                    //});
+
+                    //var clientThread = new Thread(() => ReadDataFromClient(_clientDevice))
+                    //{
+                    //    IsBackground = true,
+                    //    Name = _clientDevice.Client.RemoteEndPoint.ToString()
+                    //};
+                    //clientThread.Start();
 
                 }
                 catch (System.Exception ex)
@@ -235,7 +246,39 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                         Message = ex.StackTrace
                     });
                     TraceClass.AddTraceIf(TraceEnabled, string.Format("Exception Occured:{0}", ex));
+                    _closeProgramEvent.Set();
                 }
+            }
+        }
+
+        private static void DoAcceptTcpClientCallback(IAsyncResult ar)
+        {
+            try
+            {
+                TcpClient _clientDevice = new TcpClient();
+
+                _manualResetEvent.Set();
+
+                var listener = (TcpListener)ar.AsyncState;
+
+                _clientDevice = listener.EndAcceptTcpClient(ar);
+
+                TraceClass.AddTraceIf(TraceEnabled, string.Format("New Connection Arrived:{0}", _clientDevice.Client.RemoteEndPoint));
+
+                LogClass.AddLog(new LogMessage
+                {
+                    Level = LogLevel.Info,
+                    Type = LogType.Global,
+                    Message = string.Format("New Connection Arrived:{0}", _clientDevice.Client.RemoteEndPoint)
+                });
+                ReadDataFromClient(_clientDevice);
+
+
+            }
+            catch (System.Exception e)
+            {
+                Console.WriteLine(e);
+                throw;
             }
         }
     }
