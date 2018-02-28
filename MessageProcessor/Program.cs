@@ -33,9 +33,7 @@ namespace Verisoft.CardixNET.TMS
         private static readonly ManualResetEvent _manualResetEvent = new ManualResetEvent(false);
         private static readonly ManualResetEvent _closeProgramEvent = new ManualResetEvent(false);
 
-        public static readonly object syncer = new object();
-
-
+        
         private static void Main(string[] args)
         {
 
@@ -113,7 +111,6 @@ namespace Verisoft.CardixNET.TMS
                     }
                     else
                         break;
-
                 }
             }
             catch (System.Exception ex)
