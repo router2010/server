@@ -20,23 +20,22 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
     public class NetworkProcessor : IProcessor
     {
         private RequestModel RequestModel;
-        private ResponseModel ResponseModel; 
+        private ResponseModel ResponseModel;
 
         private NETWORK_MESSAGES NetworkMessagesRequest;
         private NETWORK_MESSAGES NetworkMessagesResponse;
 
         private readonly IsoMsgContainerReflection _isoMsgContainerReflection;
         private readonly NetworkMessageReflection _networkMessageReflection;
-        private readonly CommonReflection _commonReflection; 
+        private readonly CommonReflection _commonReflection;
 
         private TERMINAL _terminal;
-        private bool _isLastResponseMessagePart;
 
         public NetworkProcessor()
         {
             _isoMsgContainerReflection = new IsoMsgContainerReflection();
             _networkMessageReflection = new NetworkMessageReflection();
-            _commonReflection = new CommonReflection(); 
+            _commonReflection = new CommonReflection();
         }
 
         public ProcessorModel Process(IsoMsgContainer isoMessageContainer)
@@ -49,7 +48,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                 FillRequestObjectFromIsoContainer(isoMessageContainer);
 
                 InsertNetworkMessagesRequest();
-                 
+
                 FillNetworkMessageResponseForBeginning(isoMessageContainer);
 
                 CheckTerminal();
@@ -61,7 +60,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
 
                 SetResponseMessage();
 
-                NetworkMessagesResponse = _networkMessageReflection.FillNetworkMessageResponse(NetworkMessagesResponse, isoMessageContainer, ResponseModel, _isLastResponseMessagePart, out resMsg);
+                NetworkMessagesResponse = _networkMessageReflection.FillNetworkMessageResponse(NetworkMessagesResponse, isoMessageContainer, ResponseModel, out resMsg);
 
                 using (UnitOfWork unitOfWork = new UnitOfWork())
                 {
@@ -165,21 +164,16 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                     dataArray.AddRange(responseData.DATA);
                 }
 
-
-                fulllPackageSize = dataArray.Count();
-
-                tmsoffset = 0;
+                fulllPackageSize = dataArray.Count;
 
                 if (fulllPackageSize > RespMaxPackageSize)
                 {
                     copySize = RespMaxPackageSize;
-                    _isLastResponseMessagePart = false;
                     ResponseModel.ProcessingCode = "900001";
                 }
                 else
                 {
                     copySize = fulllPackageSize;
-                    _isLastResponseMessagePart = true;
                     ResponseModel.ProcessingCode = "900000";
                 }
 
@@ -197,14 +191,10 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                         if (copySize > RespMaxPackageSize)
                         {
                             copySize = RespMaxPackageSize;
-                            _isLastResponseMessagePart = false;
                             ResponseModel.ProcessingCode = "900001";
                         }
                         else
-                        {
-                            _isLastResponseMessagePart = true;
                             ResponseModel.ProcessingCode = "900000";
-                        }
                     }
                 }
 
@@ -221,34 +211,28 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
 
         private void PrepareField63(int offset, int PackageSize, byte[] DataArray)
         {
-            List<byte> field63 = new List<byte> {0x00}; // Compression Type
+            List<byte> field63 = new List<byte> { 0x00 }; // Compression Type
 
             field63.AddRange(MessageParserHelper.HexStringToByteArray(offset.ToString("X8"), false));
             field63.AddRange(MessageParserHelper.HexStringToByteArray(PackageSize.ToString("X8"), false));
             field63.AddRange(MessageParserHelper.CRCTremol(DataArray, 0, PackageSize));
 
-
             TLVObject tlvObject = new TLVObject("08", field63.ToArray());
             ResponseModel.AdditionalPrivateData = new TLV();
-
-            ResponseModel.AdditionalPrivateData.addTLVObject(tlvObject); 
+            ResponseModel.AdditionalPrivateData.addTLVObject(tlvObject);
         }
 
         private void InsertNetworkMessagesRequest()
         {
-            NetworkMessagesRequest =
-                _networkMessageReflection.TryToFillNetworkMessageFromObject(RequestModel, NetworkMessagesRequest);
+            NetworkMessagesRequest = _networkMessageReflection.TryToFillNetworkMessageFromObject(RequestModel, NetworkMessagesRequest);
 
-            NetworkMessagesRequest.INTERNAL_RESPONSE_CODE = _networkMessageReflection.ValidationErrorModel.IsValid
-                ? ResponseCodesInternal.SUCCESSFUL
-                : ResponseCodesInternal.SYSTEM_ERROR;
+            NetworkMessagesRequest.INTERNAL_RESPONSE_CODE = _networkMessageReflection.ValidationErrorModel.IsValid ? ResponseCodesInternal.SUCCESSFUL : ResponseCodesInternal.SYSTEM_ERROR;
 
             var response = GetResponseCode(NetworkMessagesRequest.INTERNAL_RESPONSE_CODE);
             if (response != null)
             {
                 NetworkMessagesRequest.RESPONSE_CODE = response.RESPONSE_CODE;
-                NetworkMessagesRequest.INTERNAL_ERROR_MESSAGE =
-                    response.RESPONSE_CODE == "00" ? "Successful" : response.INTERNAL_ERROR_MESSAGE;
+                NetworkMessagesRequest.INTERNAL_ERROR_MESSAGE = response.RESPONSE_CODE == "00" ? "Successful" : response.INTERNAL_ERROR_MESSAGE;
             }
 
             if (RequestModel != null && RequestModel.DeviceDetail != null)
@@ -265,9 +249,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
         {
             using (UnitOfWork unitOfWork = new UnitOfWork())
             {
-                var responseCode =
-                    unitOfWork.ResponseCodesRepository.GetResponseCodeByInternalResponseCode(NetworkMessagesResponse
-                        .INTERNAL_RESPONSE_CODE);
+                var responseCode = unitOfWork.ResponseCodesRepository.GetResponseCodeByInternalResponseCode(NetworkMessagesResponse.INTERNAL_RESPONSE_CODE);
                 if (responseCode != null)
                 {
                     NetworkMessagesResponse.RESPONSE_CODE = responseCode.RESPONSE_CODE;

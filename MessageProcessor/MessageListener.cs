@@ -44,7 +44,10 @@ namespace Verisoft.CardixNET.TMS
                 }
 
                 if (processorModel == null)
+                {
                     Program.TraceClass.AddTraceIf(Program.TraceEnabled, "Invalid MTI");
+                    return null; // default bir mesaj gönderilecek.
+                }
             }
             catch (System.Exception ex)
             {
@@ -55,7 +58,8 @@ namespace Verisoft.CardixNET.TMS
                     Message = string.Format("Message Can not Sent:{0}", ex)
                 });
                 Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Message Can not Sent:{0}", ex));
-                // default bir mesaj gönderilecek.
+
+                return null; // default bir mesaj gönderilecek.
             }
 
             WriteResponseInfo(processorModel.ResponseMTI, processorModel.ResponseModel);
@@ -145,26 +149,7 @@ namespace Verisoft.CardixNET.TMS
                 Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Request Message can not get from Inbound :{0}", ex));
             }
         }
-
-        private void WriteResponseMessage(byte[] requestMessage)
-        {
-            try
-            {
-                Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Response Message is Successfully sent to client:{0}", MessageParserHelper.ByteArrayToHexString(requestMessage, false)));
-            }
-            catch (System.Exception ex)
-            {
-                Program.LogClass.AddLog(new LogMessage
-                {
-                    Level = LogLevel.Exception,
-                    Type = LogType.Global,
-                    Message = string.Format("Response Message can not Successfully sent to client :{0}", ex)
-                });
-                Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Response Message can not Successfully sent to client :{0}", ex));
-            }
-        }
-
-
+         
         public void Dispose()
         {
             GC.SuppressFinalize(this);

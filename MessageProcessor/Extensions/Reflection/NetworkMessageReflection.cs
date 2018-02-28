@@ -85,12 +85,12 @@ namespace Verisoft.CardixNET.TMS.Extensions.Reflection
             return networkMessages;
         }
 
-        public NETWORK_MESSAGES FillNetworkMessageResponse(NETWORK_MESSAGES networkMessages, IsoMsgContainer isoMessageContainer, ResponseModel responseModel, bool isLastPart, out byte[] responseBytes)
+        public NETWORK_MESSAGES FillNetworkMessageResponse(NETWORK_MESSAGES networkMessages, IsoMsgContainer isoMessageContainer, ResponseModel responseModel, out byte[] responseBytes)
         {
             MtiStruct mtiStruct = isoMessageContainer.Mti;
             mtiStruct.Function = mtiStruct.Function + 1;
             networkMessages.MTI = mtiStruct.ToString();
-            responseBytes = MessageParser.ParseSendMessage(responseModel, isLastPart, ref isoMessageContainer);
+            responseBytes = MessageParser.ParseSendMessage(responseModel, ref isoMessageContainer);
             networkMessages.ISO_MESSAGE = isoMessageContainer.ResponseHexMessage;
             return networkMessages;
         }
