@@ -4,10 +4,10 @@ using System.Runtime.InteropServices;
 // General Information about an assembly is controlled through the following 
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
-[assembly: AssemblyTitle("MessageProcessor")]
-[assembly: AssemblyDescription("")]
+[assembly: AssemblyTitle("TMS MessageProcessor")]
+[assembly: AssemblyDescription("Verisoft Terminal Management System Console Application")]
 [assembly: AssemblyConfiguration("")]
-[assembly: AssemblyCompany("")]
+[assembly: AssemblyCompany("Verisoft")]
 [assembly: AssemblyProduct("MessageProcessor")]
 [assembly: AssemblyCopyright("Copyright ©  2016")]
 [assembly: AssemblyTrademark("")]
