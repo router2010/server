@@ -2,7 +2,9 @@
 using System.Linq;
 using Verisoft.CardixNET.TMS.Config;
 using Verisoft.CardixNET.TMS.Helper;
+using Verisoft.CardixNET.TMS.Model;
 using Verisoft.CardixNET.TMS.Processors;
+using Verisoft.CardixNET.TMS.Processors.Model;
 using Verisoft.Logger;
 
 namespace Verisoft.CardixNET.TMS
@@ -11,13 +13,13 @@ namespace Verisoft.CardixNET.TMS
     {
         public byte[] MessageHandler(byte[] requestMessage)
         {
-            byte[] responseMessage = null;
-            IsoMsgContainer requestIsoMsgContainer;
+            ProcessorModel processorModel = new ProcessorModel();
+            IsoMsgContainer requestIsoMsgContainer = new IsoMsgContainer();
             try
             {
                 requestIsoMsgContainer = MessageParser.ParseReceiveMessage(requestMessage);
                 WriteRequestInfo(requestIsoMsgContainer);
-                // WriteRequestMessage(requestMessage);
+                WriteRequestMessage(requestMessage);
             }
             catch (System.Exception ex)
             {
@@ -28,8 +30,6 @@ namespace Verisoft.CardixNET.TMS
                     Message = string.Format("Message Parsing Error:{0}", ex)
                 });
                 Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Requested ISO Message can not parsed. Message:{0}, Error:{1}", MessageParserHelper.ByteArrayToHexString(requestMessage, false), ex));
-                requestIsoMsgContainer = new IsoMsgContainer();
-                //return Prepare620Message(requestIsoMsgContainer);
             }
             try
             {
@@ -38,12 +38,12 @@ namespace Verisoft.CardixNET.TMS
                     if (processor == null)
                     {
                         Program.TraceClass.AddTraceIf(Program.TraceEnabled, "Invalid MTI");
-                        return responseMessage; // default bir mesaj gönderilecek.
+                        return null; // default bir mesaj gönderilecek.
                     }
-                    responseMessage = processor.Process(requestIsoMsgContainer);
+                    processorModel = processor.Process(requestIsoMsgContainer);
                 }
 
-                if (responseMessage == null)
+                if (processorModel == null)
                     Program.TraceClass.AddTraceIf(Program.TraceEnabled, "Invalid MTI");
             }
             catch (System.Exception ex)
@@ -57,12 +57,10 @@ namespace Verisoft.CardixNET.TMS
                 Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Message Can not Sent:{0}", ex));
                 // default bir mesaj gönderilecek.
             }
-            //var responseIsoMsgContainer = MessageParser.ParseReceiveMessage(responseMessage);
-            //WriteResponseInfo(responseIsoMsgContainer);
 
-            //WriteResponseMessage(responseMessage);
+            WriteResponseInfo(processorModel.ResponseMTI, processorModel.ResponseModel);
 
-            return AddMessageLengthToResponseMessage(responseMessage);
+            return AddMessageLengthToResponseMessage(processorModel.ResponseData);
         }
 
         private byte[] AddMessageLengthToResponseMessage(byte[] responseMessage)
@@ -97,8 +95,6 @@ namespace Verisoft.CardixNET.TMS
             {
                 var field03 = requestIsoMsgContainer.Fields.FirstOrDefault(r => r.Number == 3);
                 var field11 = requestIsoMsgContainer.Fields.FirstOrDefault(r => r.Number == 11);
-                //var field12 = requestIsoMsgContainer.Fields.FirstOrDefault(r => r.Number == 12);
-                //var field13 = requestIsoMsgContainer.Fields.FirstOrDefault(r => r.Number == 13);
 
                 Console.WriteLine("REQUEST MTI = {0} [Fields : Proc. Code = {1}, Stan(F-11) = {2}]", requestIsoMsgContainer.Mti, field03.Value, field11.Value);
             }
@@ -114,19 +110,11 @@ namespace Verisoft.CardixNET.TMS
             }
         }
 
-        private static void WriteResponseInfo(IsoMsgContainer requestIsoMsgContainer)
+        private static void WriteResponseInfo(string MTI, ResponseModel responseModel)
         {
-            if (requestIsoMsgContainer.Fields == null)
-                return;
-
             try
             {
-                var field03 = requestIsoMsgContainer.Fields.FirstOrDefault(r => r.Number == 3);
-                var field11 = requestIsoMsgContainer.Fields.FirstOrDefault(r => r.Number == 11);
-                var field12 = requestIsoMsgContainer.Fields.FirstOrDefault(r => r.Number == 12);
-                var field13 = requestIsoMsgContainer.Fields.FirstOrDefault(r => r.Number == 13);
-
-                Console.WriteLine("RESPONSE MTI = {0} [Fields : Proc. Code = {1}, Stan(F-11) = {2}, Time(F-12) = {3}, Date(F-13) = {4}]", requestIsoMsgContainer.Mti, field03.Value, field11.Value, field12.Value, field13.Value);
+                Console.WriteLine("RESPONSE MTI = {0} [Fields : Proc. Code = {1}, Stan(F-11) = {2}, RRN(F-37) = {3}, Response Code(F-39) = {4}]", MTI, responseModel.ProcessingCode, responseModel.Stan, responseModel.RetRefNo, responseModel.ResponseCode);
             }
             catch (System.Exception ex)
             {
@@ -142,15 +130,6 @@ namespace Verisoft.CardixNET.TMS
 
         private void WriteRequestMessage(byte[] requestMessage)
         {
-            #region Neden var olduğu anlaşılamadı??
-            //byte[] variableFieldMsgLength = MessageParserHelper.HexStringToByteArray(requestMessage.Length.ToString("X4"), false); //MessageParserHelper.HexStr2ByteArray(responseMessage.Length.ToString().PadLeft(4, '0'));
-
-            //byte[] requestByteArray = new byte[requestMessage.Length + 2];
-            //Array.Copy(variableFieldMsgLength, requestByteArray, variableFieldMsgLength.Length);
-            //Array.Copy(requestMessage, 0, requestByteArray, variableFieldMsgLength.Length, requestMessage.Length);
-
-            #endregion
-
             try
             {
                 Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Request Message is Successfully get from Inbound:{0}", MessageParserHelper.ByteArrayToHexString(requestMessage, false)));

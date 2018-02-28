@@ -32,7 +32,7 @@ namespace Verisoft.CardixNET.TMS.Extensions.Reflection
 
             foreach (PropertyInfo requestPropertyInfo in propertyInfoList)
             {
-                PropertyFieldAttribute attribute = requestPropertyInfo.GetCustomAttributes(true).FirstOrDefault() as PropertyFieldAttribute;
+                var attribute = requestPropertyInfo.GetCustomAttributes(true).FirstOrDefault() as PropertyFieldAttribute;
                 if (attribute != null && attribute.DatabaseColumnName != null)
                 {
                     var networkMessageProperty = networkMessages.GetType().GetProperty(attribute.DatabaseColumnName);

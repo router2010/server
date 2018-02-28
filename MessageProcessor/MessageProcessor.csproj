@@ -132,6 +132,7 @@
     <Compile Include="MessageParser.cs" />
     <Compile Include="Model\RequestModel.cs" />
     <Compile Include="Model\ResponseModel.cs" />
+    <Compile Include="Processors\Model\ProcessorModel.cs" />
     <Compile Include="Processors\ProcessorGenerator.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

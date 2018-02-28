@@ -12,6 +12,7 @@ using Verisoft.CardixNET.TMS.Helper;
 using Verisoft.CardixNET.TMS.Helper.TLV;
 using Verisoft.CardixNET.TMS.Model;
 using Verisoft.CardixNET.TMS.Processors;
+using Verisoft.CardixNET.TMS.Processors.Model;
 using Verisoft.Logger;
 
 namespace Verisoft.CardixNET.TMS.NetworkProcessors
@@ -38,7 +39,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
             _commonReflection = new CommonReflection(); 
         }
 
-        public byte[] Process(IsoMsgContainer isoMessageContainer)
+        public ProcessorModel Process(IsoMsgContainer isoMessageContainer)
         {
             byte[] resMsg = null;
             try
@@ -81,7 +82,12 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                 resMsg = MessageParserHelper.GetParserSimpleResponseMessage(isoMessageContainer.Mti, "SH", false);
             }
 
-            return resMsg;
+            return new ProcessorModel
+            {
+                ResponseMTI = NetworkMessagesResponse.MTI,
+                ResponseModel = ResponseModel,
+                ResponseData = resMsg
+            };
         }
 
         private void CheckTerminal()

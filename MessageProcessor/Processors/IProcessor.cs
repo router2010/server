@@ -1,10 +1,11 @@
 ﻿using System;
 using Verisoft.CardixNET.TMS.Config;
+using Verisoft.CardixNET.TMS.Processors.Model;
 
 namespace Verisoft.CardixNET.TMS.Processors
 {
     public interface IProcessor : IDisposable
     {
-        byte[] Process(IsoMsgContainer isoMessageContainer);
+        ProcessorModel Process(IsoMsgContainer isoMessageContainer);
     }
 }
