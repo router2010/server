@@ -121,7 +121,6 @@ namespace Verisoft.CardixNET.TMS
                     Type = LogType.Task,
                     Message = string.Format("Exception:{0}", ex)
                 });
-
                 TraceClass.AddTraceIf(TraceEnabled, string.Format("Exception:{0}", ex));
             }
             finally
@@ -154,6 +153,13 @@ namespace Verisoft.CardixNET.TMS
             }
             catch (System.Exception ex)
             {
+                LogClass.AddLog(new LogMessage
+                {
+                    Level = LogLevel.Exception,
+                    Type = LogType.Global,
+                    Message = ex.StackTrace
+                });
+                TraceClass.AddTraceIf(TraceEnabled, string.Format("Exception Occured:{0}", ex));
                 EventLog.WriteEntry(ServiceName, string.Format("Logger Error:{0}", ex), EventLogEntryType.Error);
             }
         }
@@ -175,6 +181,13 @@ namespace Verisoft.CardixNET.TMS
             }
             catch (System.Exception ex)
             {
+                LogClass.AddLog(new LogMessage
+                {
+                    Level = LogLevel.Exception,
+                    Type = LogType.Global,
+                    Message = ex.StackTrace
+                });
+                TraceClass.AddTraceIf(TraceEnabled, string.Format("Exception Occured:{0}", ex));
                 EventLog.WriteEntry(ServiceName, string.Format("Logger Error:{0}", ex), EventLogEntryType.Error);
             }
         }
@@ -232,9 +245,15 @@ namespace Verisoft.CardixNET.TMS
                 };
                 clientThread.Start();
             }
-            catch (System.Exception e)
+            catch (System.Exception ex)
             {
-                Console.WriteLine(e);
+                LogClass.AddLog(new LogMessage
+                {
+                    Level = LogLevel.Exception,
+                    Type = LogType.Global,
+                    Message = ex.StackTrace
+                });
+                TraceClass.AddTraceIf(TraceEnabled, string.Format("Exception Occured:{0}", ex));
                 throw;
             }
         }
