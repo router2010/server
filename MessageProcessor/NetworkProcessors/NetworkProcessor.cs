@@ -99,8 +99,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                 else
                 {
                     if (_terminal.STATUS != (int)Enums.Flag.ACTIVE)
-                        NetworkMessagesResponse.INTERNAL_RESPONSE_CODE =
-                            ResponseCodesInternal.TERMINAL_STATUS_NOT_ACTIVE;
+                        NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.TERMINAL_STATUS_NOT_ACTIVE;
                 }
             }
         }

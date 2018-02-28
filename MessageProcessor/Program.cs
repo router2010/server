@@ -107,7 +107,6 @@ namespace Verisoft.CardixNET.TMS
                         TraceClass.AddTraceIf(TraceEnabled, string.Format("Response message sent to client :{0}", MessageParserHelper.ByteArrayToHexString(onlyData, false)));
 
                         _posStream.Write(responseMessage, 0, responseMessage.Length);
-
                     }
                     else
                         break;

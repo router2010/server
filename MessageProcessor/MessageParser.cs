@@ -39,7 +39,7 @@ namespace Verisoft.CardixNET.TMS
 
             offset++;
 
-            int SubheaderLen = reqMessageBytes[offset];
+            //int SubheaderLen = reqMessageBytes[offset];
 
             offset++;
 
@@ -335,9 +335,7 @@ namespace Verisoft.CardixNET.TMS
                         if (data != null)
                         {
                             fieldValue = new byte[data.Count() + 2];
-
                             var length = MessageParserHelper.Pack(data.Count().ToString().PadLeft(4, '0'));
-
                             Array.Copy(length, 0, fieldValue, 0, length.Count());
                             Array.Copy(data, 0, fieldValue, 2, data.Count());
                         }
@@ -473,27 +471,21 @@ namespace Verisoft.CardixNET.TMS
                         fieldByteLength = (ushort)Math.Round((decimal)dataLenght / 2, MidpointRounding.AwayFromZero);
                         Array.Resize(ref fieldByte, fieldByteLength);
                         Array.Copy(message, offset + 1, fieldByte, 0, fieldByteLength);
-
                         fieldValue = MessageParserHelper.ByteArrayToHexString(fieldByte, false);
-
                         offset += fieldByteLength + 1;
                     }
                     else if (fieldFormat == Enums.FieldFormat.Byte)
                     {
                         Array.Resize(ref fieldByte, dataLenght);
                         Array.Copy(message, offset + 1, fieldByte, 0, dataLenght);
-
                         fieldValue = fieldByte;
-
                         offset += dataLenght + 1;
                     }
                     else if (fieldFormat == Enums.FieldFormat.NumericSpecial || fieldFormat == Enums.FieldFormat.AlphaNumeric || fieldFormat == Enums.FieldFormat.AlphaNumericSpecial)
                     {
                         Array.Resize(ref fieldByte, dataLenght);
                         Array.Copy(message, offset + 1, fieldByte, 0, dataLenght);
-
                         fieldValue = Encoding.Default.GetString(message, offset + 1, dataLenght);
-
                         offset += dataLenght + 1;
                     }
 
@@ -502,7 +494,6 @@ namespace Verisoft.CardixNET.TMS
                 case Enums.PropertyType.LLLV:
                     Array.Resize(ref variableFieldMsgLength, 2);
                     Array.Copy(message, offset, variableFieldMsgLength, 0, 2);
-
                     dataLenght = Int32.Parse(MessageParserHelper.ByteArrayToHexString(variableFieldMsgLength, false));
                     Array.Resize(ref fieldByte, dataLenght);
                     Array.Copy(message, offset + 2, fieldByte, 0, dataLenght);

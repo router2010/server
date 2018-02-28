@@ -4,7 +4,7 @@ using Dapper.Contrib.Extensions;
 namespace Verisoft.CardixNET.TMS.Domain.Entities
 {
     [Table("[CARDIX].TERMINAL")]
-    public partial class TERMINAL
+    public class TERMINAL
     { 
         [Key]
         public int TERMINAL_ID { get; set; }

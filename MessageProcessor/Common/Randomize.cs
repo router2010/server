@@ -12,13 +12,6 @@ namespace Verisoft.CardixNET.TMS.Common
         private const string Rakams = "0123456789";
         private static MatchEvaluator _rand;
 
-        public static string GetRandomNumber()
-        {
-            const string rakamAndBigCharacters = Rakams + BigCharacters;
-            _rand = m => rakamAndBigCharacters[R.Next(rakamAndBigCharacters.Length)].ToString();
-            return Regex.Replace("XXXXXX", "X", _rand);
-        }
-
         public static string GetRandomRRN()
         {
             const string rakamAndBigCharacters = Rakams ;

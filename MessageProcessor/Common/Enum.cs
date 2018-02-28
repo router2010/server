@@ -1,20 +1,10 @@
 ﻿namespace Verisoft.CardixNET.TMS.Common
 {
-
     public static class Enums
     {
         public enum Flag
         {
             ACTIVE = 1
-        }
-
-        public enum TableType
-        {
-            VTERM = 2045,
-            VEOD = 2055,
-            VCOM = 2056,
-            VBIN = 2057,
-            VEMVCON = 2058,
         }
 
         public enum PropertyType

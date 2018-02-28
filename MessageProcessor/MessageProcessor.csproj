@@ -117,7 +117,6 @@
     <Compile Include="Domain\UnitOfWork\UnitOfWork.cs" />
     <Compile Include="Exception\MessageParsingException.cs" />
     <Compile Include="Exception\Model\ErrorModel.cs" />
-    <Compile Include="Extensions\CommonExtensions.cs" />
     <Compile Include="Extensions\CommonReflection.cs" />
     <Compile Include="Extensions\Reflection\IsoMsgContainerReflection.cs" />
     <Compile Include="Extensions\Reflection\NetworkMessageReflection.cs" />

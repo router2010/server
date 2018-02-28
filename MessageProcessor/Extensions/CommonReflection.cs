@@ -83,68 +83,6 @@ namespace Verisoft.CardixNET.TMS.Extensions
             return ValidationErrorModel.IsValid;
         }
 
-        public bool TryToMainFillObject<T, Y>(T requestObject, out Y responseObject)
-        {
-            if (requestObject == null)
-                throw new ArgumentNullException("requestObject");
-
-            MethodBase method = MethodBase.GetCurrentMethod();
-            responseObject = (Y)Activator.CreateInstance(typeof(Y));
-
-            List<PropertyInfo> fieldInfos = (from member in requestObject.GetType().GetProperties() select member).ToList();
-
-            foreach (PropertyInfo fieldInfo in fieldInfos)
-            {
-                PropertyFieldAttribute attribute = fieldInfo.GetCustomAttributes(true).FirstOrDefault() as PropertyFieldAttribute;
-                var value = fieldInfo.GetValue(requestObject);
-                if (value != null)
-                {
-                    if (attribute != null)
-                    {
-                        var propertyResponse = responseObject.GetType().GetProperty(fieldInfo.Name);
-                        if (propertyResponse != null)
-                        {
-                            try
-                            {
-                                propertyResponse.SetValue(responseObject, value);
-                            }
-                            catch (System.Exception ex)
-                            {
-                                while (ex.InnerException != null)
-                                    ex = ex.InnerException;
-
-                                ValidationErrorModel.ErrorMessage += string.Format(PrepareErrorMessage("TryToFillResponseObjectFromRequestObject"), ex.Message, attribute.Seq, propertyResponse.Name, value);
-                                if (method.ReflectedType != null)
-                                {
-                                    ErrorModel errorModel = new ErrorModel
-                                    {
-                                        AssemblyName = string.Format("{0}.{1}", method.ReflectedType.FullName, "TryToFillAuthorizationFromRequestObject"),
-                                        SourceObjectName = requestObject.GetType().ToString(),
-                                        DestinationObjectName = responseObject.GetType().ToString(),
-                                        ErrorMessage = ex.Message,
-                                        PropertyId = attribute.Seq,
-                                        SourcePropertyName = fieldInfo.Name,
-                                        DestinationPropertyName = propertyResponse.Name,
-                                        PropertyValue = value.ToString()
-                                    };
-                                    ValidationErrorModel.ErrorList.Add(errorModel);
-                                }
-                                ValidationErrorModel.JsonErrorMessage = JsonConvert.SerializeObject(ValidationErrorModel.ErrorList, Formatting.Indented, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
-                                Program.LogClass.AddLog(new LogMessage
-                                {
-                                    Level = LogLevel.Exception,
-                                    Type = LogType.Task,
-                                    Message = string.Format("Processor Exception:{0}", ex)
-                                });
-                                Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Processor Exception:{0}", ex));
-                            }
-                        }
-                    }
-                }
-            }
-            return ValidationErrorModel.IsValid;
-        }
-
         private string PrepareErrorMessage(string methodName)
         {
             MethodBase method = MethodBase.GetCurrentMethod();
