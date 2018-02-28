@@ -4,12 +4,12 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.Serialization;
 using Newtonsoft.Json;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Config;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Exception.Model;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Validation.Model;
+using Verisoft.CardixNET.TMS.Config;
+using Verisoft.CardixNET.TMS.Exception.Model;
+using Verisoft.CardixNET.TMS.Validation.Model;
 using Verisoft.Logger;
 
-namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Extensions
+namespace Verisoft.CardixNET.TMS.Extensions
 {
     public class CommonReflection
     {
@@ -37,10 +37,10 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                 if (propertyResponse != null)
                 {
                     var ignoreResponse = propertyResponse.GetCustomAttributes(true).FirstOrDefault(r => r is IgnoreDataMemberAttribute) as IgnoreDataMemberAttribute;
-                    var value = fieldInfo.GetValue(requestObject);
-                    if (value != null)
+                    if (attribute != null && ignore == null && ignoreResponse == null)
                     {
-                        if (attribute != null && ignore == null && ignoreResponse == null)
+                        var value = fieldInfo.GetValue(requestObject);
+                        if (value != null)
                         {
                             try
                             {

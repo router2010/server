@@ -1,7 +1,7 @@
 ﻿using System;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Config;
+using Verisoft.CardixNET.TMS.Config;
 
-namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Processors
+namespace Verisoft.CardixNET.TMS.Processors
 {
     public interface IProcessor : IDisposable
     {

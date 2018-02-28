@@ -2,31 +2,31 @@
 using System.Collections.Generic;
 using System.Configuration;
 using System.Linq;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Common;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Config;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Entities;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.UnitOfWork;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Extensions;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Extensions.Reflection;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Helper;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Helper.TLV;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Model;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Processors;
+using Verisoft.CardixNET.TMS.Common;
+using Verisoft.CardixNET.TMS.Config;
+using Verisoft.CardixNET.TMS.Domain.Entities;
+using Verisoft.CardixNET.TMS.Domain.UnitOfWork;
+using Verisoft.CardixNET.TMS.Extensions;
+using Verisoft.CardixNET.TMS.Extensions.Reflection;
+using Verisoft.CardixNET.TMS.Helper;
+using Verisoft.CardixNET.TMS.Helper.TLV;
+using Verisoft.CardixNET.TMS.Model;
+using Verisoft.CardixNET.TMS.Processors;
 using Verisoft.Logger;
 
-namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.NetworkProcessors
+namespace Verisoft.CardixNET.TMS.NetworkProcessors
 {
     public class NetworkProcessor : IProcessor
     {
         private RequestModel RequestModel;
-        private ResponseModel ResponseModel;
+        private ResponseModel ResponseModel; 
 
         private NETWORK_MESSAGES NetworkMessagesRequest;
         private NETWORK_MESSAGES NetworkMessagesResponse;
 
         private readonly IsoMsgContainerReflection _isoMsgContainerReflection;
         private readonly NetworkMessageReflection _networkMessageReflection;
-        private readonly CommonReflection _commonReflection;
+        private readonly CommonReflection _commonReflection; 
 
         private TERMINAL _terminal;
         private bool _isLastResponseMessagePart;
@@ -35,7 +35,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
         {
             _isoMsgContainerReflection = new IsoMsgContainerReflection();
             _networkMessageReflection = new NetworkMessageReflection();
-            _commonReflection = new CommonReflection();
+            _commonReflection = new CommonReflection(); 
         }
 
         public byte[] Process(IsoMsgContainer isoMessageContainer)
@@ -48,10 +48,10 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                 FillRequestObjectFromIsoContainer(isoMessageContainer);
 
                 InsertNetworkMessagesRequest();
+                 
+                FillNetworkMessageResponseForBeginning(isoMessageContainer);
 
                 CheckTerminal();
-
-                FillNetworkMessageResponseForBeginning(isoMessageContainer);
 
                 _commonReflection.TryToFillObject(RequestModel, out ResponseModel);
 
@@ -129,8 +129,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
         private void FillRequestObjectFromIsoContainer(IsoMsgContainer isoMessageContainer)
         {
-            if (!_isoMsgContainerReflection.TryToFillRequestObjectFromIsoContainer(isoMessageContainer,
-                out RequestModel))
+            if (!_isoMsgContainerReflection.TryToFillRequestObjectFromIsoContainer(isoMessageContainer, out RequestModel))
             {
                 NetworkMessagesRequest.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.SYSTEM_ERROR;
                 NetworkMessagesRequest.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.SYSTEM_ERROR;
@@ -202,7 +201,6 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                         }
                     }
                 }
-               
 
                 Array.Resize(ref data, copySize);
                 Array.Copy(dataArray.ToArray(), tmsoffset, data, 0, copySize);
@@ -217,25 +215,17 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
 
         private void PrepareField63(int offset, int PackageSize, byte[] DataArray)
         {
-            List<byte> Field63 = new List<byte>();
+            List<byte> field63 = new List<byte> {0x00}; // Compression Type
 
-            //Field63.Add(0x08); // Tag 08
-            //Field63.Add(0x00); // Tag Len - 13 fixed
-            //Field63.Add(0x0D); // Tag Len - 13 fixed
-            Field63.Add(0x00); // Compression Type
-            Field63.AddRange(MessageParserHelper.HexStringToByteArray(offset.ToString("X8"), false));
-            Field63.AddRange(MessageParserHelper.HexStringToByteArray(PackageSize.ToString("X8"), false));
-            Field63.AddRange(MessageParserHelper.CRCTremol(DataArray, 0, PackageSize));
+            field63.AddRange(MessageParserHelper.HexStringToByteArray(offset.ToString("X8"), false));
+            field63.AddRange(MessageParserHelper.HexStringToByteArray(PackageSize.ToString("X8"), false));
+            field63.AddRange(MessageParserHelper.CRCTremol(DataArray, 0, PackageSize));
 
 
-            TLVObject tlvObject = new TLVObject("08", Field63.ToArray());
+            TLVObject tlvObject = new TLVObject("08", field63.ToArray());
             ResponseModel.AdditionalPrivateData = new TLV();
 
-            ResponseModel.AdditionalPrivateData.addTLVObject(tlvObject);
-
-            //ResponseModel.AdditionalPrivateData = new byte[Field63.Count() + 2];
-            //Array.Copy(MessageParserHelper.HexStringToByteArray(Field63.Count().ToString("X4"), false), 0, ResponseModel.AdditionalPrivateData, 0, 2);
-            //Array.Copy(Field63.ToArray(), 0, ResponseModel.AdditionalPrivateData, 2, Field63.Count());
+            ResponseModel.AdditionalPrivateData.addTLVObject(tlvObject); 
         }
 
         private void InsertNetworkMessagesRequest()

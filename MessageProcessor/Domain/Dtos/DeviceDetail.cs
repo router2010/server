@@ -1,4 +1,4 @@
-﻿namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Dtos
+﻿namespace Verisoft.CardixNET.TMS.Domain.Dtos
 {
     public class DeviceDetail
     {

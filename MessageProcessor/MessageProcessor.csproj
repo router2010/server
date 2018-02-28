@@ -7,8 +7,8 @@
     <ProjectGuid>{421A44E2-D64F-4F22-937E-182F48AFE21F}</ProjectGuid>
     <OutputType>Exe</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service</RootNamespace>
-    <AssemblyName>Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service</AssemblyName>
+    <RootNamespace>Verisoft.CardixNET.TMS</RootNamespace>
+    <AssemblyName>Verisoft.CardixNET.TMS</AssemblyName>
     <TargetFrameworkVersion>v4.5.2</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <TargetFrameworkProfile />

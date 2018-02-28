@@ -4,11 +4,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Text;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Common;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Config;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Helper;
+using Verisoft.CardixNET.TMS.Common;
+using Verisoft.CardixNET.TMS.Config;
+using Verisoft.CardixNET.TMS.Helper;
 
-namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service
+namespace Verisoft.CardixNET.TMS
 {
     public static class MessageParser
     {

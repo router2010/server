@@ -1,7 +1,7 @@
 ﻿using System;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Common;
+using Verisoft.CardixNET.TMS.Common;
 
-namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Config
+namespace Verisoft.CardixNET.TMS.Config
 {
     public abstract class FieldAttribute : Attribute
     {

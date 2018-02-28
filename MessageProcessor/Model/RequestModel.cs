@@ -1,10 +1,10 @@
 ﻿using System;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Common;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Config;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Dtos;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Helper.TLV;
+using Verisoft.CardixNET.TMS.Common;
+using Verisoft.CardixNET.TMS.Config;
+using Verisoft.CardixNET.TMS.Domain.Dtos;
+using Verisoft.CardixNET.TMS.Helper.TLV;
 
-namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Model
+namespace Verisoft.CardixNET.TMS.Model
 {
     public class RequestModel
     {
@@ -30,7 +30,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
         [PropertyField(Seq = 43, MinLength = 40, MaxLength = 40, FieldType = Enums.FieldFormat.AlphaNumericSpecial, Format = Enums.FieldStringFormat.MerchantLocation)]
         public DeviceDetail DeviceDetail { get; set; }
 
-        [PropertyField(Seq = 63, MinLength = 0, MaxLength = 255, FieldType = Enums.FieldFormat.AlphaNumericSpecial)]
+        [PropertyField(Seq = 63, MinLength = 0, MaxLength = 255, FieldType = Enums.FieldFormat.AlphaNumericSpecial, Condition = Enums.PropertyCondition.Mandatory)]
         public TLV AdditionalPrivateData { get; set; }
     }
 }

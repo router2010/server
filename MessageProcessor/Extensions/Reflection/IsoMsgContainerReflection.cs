@@ -3,14 +3,14 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.Serialization;
 using Newtonsoft.Json;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Common;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Config;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Exception.Model;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Model;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Validation.Model;
+using Verisoft.CardixNET.TMS.Common;
+using Verisoft.CardixNET.TMS.Config;
+using Verisoft.CardixNET.TMS.Exception.Model;
+using Verisoft.CardixNET.TMS.Model;
+using Verisoft.CardixNET.TMS.Validation.Model;
 using Verisoft.Logger;
 
-namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Extensions.Reflection
+namespace Verisoft.CardixNET.TMS.Extensions.Reflection
 {
     public class IsoMsgContainerReflection
     {

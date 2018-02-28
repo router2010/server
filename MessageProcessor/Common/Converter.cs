@@ -1,10 +1,10 @@
 ﻿using System;
 using System.Globalization;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Config;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Dtos;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Helper.TLV;
+using Verisoft.CardixNET.TMS.Config;
+using Verisoft.CardixNET.TMS.Domain.Dtos;
+using Verisoft.CardixNET.TMS.Helper.TLV;
 
-namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Common
+namespace Verisoft.CardixNET.TMS.Common
 {
     public static class Converter
     {

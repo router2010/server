@@ -2,16 +2,16 @@
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Services.NetworkMessage;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Services.NetworkMessage.Atom;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Services.ResponseCode;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Services.ResponseCode.Atom;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Services.ResponseData;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Services.ResponseData.Atom;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Services.Terminal;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Services.Terminal.Atom;
+using Verisoft.CardixNET.TMS.Domain.Services.NetworkMessage;
+using Verisoft.CardixNET.TMS.Domain.Services.NetworkMessage.Atom;
+using Verisoft.CardixNET.TMS.Domain.Services.ResponseCode;
+using Verisoft.CardixNET.TMS.Domain.Services.ResponseCode.Atom;
+using Verisoft.CardixNET.TMS.Domain.Services.ResponseData;
+using Verisoft.CardixNET.TMS.Domain.Services.ResponseData.Atom;
+using Verisoft.CardixNET.TMS.Domain.Services.Terminal;
+using Verisoft.CardixNET.TMS.Domain.Services.Terminal.Atom;
 
-namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.UnitOfWork
+namespace Verisoft.CardixNET.TMS.Domain.UnitOfWork
 {
     public class UnitOfWork : IUnitOfWork
     {

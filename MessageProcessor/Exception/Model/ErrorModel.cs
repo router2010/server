@@ -1,4 +1,4 @@
-﻿namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Exception.Model
+﻿namespace Verisoft.CardixNET.TMS.Exception.Model
 {
     public class ErrorModel
     {

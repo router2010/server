@@ -1,7 +1,7 @@
 ﻿using System;
 using Dapper.Contrib.Extensions;
 
-namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Entities
+namespace Verisoft.CardixNET.TMS.Domain.Entities
 {
     [Table("[CARDIX].TERMINAL")]
     public partial class TERMINAL

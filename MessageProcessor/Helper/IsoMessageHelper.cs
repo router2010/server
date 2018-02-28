@@ -1,8 +1,8 @@
 ﻿using System.Collections.Generic;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Common;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Config;
+using Verisoft.CardixNET.TMS.Common;
+using Verisoft.CardixNET.TMS.Config;
 
-namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Helper
+namespace Verisoft.CardixNET.TMS.Helper
 {
     public class IsoMessageHelper
     {
@@ -42,6 +42,7 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             AddIsoField(19, Enums.FieldFormat.Numeric, Enums.PropertyType.NP, "Acquiring institution country code", 3, 3, true); //Paragon:4 The Acquirer Institution Country Code would be valuable to business/ marketing areas to determine where their customers are traveling to outside of the US.
             AddIsoField(22, Enums.FieldFormat.Numeric, Enums.PropertyType.NP, "Point of service entry mode", 3, 3, true); //paragon:4 //DE 022 must be present for all POS transactions, and is optional (but recommended) for ATM transactions.
             AddIsoField(23, Enums.FieldFormat.Numeric, Enums.PropertyType.NP, "Card Sequence Number", 3, 3, true); //Cardseq:4
+            AddIsoField(24, Enums.FieldFormat.Numeric, Enums.PropertyType.NP, "Network International Identifier", 4, 4, true);
             AddIsoField(25, Enums.FieldFormat.Numeric, Enums.PropertyType.NP, "Point of service condition code", 2, 2, true);
             AddIsoField(26, Enums.FieldFormat.Numeric, Enums.PropertyType.NP, "Point of service capture code", 2, 2, true);
             AddIsoField(27, Enums.FieldFormat.Numeric, Enums.PropertyType.NP, "Authorizing identification response length", 1, 1, true);

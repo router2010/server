@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Common;
+using Verisoft.CardixNET.TMS.Common;
 
-namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Config
+namespace Verisoft.CardixNET.TMS.Config
 {
     [Serializable]
     public struct Iso8583Field

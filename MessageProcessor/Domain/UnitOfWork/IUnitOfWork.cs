@@ -1,10 +1,10 @@
 ﻿using System;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Services.NetworkMessage;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Services.ResponseCode;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Services.ResponseData;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Services.Terminal;
+using Verisoft.CardixNET.TMS.Domain.Services.NetworkMessage;
+using Verisoft.CardixNET.TMS.Domain.Services.ResponseCode;
+using Verisoft.CardixNET.TMS.Domain.Services.ResponseData;
+using Verisoft.CardixNET.TMS.Domain.Services.Terminal;
 
-namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.UnitOfWork
+namespace Verisoft.CardixNET.TMS.Domain.UnitOfWork
 {
     public interface IUnitOfWork : IDisposable
     {

@@ -2,7 +2,7 @@
 using System.Collections.Concurrent;
 using System.Runtime.Caching;
 
-namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Cache
+namespace Verisoft.CardixNET.TMS.Domain.Cache
 {
     /// <summary>
     /// url: http://codereview.stackexchange.com/questions/48148/generic-thread-safe-memorycache-manager-for-c

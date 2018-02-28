@@ -1,6 +1,6 @@
 ﻿using Dapper.Contrib.Extensions;
 
-namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Entities
+namespace Verisoft.CardixNET.TMS.Domain.Entities
 {
     [Table("CARDIX.RESPONSE_CODES")]
     public class RESPONSE_CODES

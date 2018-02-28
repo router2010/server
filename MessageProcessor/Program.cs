@@ -6,10 +6,10 @@ using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Threading;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Helper;
+using Verisoft.CardixNET.TMS.Helper;
 using Verisoft.Logger;
 
-namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service
+namespace Verisoft.CardixNET.TMS
 {
     internal class Program
     {
@@ -74,10 +74,6 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             _inboundThread.Start();
 
             _closeProgramEvent.WaitOne();
-            //Console.WriteLine("Kapamak için enter a basın...");
-            //Console.ReadLine();
-
-            //  _manualResetEvent.WaitOne();
         }
 
         private static void ReadDataFromClient(TcpClient tcpClient)
@@ -88,35 +84,29 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             var readBuffer = new byte[5192];
             try
             {
-
                 while (tcpClient.Connected)
                 {
                     _posStream = tcpClient.GetStream();
                     _posStream.ReadTimeout = 30 * 1000;
-                    if ((!_posStream.CanRead) )
+                    if ((!_posStream.CanRead))
                         return;
- 
-                    int readBytes=0;
+
+                    int readBytes = 0;
                     //while(tcpClient.Client.Available>0)
-                        readBytes  = _posStream.Read(readBuffer, readBytes, 5192);
+                    readBytes = _posStream.Read(readBuffer, readBytes, 5192);
 
                     if (readBytes > 0)
                     {
                         byte[] onlyData = new byte[readBytes];
                         Array.Copy(readBuffer, onlyData, readBytes);
 
-                        
-                        TraceClass.AddTraceIf(TraceEnabled,
-                            string.Format("New message arrived:{0}",
-                                MessageParserHelper.ByteArrayToHexString(onlyData, false)));
+                        TraceClass.AddTraceIf(TraceEnabled, string.Format("New message arrived:{0}", MessageParserHelper.ByteArrayToHexString(onlyData, false)));
 
-                        //ne yapıyorsan yap. MK
                         messageListener = new MessageListener();
 
                         var responseMessage = messageListener.MessageHandler(onlyData.Skip(2).ToArray());
-                        TraceClass.AddTraceIf(TraceEnabled,
-                            string.Format("Response message sent to client :{0}",
-                                MessageParserHelper.ByteArrayToHexString(onlyData, false)));
+
+                        TraceClass.AddTraceIf(TraceEnabled, string.Format("Response message sent to client :{0}", MessageParserHelper.ByteArrayToHexString(onlyData, false)));
 
                         _posStream.Write(responseMessage, 0, responseMessage.Length);
 
@@ -125,18 +115,17 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                         break;
 
                 }
-                
             }
             catch (System.Exception ex)
             {
-                Program.LogClass.AddLog(new LogMessage
+                LogClass.AddLog(new LogMessage
                 {
                     Level = LogLevel.Exception,
                     Type = LogType.Task,
                     Message = string.Format("Exception:{0}", ex)
                 });
 
-                Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Exception:{0}", ex));
+                TraceClass.AddTraceIf(TraceEnabled, string.Format("Exception:{0}", ex));
             }
             finally
             {
@@ -200,42 +189,9 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                 Thread.Sleep(100);
                 try
                 {
-                    
-
-                    TcpServerListener.BeginAcceptTcpClient(new AsyncCallback(DoAcceptTcpClientCallback),
-                        TcpServerListener);
+                    TcpServerListener.BeginAcceptTcpClient(new AsyncCallback(DoAcceptTcpClientCallback), TcpServerListener);
 
                     _manualResetEvent.WaitOne();
-
-
-
-
-
-
-
-
-                    //while (TcpServerListener.Pending() == false)
-                    //    Thread.Sleep(50);
-
-
-                    //var _clientDevice = TcpServerListener.AcceptTcpClient();
-
-                    //TraceClass.AddTraceIf(TraceEnabled, string.Format("New Connection Arrived:{0}", _clientDevice.Client.RemoteEndPoint));
-
-                    //LogClass.AddLog(new LogMessage
-                    //{
-                    //    Level = LogLevel.Info,
-                    //    Type = LogType.Global,
-                    //    Message = string.Format("New Connection Arrived:{0}", _clientDevice.Client.RemoteEndPoint)
-                    //});
-
-                    //var clientThread = new Thread(() => ReadDataFromClient(_clientDevice))
-                    //{
-                    //    IsBackground = true,
-                    //    Name = _clientDevice.Client.RemoteEndPoint.ToString()
-                    //};
-                    //clientThread.Start();
-
                 }
                 catch (System.Exception ex)
                 {
@@ -271,9 +227,13 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
                     Type = LogType.Global,
                     Message = string.Format("New Connection Arrived:{0}", _clientDevice.Client.RemoteEndPoint)
                 });
-                ReadDataFromClient(_clientDevice);
 
-
+                var clientThread = new Thread(() => ReadDataFromClient(_clientDevice))
+                {
+                    IsBackground = true,
+                    Name = _clientDevice.Client.RemoteEndPoint.ToString()
+                };
+                clientThread.Start();
             }
             catch (System.Exception e)
             {

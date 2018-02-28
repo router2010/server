@@ -1,9 +1,8 @@
-﻿using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Common;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Config;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.NetworkProcessors;
+﻿using Verisoft.CardixNET.TMS.Common;
+using Verisoft.CardixNET.TMS.Config;
+using Verisoft.CardixNET.TMS.NetworkProcessors;
 
-
-namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Processors
+namespace Verisoft.CardixNET.TMS.Processors
 {
     public static class ProcessorGenerator
     {

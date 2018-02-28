@@ -1,11 +1,11 @@
 ﻿using System;
 using System.Linq;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Config;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Helper;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Processors;
+using Verisoft.CardixNET.TMS.Config;
+using Verisoft.CardixNET.TMS.Helper;
+using Verisoft.CardixNET.TMS.Processors;
 using Verisoft.Logger;
 
-namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service
+namespace Verisoft.CardixNET.TMS
 {
     public class MessageListener : IDisposable
     {
@@ -97,10 +97,10 @@ namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.
             {
                 var field03 = requestIsoMsgContainer.Fields.FirstOrDefault(r => r.Number == 3);
                 var field11 = requestIsoMsgContainer.Fields.FirstOrDefault(r => r.Number == 11);
-                var field12 = requestIsoMsgContainer.Fields.FirstOrDefault(r => r.Number == 12);
-                var field13 = requestIsoMsgContainer.Fields.FirstOrDefault(r => r.Number == 13);
+                //var field12 = requestIsoMsgContainer.Fields.FirstOrDefault(r => r.Number == 12);
+                //var field13 = requestIsoMsgContainer.Fields.FirstOrDefault(r => r.Number == 13);
 
-                Console.WriteLine("REQUEST MTI = {0} [Fields : Proc. Code = {1}, Stan(F-11) = {2}, Time(F-12) = {3}, Date(F-13) = {4}]", requestIsoMsgContainer.Mti, field03.Value, field11.Value, field12.Value, field13.Value);
+                Console.WriteLine("REQUEST MTI = {0} [Fields : Proc. Code = {1}, Stan(F-11) = {2}]", requestIsoMsgContainer.Mti, field03.Value, field11.Value);
             }
             catch (System.Exception ex)
             {

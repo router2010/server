@@ -1,6 +1,6 @@
 ﻿using System.Data;
 
-namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.UnitOfWork
+namespace Verisoft.CardixNET.TMS.Domain.UnitOfWork
 {
     public abstract class RepositoryBase
     {

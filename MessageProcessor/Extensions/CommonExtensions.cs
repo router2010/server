@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 
-namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Extensions
+namespace Verisoft.CardixNET.TMS.Extensions
 {
     public static class CommonExtensions
     {

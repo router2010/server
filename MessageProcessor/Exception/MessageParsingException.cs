@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Exception
+namespace Verisoft.CardixNET.TMS.Exception
 {
     public class MessageParsingException : System.Exception, IDisposable
     {

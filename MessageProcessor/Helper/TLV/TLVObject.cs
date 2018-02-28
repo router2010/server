@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Helper.TLV
+namespace Verisoft.CardixNET.TMS.Helper.TLV
 {
     public class TLVObject
     {

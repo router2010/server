@@ -4,10 +4,10 @@ using System.Data;
 using System.Linq;
 using Dapper;
 using Dapper.Contrib.Extensions;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Entities;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.UnitOfWork;
+using Verisoft.CardixNET.TMS.Domain.Entities;
+using Verisoft.CardixNET.TMS.Domain.UnitOfWork;
 
-namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Services.NetworkMessage.Atom
+namespace Verisoft.CardixNET.TMS.Domain.Services.NetworkMessage.Atom
 {
    public class NetworkMessageRepository: RepositoryBase, INetworkMessageRepository
     {

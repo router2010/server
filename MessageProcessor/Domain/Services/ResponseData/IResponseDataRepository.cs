@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Entities;
+using Verisoft.CardixNET.TMS.Domain.Entities;
 
-namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Domain.Services.ResponseData
+namespace Verisoft.CardixNET.TMS.Domain.Services.ResponseData
 {
     public interface IResponseDataRepository
     {

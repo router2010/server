@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
-using Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Exception.Model;
+using Verisoft.CardixNET.TMS.Exception.Model;
 
-namespace Verisoft.CardixNET.AuthorizationServer.Monet.MessageProcessorIntranet.Service.Validation.Model
+namespace Verisoft.CardixNET.TMS.Validation.Model
 {
     public class ValidationErrorModel
     {
