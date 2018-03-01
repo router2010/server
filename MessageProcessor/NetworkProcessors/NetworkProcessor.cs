@@ -130,7 +130,6 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
             };
         }
 
-
         private void FillRequestObjectFromIsoContainer(IsoMsgContainer isoMessageContainer)
         {
             if (!_isoMsgContainerReflection.TryToFillRequestObjectFromIsoContainer(isoMessageContainer, out RequestModel))
@@ -149,8 +148,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
 
             using (UnitOfWork unitOfWork = new UnitOfWork())
             {
-                responseDatas = unitOfWork.ResponseDataRepository.GetResponseDataByTerminalId(_terminal.TERMINAL_ID)
-                    .ToList();
+                responseDatas = unitOfWork.ResponseDataRepository.GetResponseDataByTerminalId(_terminal.TERMINAL_ID).OrderBy(r => r.TABLE_TYPE_ID).ToList();
             }
 
             if (responseDatas.Any())

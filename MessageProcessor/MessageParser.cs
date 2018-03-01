@@ -88,6 +88,11 @@ namespace Verisoft.CardixNET.TMS
                 throw new System.Exception(string.Format("Invalid Processing Code : {0}", isoMsgContainer.Subheader.ProcessingCode));
             }
 
+            if (isoMsgContainer.Subheader.ProcessingCode == "710000")
+            {
+                offset = offset;
+            }
+
             offset += 3 + 2;  // +2 byte MTI
 
             byte[] bitmapBytes = new byte[8];
@@ -269,7 +274,7 @@ namespace Verisoft.CardixNET.TMS
                         value = value.ToString().Substring(1, value.ToString().Length - 1);
                         byte[] currencySign = { 0x44 };
                         Array.Copy(currencySign, 0, fieldValue, 0, 1);
-                        byte[] val = Encoding.Default.GetBytes(MessageParserHelper.ArrangeOddValue(value, (int)baseIso8583Field.MaxLength)); //MessageParserHelper.HexStr2ByteArray(MessageParserHelper.ArrangeOddValue(value, (int)baseIso8583Field.MaxLength));
+                        byte[] val = Encoding.Default.GetBytes(MessageParserHelper.ArrangeOddValue(value, (int)baseIso8583Field.MaxLength)); 
                         Array.Copy(val, 0, fieldValue, 1, val.Length);
                     }
                     else
@@ -277,7 +282,7 @@ namespace Verisoft.CardixNET.TMS
                         value = value.ToString().Substring(1, value.ToString().Length - 1);
                         byte[] currencySign = { 0x43 };
                         Array.Copy(currencySign, 0, fieldValue, 0, 1);
-                        byte[] val = Encoding.Default.GetBytes(MessageParserHelper.ArrangeOddValue(value, (int)baseIso8583Field.MaxLength)); //MessageParserHelper.HexStr2ByteArray(MessageParserHelper.ArrangeOddValue(value, (int)baseIso8583Field.MaxLength));
+                        byte[] val = Encoding.Default.GetBytes(MessageParserHelper.ArrangeOddValue(value, (int)baseIso8583Field.MaxLength)); 
                         Array.Copy(val, 0, fieldValue, 1, val.Length);
                     }
 
