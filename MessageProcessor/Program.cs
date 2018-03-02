@@ -195,7 +195,8 @@ namespace Verisoft.CardixNET.TMS
         {
             while (true)
             {
-                Thread.Sleep(100);
+                int threadSleep = int.Parse(ConfigurationManager.AppSettings["ThreadSleep"]);
+                Thread.Sleep(threadSleep);
                 try
                 {
                     TcpServerListener.BeginAcceptTcpClient(new AsyncCallback(DoAcceptTcpClientCallback), TcpServerListener);

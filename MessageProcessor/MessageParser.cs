@@ -7,6 +7,7 @@ using System.Text;
 using Verisoft.CardixNET.TMS.Common;
 using Verisoft.CardixNET.TMS.Config;
 using Verisoft.CardixNET.TMS.Helper;
+using Verisoft.CardixNET.TMS.Model;
 
 namespace Verisoft.CardixNET.TMS
 {
@@ -144,7 +145,7 @@ namespace Verisoft.CardixNET.TMS
             return isoMsgContainer;
         }
 
-        public static byte[] ParseSendMessage(Object response, ref IsoMsgContainer isoMsgContainer)
+        public static byte[] ParseSendMessage(ResponseModel response, ref IsoMsgContainer isoMsgContainer)
         {
             List<byte> headerAndData = new List<byte>();
             object propertyFieldValue;
@@ -155,11 +156,7 @@ namespace Verisoft.CardixNET.TMS
             // Prepare Header
 
             string RFU = "0000";
-            string processingCode = "900000";
-
-            var field3 = isoMsgContainer.Fields.FirstOrDefault(r => r.Number == 3);
-
-            processingCode = field3.Value.ToString();
+            string processingCode = response.ProcessingCode;
 
             headerAndData.Add(isoMsgContainer.HostID);
             headerAndData.Add((byte)0x17); // Subheader Length  Default Length : decimal 23
