@@ -229,7 +229,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
             if (response != null)
             {
                 NetworkMessagesRequest.RESPONSE_CODE = response.RESPONSE_CODE;
-                NetworkMessagesRequest.INTERNAL_ERROR_MESSAGE = response.RESPONSE_CODE == "00" ? "Successful" : response.INTERNAL_ERROR_MESSAGE;
+                NetworkMessagesRequest.INTERNAL_ERROR_MESSAGE = response.INTERNAL_ERROR_MESSAGE;
             }
 
             if (RequestModel != null && RequestModel.DeviceDetail != null)
