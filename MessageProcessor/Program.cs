@@ -4,7 +4,10 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Net.Security;
 using System.Net.Sockets;
+using System.Security.Authentication;
+using System.Security.Cryptography.X509Certificates;
 using System.Threading;
 using Verisoft.CardixNET.TMS.Helper;
 using Verisoft.Logger;
@@ -13,6 +16,8 @@ namespace Verisoft.CardixNET.TMS
 {
     internal class Program
     {
+        static X509Certificate2 serverCertificate = null; // For SSL certificate
+
         internal static Logger.Logger LogClass = new Logger.Logger();
         internal static Logger.Trace TraceClass = new Logger.Trace();
 
@@ -23,6 +28,7 @@ namespace Verisoft.CardixNET.TMS
         internal static string ServiceName = ConfigurationManager.AppSettings["ServiceName"];
         internal static string ConstApplicationVersion = string.Format("v{0}", System.Reflection.Assembly.GetExecutingAssembly().GetName().Version);
         internal static bool TraceEnabled = bool.Parse(ConfigurationManager.AppSettings["TraceEnabled"]);
+        internal static bool TLSActive = bool.Parse(ConfigurationManager.AppSettings["TLSActive"]);
 
         private static Thread _logThread;
         private static Thread _traceThread;
@@ -33,9 +39,10 @@ namespace Verisoft.CardixNET.TMS
         private static readonly ManualResetEvent _manualResetEvent = new ManualResetEvent(false);
         private static readonly ManualResetEvent _closeProgramEvent = new ManualResetEvent(false);
 
-        
+
         private static void Main(string[] args)
         {
+            serverCertificate = new X509Certificate2("srv.pfx", "123456");
 
             Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.High;
             Process.GetCurrentProcess().PriorityBoostEnabled = true;
@@ -128,6 +135,69 @@ namespace Verisoft.CardixNET.TMS
                     _posStream.Dispose();
                 if (tcpClient != null)
                     tcpClient.Close();
+            }
+        }
+
+        private static void ReadDataFromClientSSL(TcpClient tcpClient)
+        {
+            SslStream sslStream = new SslStream(tcpClient.GetStream(), true, ValidateRemoteCertificate, null, EncryptionPolicy.RequireEncryption);
+
+            var readBuffer = new byte[5192];
+            try
+            {
+                sslStream.AuthenticateAsServer(serverCertificate, true, SslProtocols.Tls12, false);
+                sslStream.ReadTimeout = 30 * 1000;
+
+                while (tcpClient.Connected)
+                {
+                    var readBytes = sslStream.Read(readBuffer, 0, 5192);
+                    sslStream.Flush();
+                    if (readBytes > 0)
+                    {
+                        byte[] onlyData = new byte[readBytes];
+                        Array.Copy(readBuffer, onlyData, readBytes);
+
+                        TraceClass.AddTraceIf(TraceEnabled, string.Format("New message arrived:{0}", MessageParserHelper.ByteArrayToHexString(onlyData, false)));
+
+                        var responseMessage = new MessageListener().MessageHandler(onlyData.Skip(2).ToArray());
+
+                        TraceClass.AddTraceIf(TraceEnabled, string.Format("Response message sent to client :{0}", MessageParserHelper.ByteArrayToHexString(onlyData, false)));
+
+                        sslStream.Write(responseMessage, 0, responseMessage.Length);
+                    }
+                    else
+                        break;
+                }
+            }
+            catch (AuthenticationException e)
+            {
+                LogClass.AddLog(new LogMessage
+                {
+                    Level = LogLevel.Exception,
+                    Type = LogType.Task,
+                    Message = string.Format("Exception:{0}", e.Message)
+                });
+                TraceClass.AddTraceIf(TraceEnabled, string.Format("Exception:{0}", e.Message));
+
+                Console.WriteLine("Authentication failed - closing the connection.");
+            }
+            catch (System.Exception ex)
+            {
+                LogClass.AddLog(new LogMessage
+                {
+                    Level = LogLevel.Exception,
+                    Type = LogType.Task,
+                    Message = string.Format("Exception:{0}", ex)
+                });
+                TraceClass.AddTraceIf(TraceEnabled, string.Format("Exception:{0}", ex));
+            }
+            finally
+            {
+                if (tcpClient != null)
+                    tcpClient.Close();
+
+                if (sslStream != null)
+                    sslStream.Close();
             }
         }
 
@@ -238,12 +308,24 @@ namespace Verisoft.CardixNET.TMS
                     Message = string.Format("New Connection Arrived:{0}", _clientDevice.Client.RemoteEndPoint)
                 });
 
-                var clientThread = new Thread(() => ReadDataFromClient(_clientDevice))
+                if (TLSActive)
                 {
-                    IsBackground = true,
-                    Name = _clientDevice.Client.RemoteEndPoint.ToString()
-                };
-                clientThread.Start();
+                    var clientThread = new Thread(() => ReadDataFromClientSSL(_clientDevice))
+                    {
+                        IsBackground = true,
+                        Name = _clientDevice.Client.RemoteEndPoint.ToString()
+                    };
+                    clientThread.Start();
+                }
+                else
+                {
+                    var clientThread = new Thread(() => ReadDataFromClient(_clientDevice))
+                    {
+                        IsBackground = true,
+                        Name = _clientDevice.Client.RemoteEndPoint.ToString()
+                    };
+                    clientThread.Start();
+                }
             }
             catch (System.Exception ex)
             {
@@ -256,6 +338,17 @@ namespace Verisoft.CardixNET.TMS
                 TraceClass.AddTraceIf(TraceEnabled, string.Format("Exception Occured:{0}", ex));
                 throw;
             }
+        }
+
+        public static bool ValidateRemoteCertificate(object sender, X509Certificate certificate, X509Chain chain, SslPolicyErrors sslPolicyErrors)
+        {
+            if (sslPolicyErrors == SslPolicyErrors.None)
+                return true;
+
+            if (sslPolicyErrors == SslPolicyErrors.RemoteCertificateNotAvailable)
+                return true;  // client did not send his certificate
+
+            return true; //ignore expired certificate
         }
     }
 }

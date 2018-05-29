@@ -96,11 +96,8 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                 _terminal = unitOfWork.TerminalRepository.GetTerminalBySerialNo(RequestModel.DeviceDetail.SerialNo);
                 if (_terminal == null)
                     NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.NO_RECORD;
-                else
-                {
-                    if (_terminal.STATUS != (int)Enums.Flag.ACTIVE)
-                        NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.TERMINAL_STATUS_NOT_ACTIVE;
-                }
+                else if (_terminal.STATUS != (int)Enums.Flag.ACTIVE)
+                    NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.TERMINAL_STATUS_NOT_ACTIVE;
             }
         }
 
@@ -144,7 +141,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
         {
             List<byte> dataArray = new List<byte>();
             List<RESPONSE_DATA> responseDatas = new List<RESPONSE_DATA>();
-            int tmsoffset = 0, fulllPackageSize = 0, copySize = 0;
+            int tmsoffset = 0, fullPackageSize = 0, copySize = 0;
 
             using (UnitOfWork unitOfWork = new UnitOfWork())
             {
@@ -153,24 +150,24 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
 
             if (responseDatas.Any())
             {
-                int RespMaxPackageSize = Convert.ToInt32(ConfigurationManager.AppSettings["ResponseMaxPackageSize"]);
-                byte[] data = new byte[RespMaxPackageSize];
-
                 foreach (var responseData in responseDatas)
                 {
                     dataArray.AddRange(responseData.DATA);
                 }
 
-                fulllPackageSize = dataArray.Count;
+                fullPackageSize = dataArray.Count;
 
-                if (fulllPackageSize > RespMaxPackageSize)
+                int ResponseMaxPackageSize = Convert.ToInt32(ConfigurationManager.AppSettings["ResponseMaxPackageSize"]);
+                byte[] data = new byte[ResponseMaxPackageSize];
+
+                if (fullPackageSize > ResponseMaxPackageSize)
                 {
-                    copySize = RespMaxPackageSize;
+                    copySize = ResponseMaxPackageSize;
                     ResponseModel.ProcessingCode = "900001";
                 }
                 else
                 {
-                    copySize = fulllPackageSize;
+                    copySize = fullPackageSize;
                     ResponseModel.ProcessingCode = "900000";
                 }
 
@@ -181,13 +178,13 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                     if (tag09 != null)
                     {
                         int ValueOftag09 = tag09.Value[0] << 8 * 3 | tag09.Value[1] << 8 * 2 | tag09.Value[2] << 8 * 1 | tag09.Value[3] << 8 * 0;
-                        tmsoffset = ValueOftag09 + RespMaxPackageSize; // ilk paketteki 999
+                        tmsoffset = ValueOftag09 + ResponseMaxPackageSize; // ilk paketteki 999
 
-                        copySize = fulllPackageSize - tmsoffset;
+                        copySize = fullPackageSize - tmsoffset;
 
-                        if (copySize > RespMaxPackageSize)
+                        if (copySize > ResponseMaxPackageSize)
                         {
-                            copySize = RespMaxPackageSize;
+                            copySize = ResponseMaxPackageSize;
                             ResponseModel.ProcessingCode = "900001";
                         }
                         else
@@ -198,7 +195,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                 Array.Resize(ref data, copySize);
                 Array.Copy(dataArray.ToArray(), tmsoffset, data, 0, copySize);
 
-                PrepareField63(tmsoffset, fulllPackageSize, dataArray.ToArray());
+                PrepareField63(tmsoffset, fullPackageSize, dataArray.ToArray());
 
                 ResponseModel.PackageData = new byte[data.Count() + 2];
                 Array.Copy(MessageParserHelper.Pack(data.Count().ToString().PadLeft(4, '0')), 0, ResponseModel.PackageData, 0, 2);
@@ -206,13 +203,13 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
             }
         }
 
-        private void PrepareField63(int offset, int PackageSize, byte[] DataArray)
+        private void PrepareField63(int offset, int packageSize, byte[] dataArray)
         {
             List<byte> field63 = new List<byte> { 0x00 }; // Compression Type
 
             field63.AddRange(MessageParserHelper.HexStringToByteArray(offset.ToString("X8"), false));
-            field63.AddRange(MessageParserHelper.HexStringToByteArray(PackageSize.ToString("X8"), false));
-            field63.AddRange(MessageParserHelper.CRCTremol(DataArray, 0, PackageSize));
+            field63.AddRange(MessageParserHelper.HexStringToByteArray(packageSize.ToString("X8"), false));
+            field63.AddRange(MessageParserHelper.CRCTremol(dataArray, 0, packageSize));
 
             TLVObject tlvObject = new TLVObject("08", field63.ToArray());
             ResponseModel.AdditionalPrivateData = new TLV();
