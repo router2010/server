@@ -29,6 +29,10 @@ namespace Verisoft.CardixNET.TMS
         internal static string ConstApplicationVersion = string.Format("v{0}", System.Reflection.Assembly.GetExecutingAssembly().GetName().Version);
         internal static bool TraceEnabled = bool.Parse(ConfigurationManager.AppSettings["TraceEnabled"]);
         internal static bool TLSActive = bool.Parse(ConfigurationManager.AppSettings["TLSActive"]);
+        internal static string TLSCertificateName = ConfigurationManager.AppSettings["TLSCertificateName"];
+        internal static string TLSCertificatePassword = ConfigurationManager.AppSettings["TLSCertificatePassword"];
+
+
 
         private static Thread _logThread;
         private static Thread _traceThread;
@@ -42,7 +46,7 @@ namespace Verisoft.CardixNET.TMS
 
         private static void Main(string[] args)
         {
-            serverCertificate = new X509Certificate2("srv.pfx", "123456");
+            serverCertificate = new X509Certificate2(TLSCertificateName, TLSCertificatePassword); // TODO these details will store in the config file.
 
             Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.High;
             Process.GetCurrentProcess().PriorityBoostEnabled = true;
