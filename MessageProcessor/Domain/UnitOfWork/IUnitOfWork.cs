@@ -1,4 +1,5 @@
 ﻿using System;
+using Verisoft.CardixNET.TMS.Domain.Services.IsoMesssage;
 using Verisoft.CardixNET.TMS.Domain.Services.NetworkMessage;
 using Verisoft.CardixNET.TMS.Domain.Services.ResponseCode;
 using Verisoft.CardixNET.TMS.Domain.Services.ResponseData;
@@ -15,6 +16,8 @@ namespace Verisoft.CardixNET.TMS.Domain.UnitOfWork
         ITerminalRepository TerminalRepository { get; }
 
         IResponseDataRepository ResponseDataRepository { get; }
+
+        IIsoMessageRepository IsoMessageRepository { get; }
 
         void Commit();
     }

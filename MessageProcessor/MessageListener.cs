@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Linq;
 using Verisoft.CardixNET.TMS.Config;
+using Verisoft.CardixNET.TMS.Domain.Entities;
+using Verisoft.CardixNET.TMS.Domain.UnitOfWork;
 using Verisoft.CardixNET.TMS.Helper;
 using Verisoft.CardixNET.TMS.Model;
 using Verisoft.CardixNET.TMS.Processors;
@@ -33,6 +35,16 @@ namespace Verisoft.CardixNET.TMS
             }
             try
             {
+                using (UnitOfWork unitOfWork = new UnitOfWork())
+                {
+                    unitOfWork.IsoMessageRepository.Add(new ISO_MESSAGE
+                    {
+                        MESSAGE = requestIsoMsgContainer.RequestHexMessage,
+                        INSERTDATE = DateTime.Now
+                    });
+                    unitOfWork.Commit();
+                }
+
                 using (IProcessor processor = ProcessorGenerator.GetProcessor(requestIsoMsgContainer.Mti))
                 {
                     if (processor == null)
@@ -41,6 +53,16 @@ namespace Verisoft.CardixNET.TMS
                         return null; // default bir mesaj gönderilecek.
                     }
                     processorModel = processor.Process(requestIsoMsgContainer);
+
+                    using (UnitOfWork unitOfWork = new UnitOfWork())
+                    {
+                        unitOfWork.IsoMessageRepository.Add(new ISO_MESSAGE
+                        {
+                            MESSAGE = requestIsoMsgContainer.ResponseHexMessage,
+                            INSERTDATE = DateTime.Now
+                        });
+                        unitOfWork.Commit();
+                    }
                 }
 
                 if (processorModel == null)

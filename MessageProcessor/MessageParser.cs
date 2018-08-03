@@ -67,11 +67,11 @@ namespace Verisoft.CardixNET.TMS
             isoMsgContainer.Mti.Version = (Enums.IsoVersion)tempByte;
             isoMsgContainer.Mti.Class = (Enums.IsoClass)tempLong;
 
-            //Only Authorization, Financial and Reversal Operations are accepted
-            if (isoMsgContainer.Mti.Class != Enums.IsoClass.Network)
-            {
-                throw new System.Exception(string.Format("Invalid MTI Class: {0}", isoMsgContainer.Mti.Class));
-            }
+            //Only Authorization, Financial and Reversal Operations are accepted // closed because we will also save 0200 and 0400 messages
+            //if (isoMsgContainer.Mti.Class != Enums.IsoClass.Network)
+            //{
+            //    throw new System.Exception(string.Format("Invalid MTI Class: {0}", isoMsgContainer.Mti.Class));
+            //}
 
             tempByte = (byte)Math.DivRem(tempArray[1], 16, out tempLong);
             isoMsgContainer.Mti.Function = (Enums.IsoFunction)tempByte;
@@ -84,15 +84,11 @@ namespace Verisoft.CardixNET.TMS
             Array.Copy(reqMessageBytes, offset, tempArray, 0, 3);
             isoMsgContainer.Subheader.ProcessingCode = MessageParserHelper.ByteArrayToHexString(tempArray, false);
 
-            if (isoMsgContainer.Subheader.ProcessingCode != "900000" && isoMsgContainer.Subheader.ProcessingCode != "900001")
-            {
-                throw new System.Exception(string.Format("Invalid Processing Code : {0}", isoMsgContainer.Subheader.ProcessingCode));
-            }
-
-            if (isoMsgContainer.Subheader.ProcessingCode == "710000")
-            {
-                offset = offset;
-            }
+            // closed because we will also save 0200 and 0400 messages
+            //if (isoMsgContainer.Subheader.ProcessingCode != "900000" && isoMsgContainer.Subheader.ProcessingCode != "900001")
+            //{
+            //    throw new System.Exception(string.Format("Invalid Processing Code : {0}", isoMsgContainer.Subheader.ProcessingCode));
+            //}
 
             offset += 3 + 2;  // +2 byte MTI
 

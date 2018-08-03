@@ -2,6 +2,8 @@
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
+using Verisoft.CardixNET.TMS.Domain.Services.IsoMesssage;
+using Verisoft.CardixNET.TMS.Domain.Services.IsoMesssage.Atom;
 using Verisoft.CardixNET.TMS.Domain.Services.NetworkMessage;
 using Verisoft.CardixNET.TMS.Domain.Services.NetworkMessage.Atom;
 using Verisoft.CardixNET.TMS.Domain.Services.ResponseCode;
@@ -21,6 +23,7 @@ namespace Verisoft.CardixNET.TMS.Domain.UnitOfWork
         private INetworkMessageRepository _networkMessageRepository;
         private ITerminalRepository _terminalRepository;
         private IResponseDataRepository _responseDataRepository;
+        private IIsoMessageRepository _isoMessageRepository;
         private bool _disposed;
 
         public UnitOfWork()
@@ -42,6 +45,7 @@ namespace Verisoft.CardixNET.TMS.Domain.UnitOfWork
 
         public ITerminalRepository TerminalRepository { get { return _terminalRepository ?? (_terminalRepository = new TerminalRepository(_transaction)); } }
         public IResponseDataRepository ResponseDataRepository { get { return _responseDataRepository ?? (_responseDataRepository = new ResponseDataRepository(_transaction)); } }
+        public IIsoMessageRepository IsoMessageRepository { get { return _isoMessageRepository ?? (_isoMessageRepository = new IsoMessageRepository(_transaction)); } }
 
         public void Commit()
         {
