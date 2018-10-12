@@ -1,8 +1,10 @@
 ﻿using System;
+using Verisoft.CardixNET.TMS.Domain.Services.Currency;
 using Verisoft.CardixNET.TMS.Domain.Services.IsoMesssage;
 using Verisoft.CardixNET.TMS.Domain.Services.NetworkMessage;
 using Verisoft.CardixNET.TMS.Domain.Services.ResponseCode;
 using Verisoft.CardixNET.TMS.Domain.Services.ResponseData;
+using Verisoft.CardixNET.TMS.Domain.Services.Sms;
 using Verisoft.CardixNET.TMS.Domain.Services.Terminal;
 
 namespace Verisoft.CardixNET.TMS.Domain.UnitOfWork
@@ -18,6 +20,10 @@ namespace Verisoft.CardixNET.TMS.Domain.UnitOfWork
         IResponseDataRepository ResponseDataRepository { get; }
 
         IIsoMessageRepository IsoMessageRepository { get; }
+
+        ISmsRepository SmsRepository { get; }
+
+        ICurrencyRepository CurrencyRepository { get; }
 
         void Commit();
     }

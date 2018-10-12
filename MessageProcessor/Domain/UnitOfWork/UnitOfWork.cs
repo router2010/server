@@ -2,6 +2,8 @@
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
+using Verisoft.CardixNET.TMS.Domain.Services.Currency;
+using Verisoft.CardixNET.TMS.Domain.Services.Currency.Atom;
 using Verisoft.CardixNET.TMS.Domain.Services.IsoMesssage;
 using Verisoft.CardixNET.TMS.Domain.Services.IsoMesssage.Atom;
 using Verisoft.CardixNET.TMS.Domain.Services.NetworkMessage;
@@ -10,6 +12,8 @@ using Verisoft.CardixNET.TMS.Domain.Services.ResponseCode;
 using Verisoft.CardixNET.TMS.Domain.Services.ResponseCode.Atom;
 using Verisoft.CardixNET.TMS.Domain.Services.ResponseData;
 using Verisoft.CardixNET.TMS.Domain.Services.ResponseData.Atom;
+using Verisoft.CardixNET.TMS.Domain.Services.Sms;
+using Verisoft.CardixNET.TMS.Domain.Services.Sms.Atom;
 using Verisoft.CardixNET.TMS.Domain.Services.Terminal;
 using Verisoft.CardixNET.TMS.Domain.Services.Terminal.Atom;
 
@@ -24,6 +28,8 @@ namespace Verisoft.CardixNET.TMS.Domain.UnitOfWork
         private ITerminalRepository _terminalRepository;
         private IResponseDataRepository _responseDataRepository;
         private IIsoMessageRepository _isoMessageRepository;
+        private ISmsRepository _smsRepository;
+        private ICurrencyRepository _currencyRepository;
         private bool _disposed;
 
         public UnitOfWork()
@@ -37,15 +43,35 @@ namespace Verisoft.CardixNET.TMS.Domain.UnitOfWork
         {
             get { return _responseCodesRepository ?? (_responseCodesRepository = new ResponseCodesRepository(_transaction)); }
         }
-
         public INetworkMessageRepository NetworkMessageRepository
         {
             get { return _networkMessageRepository ?? (_networkMessageRepository = new NetworkMessageRepository(_transaction)); }
         }
 
-        public ITerminalRepository TerminalRepository { get { return _terminalRepository ?? (_terminalRepository = new TerminalRepository(_transaction)); } }
-        public IResponseDataRepository ResponseDataRepository { get { return _responseDataRepository ?? (_responseDataRepository = new ResponseDataRepository(_transaction)); } }
-        public IIsoMessageRepository IsoMessageRepository { get { return _isoMessageRepository ?? (_isoMessageRepository = new IsoMessageRepository(_transaction)); } }
+        public ITerminalRepository TerminalRepository
+        {
+            get { return _terminalRepository ?? (_terminalRepository = new TerminalRepository(_transaction)); }
+        }
+
+        public IResponseDataRepository ResponseDataRepository
+        {
+            get { return _responseDataRepository ?? (_responseDataRepository = new ResponseDataRepository(_transaction)); }
+        }
+
+        public IIsoMessageRepository IsoMessageRepository
+        {
+            get { return _isoMessageRepository ?? (_isoMessageRepository = new IsoMessageRepository(_transaction)); }
+        }
+
+        public ISmsRepository SmsRepository
+        {
+            get { return _smsRepository ?? (_smsRepository = new SmsRepository(_transaction)); }
+        }
+
+        public ICurrencyRepository CurrencyRepository
+        {
+            get { return _currencyRepository ?? (_currencyRepository = new CurrencyRepository(_transaction)); }
+        }
 
         public void Commit()
         {
@@ -69,6 +95,12 @@ namespace Verisoft.CardixNET.TMS.Domain.UnitOfWork
         private void resetRepositories()
         {
             _responseCodesRepository = null;
+            _networkMessageRepository = null;
+            _terminalRepository = null;
+            _responseDataRepository = null;
+            _isoMessageRepository = null;
+            _smsRepository = null;
+            _currencyRepository = null;
         }
 
         public void Dispose()

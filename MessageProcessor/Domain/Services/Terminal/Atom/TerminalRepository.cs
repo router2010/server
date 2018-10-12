@@ -23,20 +23,57 @@ namespace Verisoft.CardixNET.TMS.Domain.Services.Terminal.Atom
 
         public TERMINAL Find(int id)
         {
-            return Connection.Query<TERMINAL>(
-                "SELECT * FROM CARDIX.[TERMINAL] WHERE TERMINAL_ID = @TERMINAL_ID",
+            return Connection.Query<TERMINAL>("SELECT * FROM CARDIX.[TERMINAL] WHERE TERMINAL_ID = @TERMINAL_ID",
                 param: new { TERMINAL_ID = id },
                 transaction: Transaction
             ).FirstOrDefault();
         }
 
-        public TERMINAL GetTerminalBySerialNo(string serialNo)
+        public TERMINAL GetTerminalByTerminalCodeAndSerialNo(string terminalCode, string serialNo)
         {
-            return Connection.Query<TERMINAL>(
-                "SELECT * FROM CARDIX.[TERMINAL] WHERE SERIAL_NO = @SERIAL_NO",
-                param: new { SERIAL_NO = serialNo },
-                transaction: Transaction
-            ).FirstOrDefault();
+            //return Connection.Query<TERMINAL>(
+            //    "SELECT * FROM CARDIX.[TERMINAL] WHERE SERIAL_NO = @SERIAL_NO",
+            //    param: new { SERIAL_NO = serialNo },
+            //    transaction: Transaction
+            //).FirstOrDefault();
+
+            string sql = "SELECT * FROM CARDIX.TERMINAL T INNER JOIN CARDIX.CONTACTINFO C ON C.OBJECT_ID = T.TERMINAL_ID AND C.OBJECTTYPE_ID = 4 WHERE T.TERMINAL_CODE=@TERMINAL_CODE AND T.SERIAL_NO = @SERIAL_NO";
+
+            return Connection.Query<TERMINAL, CONTACTINFO, TERMINAL>(sql,
+                (terminal, contactInfo) =>
+                {
+                    terminal.CONTACTINFO = contactInfo;
+                    return terminal;
+                },
+                splitOn: "CONTACTINFO_ID",
+                param: new
+                {
+                    TERMINAL_CODE = terminalCode,
+                    SERIAL_NO = serialNo
+                },
+                transaction: Transaction).FirstOrDefault();
+
+            //throw new NotImplementedException();
+        }
+
+        public TERMINAL GetTerminalBySerialNo(string serialNo)
+        { 
+            string sql = "SELECT * FROM CARDIX.TERMINAL T INNER JOIN CARDIX.CONTACTINFO C ON C.OBJECT_ID = T.TERMINAL_ID AND C.OBJECTTYPE_ID = 4 WHERE T.SERIAL_NO = @SERIAL_NO";
+
+            return Connection.Query<TERMINAL, CONTACTINFO, TERMINAL>(sql,
+                (terminal, contactInfo) =>
+                {
+                    terminal.CONTACTINFO = contactInfo;
+                    return terminal;
+                },
+                splitOn: "CONTACTINFO_ID",
+                param: new
+                { 
+                    SERIAL_NO = serialNo
+                },
+                transaction: Transaction).FirstOrDefault();
+
+            //throw new NotImplementedException();
         }
 
         public void Add(TERMINAL entity)
@@ -49,8 +86,7 @@ namespace Verisoft.CardixNET.TMS.Domain.Services.Terminal.Atom
 
         public void Remove(int id)
         {
-            Connection.Execute(
-                "DELETE FROM CARDIX.[TERMINAL] WHERE TERMINAL_ID = @TERMINAL_ID",
+            Connection.Execute("DELETE FROM CARDIX.[TERMINAL] WHERE TERMINAL_ID = @TERMINAL_ID",
                 param: new { TERMINAL_ID = id },
                 transaction: Transaction
             );

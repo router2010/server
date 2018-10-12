@@ -97,15 +97,23 @@
     <Compile Include="Common\Enum.cs" />
     <Compile Include="Common\Randomize.cs" />
     <Compile Include="Common\ResponseCodes.cs" />
+    <Compile Include="Common\Sms\Model\SmsTemplateModel.cs" />
+    <Compile Include="Common\Sms\SmsOperations.cs" />
+    <Compile Include="Common\Utility.cs" />
     <Compile Include="Config\FieldAttribute.cs" />
     <Compile Include="Config\IsoMsgContainer.cs" />
     <Compile Include="Domain\Cache\CacheManager.cs" />
     <Compile Include="Domain\Dtos\DeviceDetail.cs" />
+    <Compile Include="Domain\Dtos\PosEntryMode.cs" />
+    <Compile Include="Domain\Entities\CONTACTINFO.cs" />
+    <Compile Include="Domain\Entities\CURRENCY.cs" />
     <Compile Include="Domain\Entities\ISO_MESSAGE.cs" />
     <Compile Include="Domain\Entities\NETWORK_MESSAGES.cs" />
     <Compile Include="Domain\Entities\RESPONSE_CODES.cs" />
     <Compile Include="Domain\Entities\RESPONSE_DATA.cs" />
+    <Compile Include="Domain\Entities\SMS.cs" />
     <Compile Include="Domain\Entities\TERMINAL.cs" />
+    <Compile Include="Domain\Services\Currency\Atom\CurrencyRepository.cs" />
     <Compile Include="Domain\Services\IsoMesssage\Atom\IsoMessageRepository.cs" />
     <Compile Include="Domain\Services\IsoMesssage\IIsoMessageRepository.cs" />
     <Compile Include="Domain\Services\NetworkMessage\Atom\NetworkMessageRepository.cs" />
@@ -113,6 +121,7 @@
     <Compile Include="Domain\Services\ResponseCode\IResponseCodesRepository.cs" />
     <Compile Include="Domain\Services\ResponseData\Atom\ResponseDataRepository.cs" />
     <Compile Include="Domain\Services\ResponseData\IResponseDataRepository.cs" />
+    <Compile Include="Domain\Services\Sms\ISmsRepository.cs" />
     <Compile Include="Domain\Services\Terminal\Atom\TerminalRepository.cs" />
     <Compile Include="Domain\Services\Terminal\ITerminalRepository.cs" />
     <Compile Include="Domain\UnitOfWork\IUnitOfWork.cs" />
@@ -123,6 +132,7 @@
     <Compile Include="Extensions\CommonReflection.cs" />
     <Compile Include="Extensions\Reflection\IsoMsgContainerReflection.cs" />
     <Compile Include="Extensions\Reflection\NetworkMessageReflection.cs" />
+    <Compile Include="FinancialProcessors\FinancialProcessor.cs" />
     <Compile Include="Helper\TLV\TLV.cs" />
     <Compile Include="Helper\TLV\TLVObject.cs" />
     <Compile Include="Helper\TLV\Utils.cs" />
@@ -152,6 +162,7 @@
       <SubType>Designer</SubType>
     </None>
     <Compile Include="Domain\Services\ResponseCode\Atom\ResponseCodesRepository.cs" />
+    <Compile Include="Domain\Services\Currency\ICurrencyRepository.cs" />
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
@@ -167,11 +178,20 @@
     </BootstrapperPackage>
   </ItemGroup>
   <ItemGroup>
+    <Folder Include="Domain\Services\Currency\Model\" />
     <Folder Include="Domain\Services\IsoMesssage\Model\" />
     <Folder Include="Domain\Services\NetworkMessage\Model\" />
     <Folder Include="Domain\Services\ResponseCode\Model\" />
     <Folder Include="Domain\Services\ResponseData\Model\" />
+    <Folder Include="Domain\Services\Sms\Model\" />
     <Folder Include="Domain\Services\Terminal\Model\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Domain\Services\Sms\Atom\SmsRepository.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Templates\Sms-SK.txt" />
+    <Content Include="Templates\Sms-EN.txt" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

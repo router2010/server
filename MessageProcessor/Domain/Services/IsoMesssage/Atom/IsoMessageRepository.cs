@@ -60,5 +60,10 @@ namespace Verisoft.CardixNET.TMS.Domain.Services.IsoMesssage.Atom
 
             Connection.Update(entity, Transaction);
         }
+
+        public void Insert(string query)
+        {
+            Connection.Execute(query, transaction: Transaction);
+        }
     }
 }

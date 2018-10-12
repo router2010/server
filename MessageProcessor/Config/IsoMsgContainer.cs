@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using Verisoft.CardixNET.TMS.Common;
 
@@ -65,6 +66,7 @@ namespace Verisoft.CardixNET.TMS.Config
     {
         public TpduStruct Tpdu;
         public MtiStruct Mti;
+        public byte[] Bitmap;
         public SubHeaderStruct Subheader;
         public List<Iso8583Field> Fields;
         public byte HostID;  

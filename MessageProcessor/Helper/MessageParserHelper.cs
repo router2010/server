@@ -92,6 +92,21 @@ namespace Verisoft.CardixNET.TMS.Helper
             return locBytes;
         }
 
+        public static string HexStringToString(string hexString)
+        {
+            if (hexString == null || (hexString.Length & 1) == 1)
+            {
+                throw new ArgumentException();
+            }
+            var sb = new StringBuilder();
+            for (var i = 0; i < hexString.Length; i += 2)
+            {
+                var hexChar = hexString.Substring(i, 2);
+                sb.Append((char)Convert.ToByte(hexChar, 16));
+            }
+            return sb.ToString();
+        }
+
         public static string ByteArrayToHexString(byte[] byteArray, bool asDecimal)
         {
             string result = string.Empty;

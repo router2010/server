@@ -1,5 +1,6 @@
 ﻿using Verisoft.CardixNET.TMS.Common;
 using Verisoft.CardixNET.TMS.Config;
+using Verisoft.CardixNET.TMS.FinancialProcessors;
 using Verisoft.CardixNET.TMS.NetworkProcessors;
 
 namespace Verisoft.CardixNET.TMS.Processors
@@ -14,6 +15,9 @@ namespace Verisoft.CardixNET.TMS.Processors
             {
                 case Enums.IsoClass.Network:
                     processor = new NetworkProcessor();
+                    break;
+                case Enums.IsoClass.Financial:
+                    processor = new FinancialProcessor();
                     break;
             }
             return processor;

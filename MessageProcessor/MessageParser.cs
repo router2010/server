@@ -96,6 +96,7 @@ namespace Verisoft.CardixNET.TMS
             Array.Copy(reqMessageBytes, offset, bitmapBytes, 0, 8);
             BitArray tempBitArray = new BitArray(bitmapBytes);
             BitArray bitmap = MessageParserHelper.ReverseBitArray(ref tempBitArray);
+            isoMsgContainer.Bitmap = bitmapBytes;
             List<int> fieldList = new List<int>();
             offset += 8;
             if (bitmap[0]) //second bitmap is added to message, Caution: only primary and secondary bitmaps are supported!

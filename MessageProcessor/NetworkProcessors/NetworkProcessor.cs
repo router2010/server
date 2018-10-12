@@ -93,9 +93,10 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
         {
             using (UnitOfWork unitOfWork = new UnitOfWork())
             {
-                _terminal = unitOfWork.TerminalRepository.GetTerminalBySerialNo(RequestModel.DeviceDetail.SerialNo);
+                _terminal = unitOfWork.TerminalRepository.GetTerminalByTerminalCodeAndSerialNo(RequestModel.TerminalId, RequestModel.DeviceDetail.SerialNo);
                 if (_terminal == null)
                     NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.NO_RECORD;
+
                 else if (_terminal.STATUS != (int)Enums.Flag.ACTIVE)
                     NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.TERMINAL_STATUS_NOT_ACTIVE;
             }

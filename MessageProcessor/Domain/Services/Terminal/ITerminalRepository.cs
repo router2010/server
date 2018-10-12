@@ -7,6 +7,7 @@ namespace Verisoft.CardixNET.TMS.Domain.Services.Terminal
     {
         IEnumerable<TERMINAL> All();
         TERMINAL Find(int id);
+        TERMINAL GetTerminalByTerminalCodeAndSerialNo(string terminalCode, string serialNo);
         TERMINAL GetTerminalBySerialNo(string serialNo);
         void Add(TERMINAL entity);
         void Remove(int id);

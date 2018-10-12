@@ -65,6 +65,25 @@ namespace Verisoft.CardixNET.TMS.Common
                 else
                     return Convert.ToDateTime(value.ToString());
             }
+            else if (propertyType == typeof(PosEntryMode))
+            {
+                Type type = value.GetType();
+                PosEntryMode posEntryMode = new PosEntryMode();
+                if (type == typeof(string))
+                {
+                    string val = value.ToString();
+                    if (!string.IsNullOrEmpty(val) && val.Length == 3)
+                    {
+                        string posEntryModeFirst = val.Substring(0, 2);
+                        posEntryMode.PosEntryModeFirst = posEntryModeFirst;
+                        posEntryMode.PinEntryModeSecond = (PinEntryMode)Enum.Parse(typeof(PinEntryMode), val.Substring(2, 1));
+                    }
+                }
+                else if (type == typeof(PosEntryMode))
+                    posEntryMode = value as PosEntryMode;
+
+                return posEntryMode;
+            }
             else if (propertyType == typeof(DeviceDetail))
             {
                 Type type = value.GetType();

@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Linq;
+using System.Text;
+using Verisoft.CardixNET.TMS.Common;
 using Verisoft.CardixNET.TMS.Config;
 using Verisoft.CardixNET.TMS.Domain.Entities;
 using Verisoft.CardixNET.TMS.Domain.UnitOfWork;
@@ -35,14 +37,20 @@ namespace Verisoft.CardixNET.TMS
             }
             try
             {
-                using (UnitOfWork unitOfWork = new UnitOfWork())
+                if (!string.IsNullOrEmpty(requestIsoMsgContainer.RequestHexMessage))
                 {
-                    unitOfWork.IsoMessageRepository.Add(new ISO_MESSAGE
+                    using (UnitOfWork unitOfWork = new UnitOfWork())
                     {
-                        MESSAGE = requestIsoMsgContainer.RequestHexMessage,
-                        INSERTDATE = DateTime.Now
-                    });
-                    unitOfWork.Commit();
+                        unitOfWork.IsoMessageRepository.Add(new ISO_MESSAGE
+                        {
+                            MESSAGE = requestIsoMsgContainer.RequestHexMessage,
+                            INSERTDATE = DateTime.Now
+                        });
+                        unitOfWork.Commit();
+                    }
+
+                    InsertISODetail(requestIsoMsgContainer);
+
                 }
 
                 using (IProcessor processor = ProcessorGenerator.GetProcessor(requestIsoMsgContainer.Mti))
@@ -54,14 +62,17 @@ namespace Verisoft.CardixNET.TMS
                     }
                     processorModel = processor.Process(requestIsoMsgContainer);
 
-                    using (UnitOfWork unitOfWork = new UnitOfWork())
+                    if (!string.IsNullOrEmpty(requestIsoMsgContainer.ResponseHexMessage))
                     {
-                        unitOfWork.IsoMessageRepository.Add(new ISO_MESSAGE
+                        using (UnitOfWork unitOfWork = new UnitOfWork())
                         {
-                            MESSAGE = requestIsoMsgContainer.ResponseHexMessage,
-                            INSERTDATE = DateTime.Now
-                        });
-                        unitOfWork.Commit();
+                            unitOfWork.IsoMessageRepository.Add(new ISO_MESSAGE
+                            {
+                                MESSAGE = requestIsoMsgContainer.ResponseHexMessage,
+                                INSERTDATE = DateTime.Now
+                            });
+                            unitOfWork.Commit();
+                        }
                     }
                 }
 
@@ -171,7 +182,49 @@ namespace Verisoft.CardixNET.TMS
                 Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Request Message can not get from Inbound :{0}", ex));
             }
         }
-         
+
+        private void InsertISODetail(IsoMsgContainer isoMsgContainer)
+        {
+            string insertQuery = "INSERT INTO CARDIX.ISO_MESSAGE_DETAIL ";
+            string firstParams = "(MTI,F_01,INSERTDATE,RAW_ISO_MESSAGE,";
+            string lastParams = string.Format("VALUES ('{0}','{1}','{2}','{3}',", isoMsgContainer.Mti.ToString(), Helper.TLV.Utils.ToHexStr(isoMsgContainer.Bitmap, 0, isoMsgContainer.Bitmap.Count()), DateTime.Now, isoMsgContainer.RequestHexMessage);
+
+            foreach (var iso8583Field in isoMsgContainer.Fields)
+            {
+                string fieldName = string.Format("F_{0},", iso8583Field.Number.ToString("D2"));
+                string fieldValue = null;
+
+                if (iso8583Field.Format == Enums.FieldFormat.Byte || iso8583Field.Format == Enums.FieldFormat.AlphaNumericSpecial)
+                {
+                    byte[] value = iso8583Field.Value as byte[];
+
+                    if (value != null)
+                        fieldValue = string.Format("'{0}',", Helper.TLV.Utils.ToHexStr(value, 0, value.Count()));
+                    else
+                        fieldValue = string.Format("'{0}',", Helper.TLV.Utils.ToHexStr(Encoding.ASCII.GetBytes(iso8583Field.Value.ToString()), 0, Encoding.ASCII.GetBytes(iso8583Field.Value.ToString()).Count()));
+                }
+                else
+                    fieldValue = string.Format("'{0}',", iso8583Field.Value.ToString());
+
+                firstParams += fieldName;
+                lastParams += fieldValue;
+            }
+
+            firstParams = firstParams.Remove(firstParams.Length - 1);
+            lastParams = lastParams.Remove(lastParams.Length - 1);
+
+            firstParams += ") ";
+            lastParams += ") ";
+
+            insertQuery += firstParams + lastParams;
+
+            using (UnitOfWork unitOfWork = new UnitOfWork())
+            {
+                unitOfWork.IsoMessageRepository.Insert(query: insertQuery);
+                unitOfWork.Commit();
+            }
+        }
+
         public void Dispose()
         {
             GC.SuppressFinalize(this);

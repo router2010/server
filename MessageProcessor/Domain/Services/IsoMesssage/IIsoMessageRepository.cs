@@ -11,5 +11,6 @@ namespace Verisoft.CardixNET.TMS.Domain.Services.IsoMesssage
         void Remove(int id);
         void Remove(ISO_MESSAGE entity);
         void Update(ISO_MESSAGE entity);
+        void Insert(string query);
     }
 }
