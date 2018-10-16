@@ -7,3 +7,4 @@ Karta<{CardReaderType}>{CardNumber} \n
 {TransactionDateTime} \n
 Authorization Code {AuthCode} \n
 RC {ResponseCode}
+\nVar. symbol: {InvoiceNumber}

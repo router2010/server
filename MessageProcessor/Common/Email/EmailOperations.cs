@@ -29,7 +29,7 @@ namespace Verisoft.CardixNET.TMS.Common.Email
 
             string template = PrepareEmailTemplate(model);
             if (!string.IsNullOrEmpty(template))
-                SendToEmailTable(template, model.ReceiverEmailAddress, terminal.TERMINAL_ID);
+                SendToEmailTable(template, model.ReceiverEmailAddress, model.EmailSubject, terminal.TERMINAL_ID);
         }
 
         private EmailTemplateModel PrepareEmailTemplateModel(RequestModel requestModel, TERMINAL terminal)
@@ -63,6 +63,10 @@ namespace Verisoft.CardixNET.TMS.Common.Email
                 TerminalId = terminal.TERMINAL_CODE,
                 ReceiverEmailAddress = terminal.CONTACTINFO.EMAIL,
             };
+
+            var tag00 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "00");
+            if (tag00 != null)
+                model.Language = MessageParserHelper.HexStringToString(tag00.ValueStr).Trim();
 
             var tag01 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "01");
             if (tag01 != null)
@@ -105,7 +109,7 @@ namespace Verisoft.CardixNET.TMS.Common.Email
 
             var tag14 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "14");
             if (tag14 != null)
-                model.ResponseMessagePrint = MessageParserHelper.HexStringToString(tag14.ValueStr);
+                model.ResponseMessagePrint = Encoding.UTF8.GetString(MessageParserHelper.HexStringToByteArray(tag14.ValueStr, false)).Trim();
 
             // PSD 15 geldiğinde 16 gelmeyecek.
             var tag15 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "15"); // LOCAL SUMMARY / HOST SUMMARY
@@ -151,7 +155,7 @@ namespace Verisoft.CardixNET.TMS.Common.Email
             if (tag16 != null)
             {
                 var tempValue = MessageParserHelper.HexStringToString(tag16.ValueStr).Trim();
-                if (tag16.ValueStr.Length == 75)
+                if (tempValue.Length == 75)
                 {
                     model.Batch = tempValue.Substring(0, 3);
                     model.Stan = tempValue.Substring(3, 3);
@@ -172,7 +176,7 @@ namespace Verisoft.CardixNET.TMS.Common.Email
                 model.TxType = 0;
             }
 
-            var tag17 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "17"); // LOCAL SUMMARY
+            var tag17 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "17"); // Card Totals
             if (tag17 != null)
             {
                 var cardTypeList = Split(tag17.ValueStr, 54);
@@ -203,6 +207,26 @@ namespace Verisoft.CardixNET.TMS.Common.Email
                     }
                 }
             }
+
+            if (model.TxType == 1) // EOD 
+            {
+                if (model.Language.ToUpper() != "EN")
+                    model.EmailSubject = "MPOS: Uzávierka";
+                else
+                    model.EmailSubject = "MPOS: EOD Details";
+            }
+            else // Summary
+            {
+                if (model.Language.ToUpper() != "EN")
+                    model.EmailSubject = "MPOS: Medzisúčet";
+                else
+                    model.EmailSubject = "MPOS: Summary";
+            }
+
+            if (model.Language.ToUpper() != "EN")
+                model.HostTitle = "Autorizačná centrála";
+            else
+                model.HostTitle = "Authorization Host";
 
             return model;
         }
@@ -244,7 +268,7 @@ namespace Verisoft.CardixNET.TMS.Common.Email
             {
                 if (model.HostTotal != null) // PSD 15 Host
                 {
-                    eodTr += $"<tr><td class=\"tg-yw4l\"> <b> <span style=\"padding - left: 30px\"> HOST<br></b> </span> PRIJATÉ<br> Počet: <span style=\"float: right; padding - right: 10px;\">  {model.HostTotal.SaleCount} </span><br>" +
+                    eodTr += $"<tr><td class=\"tg-yw4l\"> <b> <span style=\"padding - left: 30px\"> {model.HostTitle} <br></b> </span> PRIJATÉ<br> Počet: <span style=\"float: right; padding - right: 10px;\">  {model.HostTotal.SaleCount} </span><br>" +
                              $"Suma:<span style=\"float: right; padding - right: 10px;\"> {model.HostTotal.SaleAmount} €</span><br>" +
                              $"VRÁTENÉ<br> Počet: <span style=\"float: right; padding - right: 10px;\"> {model.HostTotal.RefundCount} </span><br>Suma: <span style=\"float: right; padding - right: 10px;\"> {model.HostTotal.RefundAmount} €</span></td></tr>";
                 }
@@ -252,8 +276,13 @@ namespace Verisoft.CardixNET.TMS.Common.Email
             }
             else
             {
-                bottomMessage = "Doklad pre priebežnú kontrolu transakcií zrealizovaných kartou do momentu vyhotovenia tohto medzisúčtu.";
+                bottomMessage = "Doklad pre priebežnú kontrolu transakcií zrealizovaných platobným terminálom od momentu poslednej uzávierky do momentu vyhotovenia tohto medzisúčtu.";
             }
+
+            string tempTitle = "Terminál";
+
+            if (model.Language.ToUpper() == "EN")
+                tempTitle = "Terminal";
 
             if (!string.IsNullOrEmpty(model.ResponseMessageHost) || !string.IsNullOrEmpty(model.ResponseMessageDisplay) ||
                 !string.IsNullOrEmpty(model.ResponseMessagePrint))
@@ -262,24 +291,24 @@ namespace Verisoft.CardixNET.TMS.Common.Email
 
                 if (!string.IsNullOrEmpty(model.ResponseMessageHost))
                 {
-                    eodTr += $"Host: <span style=\"float: right; padding - right: 10px;\"> {model.ResponseMessageHost} </span><br>";
+                    eodTr += $"{model.HostTitle}: <span style=\"float: right; padding - right: 10px;\"> {model.ResponseMessageHost} </span><br>";
                 }
 
                 if (!string.IsNullOrEmpty(model.ResponseMessageDisplay) && !string.IsNullOrEmpty(model.ResponseMessagePrint))
                 {
-                    eodTr += $"Terminal : <span style=\"float: right; padding - right: 10px;\">   { model.ResponseMessageDisplay } </span><br>";
+                    eodTr += $"{tempTitle} : <span style=\"float: right; padding - right: 10px;\">   { model.ResponseMessageDisplay } </span><br>";
                     eodTr += $"<span style=\"float: right; padding - right: 10px;\">   { model.ResponseMessagePrint } </span><br>";
                 }
                 else
                 {
                     if (!string.IsNullOrEmpty(model.ResponseMessageDisplay))
                     {
-                        eodTr += $"Terminal : <span style=\"float: right; padding - right: 10px;\">   { model.ResponseMessageDisplay } </span><br>";
+                        eodTr += $"{tempTitle} : <span style=\"float: right; padding - right: 10px;\">   { model.ResponseMessageDisplay } </span><br>";
                     }
 
                     if (!string.IsNullOrEmpty(model.ResponseMessagePrint))
                     {
-                        eodTr += $"Terminal : <span style=\"float: right; padding - right: 10px;\">   { model.ResponseMessagePrint } </span><br>";
+                        eodTr += $"{tempTitle} : <span style=\"float: right; padding - right: 10px;\">   { model.ResponseMessagePrint } </span><br>";
                     }
                 }
 
@@ -292,7 +321,7 @@ namespace Verisoft.CardixNET.TMS.Common.Email
             return template;
         }
 
-        private void SendToEmailTable(string template, string receiverEmailAddress, int terminalId)
+        private void SendToEmailTable(string template, string receiverEmailAddress, string subject, int terminalId)
         {
             var email = new EMAIL
             {
@@ -301,7 +330,7 @@ namespace Verisoft.CardixNET.TMS.Common.Email
                 TERMINAL_ID = terminalId,
                 PRIORITY = 1,
                 RECEIVER = receiverEmailAddress,
-                SUBJECT = ConfigurationManager.AppSettings["EMAILSUBJECTFOREOD"],
+                SUBJECT = subject,
                 CONTENT = template,
                 STATUS = 0,
                 INSERTDATE = DateTime.Now,

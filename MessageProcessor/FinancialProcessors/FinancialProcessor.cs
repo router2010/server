@@ -1,11 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Configuration;
-using System.Linq;
-using Microsoft.SqlServer.Server;
 using Verisoft.CardixNET.TMS.Common;
 using Verisoft.CardixNET.TMS.Common.Sms;
-using Verisoft.CardixNET.TMS.Common.Sms.Model;
 using Verisoft.CardixNET.TMS.Config;
 using Verisoft.CardixNET.TMS.Domain.Entities;
 using Verisoft.CardixNET.TMS.Domain.UnitOfWork;
@@ -56,8 +52,7 @@ namespace Verisoft.CardixNET.TMS.FinancialProcessors
 
                 CheckTerminal();
 
-                if (NetworkMessagesResponse.INTERNAL_RESPONSE_CODE == ResponseCodesInternal.SUCCESSFUL)
-                    new SmsOperations().PrepareSMS(RequestModel, _terminal);
+                SendSms();
 
                 _commonReflection.TryToFillObject(RequestModel, out ResponseModel);
 
@@ -90,6 +85,12 @@ namespace Verisoft.CardixNET.TMS.FinancialProcessors
                 ResponseModel = ResponseModel,
                 ResponseData = resMsg
             };
+        }
+
+        private void SendSms()
+        {
+            if (NetworkMessagesResponse.INTERNAL_RESPONSE_CODE == ResponseCodesInternal.SUCCESSFUL)
+                new SmsOperations().PrepareSMS(RequestModel, _terminal);
         }
 
         private void CheckTerminal()

@@ -27,6 +27,10 @@ namespace Verisoft.CardixNET.TMS.Common.Email.Model
 
         public string Title { get; set; }
 
+        public string EmailSubject { get; set; }
+
+        public string HostTitle { get; set; }
+
         public string ResponseMessageDisplay { get; set; }
 
         public string ResponseMessagePrint { get; set; }
@@ -38,5 +42,7 @@ namespace Verisoft.CardixNET.TMS.Common.Email.Model
         public EODDetailModel TerminalTotal { get; set; }
 
         public EODDetailModel HostTotal { get; set; }
+
+        public string Language { get; internal set; }
     }
 }

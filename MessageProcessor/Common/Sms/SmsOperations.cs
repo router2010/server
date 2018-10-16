@@ -1,6 +1,9 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Configuration;
 using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
 using Verisoft.CardixNET.TMS.Common.Sms.Model;
 using Verisoft.CardixNET.TMS.Domain.Entities;
 using Verisoft.CardixNET.TMS.Domain.UnitOfWork;
@@ -96,11 +99,15 @@ namespace Verisoft.CardixNET.TMS.Common.Sms
 
             var tag01 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "01");
             if (tag01 != null)
-                model.TransactionType = MessageParserHelper.HexStringToString(tag01.ValueStr).Trim();
+                model.TransactionType = Encoding.UTF8.GetString(MessageParserHelper.HexStringToByteArray(tag01.ValueStr, false)).Trim();
 
             var tag02 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "02");
             if (tag02 != null)
                 model.AuthCode = MessageParserHelper.HexStringToString(tag02.ValueStr).Trim();
+
+            var tag04 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "04");
+            if (tag04 != null)
+                model.InvoiceNumber = MessageParserHelper.HexStringToString(tag04.ValueStr).Trim();
 
             var tag05 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "05");
             if (tag05 != null)
@@ -108,7 +115,7 @@ namespace Verisoft.CardixNET.TMS.Common.Sms
 
             var tag06 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "06");
             if (tag06 != null)
-                model.ResponseResult = MessageParserHelper.HexStringToString(tag06.ValueStr).Trim();
+                model.ResponseResult = Encoding.UTF8.GetString(MessageParserHelper.HexStringToByteArray(tag06.ValueStr, false)).Trim();
 
             var tag07 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "07");
 
@@ -117,7 +124,7 @@ namespace Verisoft.CardixNET.TMS.Common.Sms
             if ((tag07 != null && tag08 != null) && tag05.ValueStr != tag07.ValueStr)
             {
                 model.ResponseCode = MessageParserHelper.HexStringToString(tag07.ValueStr).Trim();
-                model.ResponseResult = MessageParserHelper.HexStringToString(tag08.ValueStr).Trim();
+                model.ResponseResult = Encoding.UTF8.GetString(MessageParserHelper.HexStringToByteArray(tag08.ValueStr, false)).Trim();
             }
 
             string date = null;
@@ -198,12 +205,26 @@ namespace Verisoft.CardixNET.TMS.Common.Sms
                 .Replace("{CardNumber}", model.CardNumber)
                 .Replace("{TransactionDateTime}", model.TransactionDateTime)
                 .Replace("{AuthCode}", model.AuthCode)
-                .Replace("{ResponseCode}", model.ResponseCode);
+                .Replace("{ResponseCode}", model.ResponseCode)
+                .Replace("{InvoiceNumber}", model.InvoiceNumber);
+
+            if (string.IsNullOrEmpty(model.AuthCode))
+                template = RemoveLineFromTemplate(template, 7);
+
+            if (string.IsNullOrEmpty(model.InvoiceNumber))
+                template = template.Remove(template.LastIndexOf(Environment.NewLine));
 
             if (model.Language.ToUpper() != "EN")
                 template = Utility.RemoveDiacritics(template);
 
             return template;
+        }
+
+        public static string RemoveLineFromTemplate(string template, int linesCount)
+        {
+            List<string> lines = Regex.Split(template, "\r\n|\r|\n").ToList();
+            lines.RemoveAt(linesCount);
+            return string.Join(Environment.NewLine, lines.ToArray());
         }
     }
 }

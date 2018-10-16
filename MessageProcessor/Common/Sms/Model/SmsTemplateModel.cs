@@ -27,6 +27,8 @@ namespace Verisoft.CardixNET.TMS.Common.Sms.Model
 
         public string ResponseCode { get; set; }
 
+        public string InvoiceNumber { get; set; }
+
         public string Language { get; set; }
     }
 }

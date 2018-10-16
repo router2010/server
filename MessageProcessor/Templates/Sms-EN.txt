@@ -7,3 +7,4 @@ Card<{CardReaderType}>{CardNumber} \n
 {TransactionDateTime} \n
 Authorization Code {AuthCode} \n
 RC {ResponseCode}
+\nInvoice nr: {InvoiceNumber}
