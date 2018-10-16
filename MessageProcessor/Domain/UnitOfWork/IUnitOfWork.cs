@@ -1,5 +1,6 @@
 ﻿using System;
 using Verisoft.CardixNET.TMS.Domain.Services.Currency;
+using Verisoft.CardixNET.TMS.Domain.Services.Email;
 using Verisoft.CardixNET.TMS.Domain.Services.IsoMesssage;
 using Verisoft.CardixNET.TMS.Domain.Services.NetworkMessage;
 using Verisoft.CardixNET.TMS.Domain.Services.ResponseCode;
@@ -24,6 +25,8 @@ namespace Verisoft.CardixNET.TMS.Domain.UnitOfWork
         ISmsRepository SmsRepository { get; }
 
         ICurrencyRepository CurrencyRepository { get; }
+
+        IEmailRepository EmailRepository { get; }
 
         void Commit();
     }

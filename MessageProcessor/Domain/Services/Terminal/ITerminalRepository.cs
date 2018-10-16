@@ -1,5 +1,5 @@
 ﻿using System.Collections.Generic;
-using Verisoft.CardixNET.TMS.Domain.Entities;
+using Verisoft.CardixNET.TMS.Domain.Entities; 
 
 namespace Verisoft.CardixNET.TMS.Domain.Services.Terminal
 {

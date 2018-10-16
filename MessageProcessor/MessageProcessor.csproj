@@ -94,6 +94,9 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Common\Converter.cs" />
+    <Compile Include="Common\Email\EmailOperations.cs" />
+    <Compile Include="Common\Email\Model\EmailTemplateModel.cs" />
+    <Compile Include="Common\Email\Model\EODDetailModel.cs" />
     <Compile Include="Common\Enum.cs" />
     <Compile Include="Common\Randomize.cs" />
     <Compile Include="Common\ResponseCodes.cs" />
@@ -107,13 +110,17 @@
     <Compile Include="Domain\Dtos\PosEntryMode.cs" />
     <Compile Include="Domain\Entities\CONTACTINFO.cs" />
     <Compile Include="Domain\Entities\CURRENCY.cs" />
+    <Compile Include="Domain\Entities\EMAIL.cs" />
     <Compile Include="Domain\Entities\ISO_MESSAGE.cs" />
+    <Compile Include="Domain\Entities\MERCHANT.cs" />
     <Compile Include="Domain\Entities\NETWORK_MESSAGES.cs" />
     <Compile Include="Domain\Entities\RESPONSE_CODES.cs" />
     <Compile Include="Domain\Entities\RESPONSE_DATA.cs" />
     <Compile Include="Domain\Entities\SMS.cs" />
     <Compile Include="Domain\Entities\TERMINAL.cs" />
     <Compile Include="Domain\Services\Currency\Atom\CurrencyRepository.cs" />
+    <Compile Include="Domain\Services\Email\Atom\EmailRepository.cs" />
+    <Compile Include="Domain\Services\Email\IEmailRepository.cs" />
     <Compile Include="Domain\Services\IsoMesssage\Atom\IsoMessageRepository.cs" />
     <Compile Include="Domain\Services\IsoMesssage\IIsoMessageRepository.cs" />
     <Compile Include="Domain\Services\NetworkMessage\Atom\NetworkMessageRepository.cs" />
@@ -179,6 +186,7 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Domain\Services\Currency\Model\" />
+    <Folder Include="Domain\Services\Email\Model\" />
     <Folder Include="Domain\Services\IsoMesssage\Model\" />
     <Folder Include="Domain\Services\NetworkMessage\Model\" />
     <Folder Include="Domain\Services\ResponseCode\Model\" />
@@ -190,6 +198,7 @@
     <Compile Include="Domain\Services\Sms\Atom\SmsRepository.cs" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Templates\IntermediateSummary.txt" />
     <Content Include="Templates\Sms-SK.txt" />
     <Content Include="Templates\Sms-EN.txt" />
   </ItemGroup>

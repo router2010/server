@@ -14,6 +14,7 @@ namespace Verisoft.CardixNET.TMS.Processors
             switch (mtiStruct.Class)
             {
                 case Enums.IsoClass.Network:
+                case Enums.IsoClass.Reconciliation:
                     processor = new NetworkProcessor();
                     break;
                 case Enums.IsoClass.Financial:

@@ -13,7 +13,7 @@ namespace Verisoft.CardixNET.TMS.Domain.Entities
 
         public int DEVICE_TYPE { get; set; }
 
-        public string TERMINAL_CODE { get; set; }
+        public int TERMINAL_ID { get; set; }
 
         public int PRIORITY { get; set; }
 

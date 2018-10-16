@@ -30,7 +30,7 @@ namespace Verisoft.CardixNET.TMS.Common.Sms
 
             string template = PrepareSmsTemplate(model);
             if (!string.IsNullOrEmpty(template))
-                SendToSMSTable(template, cardholderGsmNumber, terminal.TERMINAL_CODE, requestModel.Stan, model.TransactionDateTime, model.TransactionAmount);
+                SendToSMSTable(template, cardholderGsmNumber, terminal.TERMINAL_ID, requestModel.Stan, model.TransactionDateTime, model.TransactionAmount);
         }
 
         private SmsTemplateModel PrepareSMSTemplateModel(RequestModel requestModel, TERMINAL terminal)
@@ -154,13 +154,13 @@ namespace Verisoft.CardixNET.TMS.Common.Sms
             return model;
         }
 
-        private void SendToSMSTable(string template, string cardholderGsmNumber, string terminalCode, string stan, string txDate, string txAmount)
+        private void SendToSMSTable(string template, string cardholderGsmNumber, int terminalId, string stan, string txDate, string txAmount)
         {
             var sms = new SMS
             {
                 SMSSENDER_ID = int.Parse(ConfigurationManager.AppSettings["SMSSENDER"]),
                 DEVICE_TYPE = 2, // FLYPOS
-                TERMINAL_CODE = terminalCode,
+                TERMINAL_ID = terminalId,
                 PRIORITY = 1,
                 RECEIVER_GSM = cardholderGsmNumber,
                 TEXT = template,

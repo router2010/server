@@ -5,7 +5,7 @@ namespace Verisoft.CardixNET.TMS.Domain.Entities
 {
     [Table("[CARDIX].TERMINAL")]
     public class TERMINAL
-    { 
+    {
         [Key]
         public int TERMINAL_ID { get; set; }
 
@@ -83,5 +83,8 @@ namespace Verisoft.CardixNET.TMS.Domain.Entities
 
         [Computed]
         public CONTACTINFO CONTACTINFO { get; set; }
+
+        [Computed]
+        public MERCHANT MERCHANT { get; set; }
     }
 }

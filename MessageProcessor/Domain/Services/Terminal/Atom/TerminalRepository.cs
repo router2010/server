@@ -37,43 +37,41 @@ namespace Verisoft.CardixNET.TMS.Domain.Services.Terminal.Atom
             //    transaction: Transaction
             //).FirstOrDefault();
 
-            string sql = "SELECT * FROM CARDIX.TERMINAL T INNER JOIN CARDIX.CONTACTINFO C ON C.OBJECT_ID = T.TERMINAL_ID AND C.OBJECTTYPE_ID = 4 WHERE T.TERMINAL_CODE=@TERMINAL_CODE AND T.SERIAL_NO = @SERIAL_NO";
+            string sql = "SELECT * FROM CARDIX.TERMINAL T INNER JOIN CARDIX.CONTACTINFO C ON C.OBJECT_ID = T.TERMINAL_ID AND C.OBJECTTYPE_ID = 4 INNER JOIN CARDIX.MERCHANT M ON M.MERCHANT_ID = T.MERCHANT_ID WHERE T.TERMINAL_CODE=@TERMINAL_CODE AND T.SERIAL_NO = @SERIAL_NO";
 
-            return Connection.Query<TERMINAL, CONTACTINFO, TERMINAL>(sql,
-                (terminal, contactInfo) =>
+            return Connection.Query<TERMINAL, CONTACTINFO, MERCHANT, TERMINAL>(sql,
+                (terminal, contactInfo, merchant) =>
                 {
                     terminal.CONTACTINFO = contactInfo;
+                    terminal.MERCHANT = merchant;
                     return terminal;
                 },
-                splitOn: "CONTACTINFO_ID",
+                splitOn: "CONTACTINFO_ID,MERCHANT_ID",
                 param: new
                 {
                     TERMINAL_CODE = terminalCode,
                     SERIAL_NO = serialNo
                 },
                 transaction: Transaction).FirstOrDefault();
-
-            //throw new NotImplementedException();
         }
 
         public TERMINAL GetTerminalBySerialNo(string serialNo)
-        { 
-            string sql = "SELECT * FROM CARDIX.TERMINAL T INNER JOIN CARDIX.CONTACTINFO C ON C.OBJECT_ID = T.TERMINAL_ID AND C.OBJECTTYPE_ID = 4 WHERE T.SERIAL_NO = @SERIAL_NO";
+        {
+            string sql = "SELECT * FROM CARDIX.TERMINAL T INNER JOIN CARDIX.CONTACTINFO C ON C.OBJECT_ID = T.TERMINAL_ID AND C.OBJECTTYPE_ID = 4 INNER JOIN CARDIX.MERCHANT M ON M.MERCHANT_ID = T.MERCHANT_ID WHERE T.SERIAL_NO = @SERIAL_NO";
 
-            return Connection.Query<TERMINAL, CONTACTINFO, TERMINAL>(sql,
-                (terminal, contactInfo) =>
+            return Connection.Query<TERMINAL, CONTACTINFO, MERCHANT, TERMINAL>(sql,
+                (terminal, contactInfo, merchant) =>
                 {
                     terminal.CONTACTINFO = contactInfo;
+                    terminal.MERCHANT = merchant;
                     return terminal;
                 },
-                splitOn: "CONTACTINFO_ID",
+                splitOn: "CONTACTINFO_ID,MERCHANT_ID",
                 param: new
                 { 
                     SERIAL_NO = serialNo
                 },
                 transaction: Transaction).FirstOrDefault();
-
-            //throw new NotImplementedException();
         }
 
         public void Add(TERMINAL entity)

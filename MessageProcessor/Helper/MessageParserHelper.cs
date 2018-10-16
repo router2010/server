@@ -104,6 +104,7 @@ namespace Verisoft.CardixNET.TMS.Helper
                 var hexChar = hexString.Substring(i, 2);
                 sb.Append((char)Convert.ToByte(hexChar, 16));
             }
+
             return sb.ToString();
         }
 

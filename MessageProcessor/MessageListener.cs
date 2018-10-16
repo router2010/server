@@ -187,7 +187,7 @@ namespace Verisoft.CardixNET.TMS
         {
             string insertQuery = "INSERT INTO CARDIX.ISO_MESSAGE_DETAIL ";
             string firstParams = "(MTI,F_01,INSERTDATE,RAW_ISO_MESSAGE,";
-            string lastParams = string.Format("VALUES ('{0}','{1}','{2}','{3}',", isoMsgContainer.Mti.ToString(), Helper.TLV.Utils.ToHexStr(isoMsgContainer.Bitmap, 0, isoMsgContainer.Bitmap.Count()), DateTime.Now, isoMsgContainer.RequestHexMessage);
+            string lastParams = string.Format("VALUES ('{0}','{1}',{2},'{3}',", isoMsgContainer.Mti.ToString(), Helper.TLV.Utils.ToHexStr(isoMsgContainer.Bitmap, 0, isoMsgContainer.Bitmap.Count()), "GETDATE()", isoMsgContainer.RequestHexMessage);
 
             foreach (var iso8583Field in isoMsgContainer.Fields)
             {

@@ -4,6 +4,8 @@ using System.Data;
 using System.Data.SqlClient;
 using Verisoft.CardixNET.TMS.Domain.Services.Currency;
 using Verisoft.CardixNET.TMS.Domain.Services.Currency.Atom;
+using Verisoft.CardixNET.TMS.Domain.Services.Email;
+using Verisoft.CardixNET.TMS.Domain.Services.Email.Atom;
 using Verisoft.CardixNET.TMS.Domain.Services.IsoMesssage;
 using Verisoft.CardixNET.TMS.Domain.Services.IsoMesssage.Atom;
 using Verisoft.CardixNET.TMS.Domain.Services.NetworkMessage;
@@ -30,6 +32,7 @@ namespace Verisoft.CardixNET.TMS.Domain.UnitOfWork
         private IIsoMessageRepository _isoMessageRepository;
         private ISmsRepository _smsRepository;
         private ICurrencyRepository _currencyRepository;
+        private IEmailRepository _emailRepository;
         private bool _disposed;
 
         public UnitOfWork()
@@ -71,6 +74,11 @@ namespace Verisoft.CardixNET.TMS.Domain.UnitOfWork
         public ICurrencyRepository CurrencyRepository
         {
             get { return _currencyRepository ?? (_currencyRepository = new CurrencyRepository(_transaction)); }
+        }
+
+        public IEmailRepository EmailRepository
+        {
+            get { return _emailRepository ?? (_emailRepository = new EmailRepository(_transaction)); }
         }
 
         public void Commit()

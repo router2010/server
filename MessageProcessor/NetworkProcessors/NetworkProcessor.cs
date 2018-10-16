@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.Linq;
 using Verisoft.CardixNET.TMS.Common;
+using Verisoft.CardixNET.TMS.Common.Email;
+using Verisoft.CardixNET.TMS.Common.Sms;
 using Verisoft.CardixNET.TMS.Config;
 using Verisoft.CardixNET.TMS.Domain.Entities;
 using Verisoft.CardixNET.TMS.Domain.UnitOfWork;
@@ -52,6 +54,10 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                 FillNetworkMessageResponseForBeginning(isoMessageContainer);
 
                 CheckTerminal();
+
+                SendEmail();
+
+                SendSms();
 
                 _commonReflection.TryToFillObject(RequestModel, out ResponseModel);
 
@@ -260,6 +266,26 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
 
             if (_terminal != null)
                 NetworkMessagesResponse.TERMINAL_CODE = _terminal.TERMINAL_CODE;
+        }
+
+        private void SendSms()
+        {
+            if(RequestModel.ProcessingCode != "029899" && RequestModel.ProcessingCode != "009899" &&
+               RequestModel.ProcessingCode != "209899" && RequestModel.ProcessingCode != "229899")
+                return;
+
+            if (NetworkMessagesResponse.INTERNAL_RESPONSE_CODE == ResponseCodesInternal.SUCCESSFUL)
+                new SmsOperations().PrepareSMS(RequestModel, _terminal);
+        }
+
+        private void SendEmail()
+        {
+            if (RequestModel.ProcessingCode != "929800" && RequestModel.ProcessingCode != "949800" &&
+                RequestModel.ProcessingCode != "949899")
+                return;
+
+            if (NetworkMessagesResponse.INTERNAL_RESPONSE_CODE == ResponseCodesInternal.SUCCESSFUL)
+                new EmailOperations().PrepareEmail(RequestModel, _terminal);
         }
 
         private RESPONSE_CODES GetResponseCode(string internalResponseCode)
