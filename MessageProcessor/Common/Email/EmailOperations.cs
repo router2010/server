@@ -31,7 +31,7 @@ namespace Verisoft.CardixNET.TMS.Common.Email
             if (model.TxType == 1) // EOD
                 template = PrepareEmailTemplateForEOD(model);
             else
-                template = PrepareCardTypeForSummary(model);
+                template = PrepareEmailTemplateForSummary(model);
 
             string emailSubject = string.Empty;
 
