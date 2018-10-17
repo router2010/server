@@ -206,7 +206,6 @@
     <Content Include="Templates\Summary-SK.txt" />
     <Content Include="Templates\EOD-SK.txt" />
     <Content Include="Templates\EOD-EN.txt" />
-    <Content Include="Templates\IntermediateSummary.txt" />
     <Content Include="Templates\Sms-SK.txt" />
     <Content Include="Templates\Sms-EN.txt" />
   </ItemGroup>

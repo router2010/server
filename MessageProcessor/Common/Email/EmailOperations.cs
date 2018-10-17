@@ -13,6 +13,13 @@ namespace Verisoft.CardixNET.TMS.Common.Email
 {
     public class EmailOperations
     {
+        private readonly string dateTimeFormat;
+
+        public EmailOperations()
+        {
+            dateTimeFormat = ConfigurationManager.AppSettings["DefaultDateTimeFormat"];
+        }
+
         public void PrepareEmail(RequestModel requestModel, TERMINAL terminal)
         {
             if (requestModel == null || terminal == null)
@@ -134,7 +141,7 @@ namespace Verisoft.CardixNET.TMS.Common.Email
                     min = int.Parse(time.Substring(2, 2));
                     sec = int.Parse(time.Substring(4, 2));
 
-                    model.TransactionDateTime = new DateTime(year, month, day, hour, min, sec).ToString("yyyy-MM-dd HH:mm:ss");
+                    model.TransactionDateTime = new DateTime(year, month, day, hour, min, sec).ToString(dateTimeFormat);
                 }
             }
 
@@ -354,7 +361,9 @@ namespace Verisoft.CardixNET.TMS.Common.Email
                 .Replace("{HostReturnedCount}", model.HostTotal.RefundCount.ToString())
                 .Replace("{HostReturnedAmount}", model.HostTotal.RefundAmount)
                 .Replace("{Currency}", model.Currency)
-                .Replace("{HostResponseMessage}", model.ResponseMessageHost);
+                .Replace("{HostResponseMessage}", model.ResponseMessageHost)
+                .Replace("{TrackNumber}", Guid.NewGuid().ToString())
+                .Replace("{SendingDate}", DateTime.Now.ToString(dateTimeFormat));
 
             template = template.Replace("{CardTypesModel}", PrepareCardTypeForEOD(model));
 
@@ -404,7 +413,9 @@ namespace Verisoft.CardixNET.TMS.Common.Email
                 .Replace("{TerminalReturnedCount}", model.TerminalTotal.RefundCount.ToString())
                 .Replace("{TerminalReturnedAmount}", model.TerminalTotal.RefundAmount)
                 .Replace("{Currency}", model.Currency)
-                .Replace("{HostResponseMessage}", model.ResponseMessageHost);
+                .Replace("{HostResponseMessage}", model.ResponseMessageHost)
+                .Replace("{TrackNumber}", Guid.NewGuid().ToString())
+                .Replace("{SendingDate}", DateTime.Now.ToString(dateTimeFormat));
 
             template = template.Replace("{CardTypesModel}", PrepareCardTypeForSummary(model));
 

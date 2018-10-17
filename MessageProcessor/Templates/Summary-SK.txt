@@ -118,6 +118,16 @@
                 Doklad pre priebežnú kontrolu transakcií zrealizovaných platobným terminálom od momentu poslednej uzávierky do momentu vyhotovenia tohto medzisúčtu.
             </td>
 		</tr>
+		<tr>
+			<td class="tg-yw4l">
+				Track Number : {TrackNumber}
+			</td>
+		</tr>
+		<tr>
+			<td class="tg-yw4l">
+				Sending Date : {SendingDate}
+			</td>
+		</tr>
 	</table>
 </body>
 </html>

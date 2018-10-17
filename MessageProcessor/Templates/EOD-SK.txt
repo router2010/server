@@ -132,6 +132,16 @@
 			    Doklad pre kontrolu transakcií prijatých platobným terminálom od momentu poslednej uzávierky. Dávka je týmto uzatvorená, od tohto momentu terminál aj centrála vytvárajú novú dávku. 
 			</td>
 		</tr>
+		<tr>
+			<td class="tg-yw4l">
+				Track Number : {TrackNumber}
+			</td>
+		</tr>
+		<tr>
+			<td class="tg-yw4l">
+				Sending Date : {SendingDate}
+			</td>
+		</tr>
 	</table>
 </body>
 </html>

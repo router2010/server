@@ -132,6 +132,16 @@
 				Report of the transactions executed by payment terminal since last EOD. The batch is closed, and the terminal and the authorization host are starting a new one.
 			</td>
 		</tr>
+		<tr>
+			<td class="tg-yw4l">
+				Track Number : {TrackNumber}
+			</td>
+		</tr>
+		<tr>
+			<td class="tg-yw4l">
+				Sending Date : {SendingDate}
+			</td>
+		</tr>
 	</table>
 </body>
 </html>

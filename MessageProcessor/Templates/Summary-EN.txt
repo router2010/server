@@ -118,6 +118,16 @@
                 Report for the intermediate check of transactions executed by payment terminal since last EOD until the moment of the execution of this summary.
             </td>
         </tr>
+		<tr>
+			<td class="tg-yw4l">
+				Track Number : {TrackNumber}
+			</td>
+		</tr>
+		<tr>
+			<td class="tg-yw4l">
+				Sending Date : {SendingDate}
+			</td>
+		</tr>
     </table>
 </body>
 </html>
