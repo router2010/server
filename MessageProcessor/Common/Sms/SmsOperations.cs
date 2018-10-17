@@ -78,6 +78,8 @@ namespace Verisoft.CardixNET.TMS.Common.Sms
                         model.Currency = currency.ALPHABETICCODE;
                 }
             }
+            else
+                model.Currency = ConfigurationManager.AppSettings["DefaultCurrencySymbol"];
 
             if (requestModel.PosEntryMode.PosEntryModeFirst == "01")
                 model.CardReaderType = "M";

@@ -27,10 +27,8 @@ namespace Verisoft.CardixNET.TMS.Common.Email.Model
 
         public string Title { get; set; }
 
-        public string EmailSubject { get; set; }
-
-        public string HostTitle { get; set; }
-
+        public string Currency { get; set; }
+        
         public string ResponseMessageDisplay { get; set; }
 
         public string ResponseMessagePrint { get; set; }

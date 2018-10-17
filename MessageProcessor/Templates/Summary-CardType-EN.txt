@@ -1,0 +1,11 @@
+﻿<tr>
+    <td class="tg-yw4l">
+        <b> <span> {CardTypeName} <br /> </span> </b>
+        RECEIVED<br />
+        Count: <span style="float: right; padding-right: 10px;"> {CardTypeReceivedCount} </span><br />
+        Amount:  <span style="float: right; padding-right: 10px;"> {CardTypeReceivedAmount} {Currency} </span><br />
+        RETURNED<br>
+        Count: <span style="float: right; padding-right: 10px;"> {CardTypeReturnedCount}</span><br />
+        Amount:  <span style="float: right; padding-right: 10px;"> {CardTypeReturnedAmount} {Currency}</span><br />
+    </td>
+</tr>

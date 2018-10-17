@@ -1,0 +1,11 @@
+﻿<tr>
+    <td class="tg-yw4l">
+        <b> <span> {CardTypeName} <br /> </span> </b>
+        PRIJATÉ<br />
+        Počet: <span style="float: right; padding-right: 10px;"> {CardTypeReceivedCount} </span><br />
+        Suma:  <span style="float: right; padding-right: 10px;"> {CardTypeReceivedAmount} {Currency}</span><br />
+        VRÁTENÉ<br>
+        Počet: <span style="float: right; padding-right: 10px;"> {CardTypeReturnedCount}</span><br />
+        Suma:  <span style="float: right; padding-right: 10px;"> {CardTypeReturnedAmount} {Currency}</span><br />
+    </td>
+</tr>

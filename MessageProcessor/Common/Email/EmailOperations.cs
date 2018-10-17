@@ -27,9 +27,28 @@ namespace Verisoft.CardixNET.TMS.Common.Email
             if (model == null)
                 return;
 
-            string template = PrepareEmailTemplate(model);
+            string template = string.Empty;
+            if (model.TxType == 1) // EOD
+                template = PrepareEmailTemplateForEOD(model);
+            else
+                template = PrepareCardTypeForSummary(model);
+
+            string emailSubject = string.Empty;
+
+            if (model.Language.ToUpper() == "EN" && model.TxType == 1) // EOD in English
+                emailSubject = "MPOS: EOD Details";
+            else if (model.Language.ToUpper() != "EN" && model.TxType == 1)
+                emailSubject = "MPOS: Uzávierka";
+            else if (model.Language.ToUpper() == "EN" && model.TxType == 0) // Summary in English
+                emailSubject = "MPOS: Summary";
+            else if (model.Language.ToUpper() != "EN" && model.TxType == 0)
+                emailSubject = "MPOS: Medzisúčet";
+
             if (!string.IsNullOrEmpty(template))
-                SendToEmailTable(template, model.ReceiverEmailAddress, model.EmailSubject, terminal.TERMINAL_ID);
+                SendToEmailTable(template: template,
+                    receiverEmailAddress: model.ReceiverEmailAddress,
+                    subject: emailSubject,
+                    terminalId: terminal.TERMINAL_ID);
         }
 
         private EmailTemplateModel PrepareEmailTemplateModel(RequestModel requestModel, TERMINAL terminal)
@@ -63,6 +82,18 @@ namespace Verisoft.CardixNET.TMS.Common.Email
                 TerminalId = terminal.TERMINAL_CODE,
                 ReceiverEmailAddress = terminal.CONTACTINFO.EMAIL,
             };
+
+            if (!string.IsNullOrEmpty(requestModel.CurrencyCode))
+            {
+                using (UnitOfWork unitOfWork = new UnitOfWork())
+                {
+                    var currency = unitOfWork.CurrencyRepository.Find(requestModel.CurrencyCode);
+                    if (currency != null)
+                        model.Currency = currency.ALPHABETICCODE;
+                }
+            }
+            else
+                model.Currency = ConfigurationManager.AppSettings["DefaultCurrencySymbol"];
 
             var tag00 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "00");
             if (tag00 != null)
@@ -111,7 +142,6 @@ namespace Verisoft.CardixNET.TMS.Common.Email
             if (tag14 != null)
                 model.ResponseMessagePrint = Encoding.UTF8.GetString(MessageParserHelper.HexStringToByteArray(tag14.ValueStr, false)).Trim();
 
-            // PSD 15 geldiğinde 16 gelmeyecek.
             var tag15 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "15"); // LOCAL SUMMARY / HOST SUMMARY
             if (tag15 != null)
             {
@@ -208,117 +238,203 @@ namespace Verisoft.CardixNET.TMS.Common.Email
                 }
             }
 
-            if (model.TxType == 1) // EOD 
-            {
-                if (model.Language.ToUpper() != "EN")
-                    model.EmailSubject = "MPOS: Uzávierka";
-                else
-                    model.EmailSubject = "MPOS: EOD Details";
-            }
-            else // Summary
-            {
-                if (model.Language.ToUpper() != "EN")
-                    model.EmailSubject = "MPOS: Medzisúčet";
-                else
-                    model.EmailSubject = "MPOS: Summary";
-            }
-
-            if (model.Language.ToUpper() != "EN")
-                model.HostTitle = "Autorizačná centrála";
-            else
-                model.HostTitle = "Authorization Host";
-
             return model;
         }
 
-        private string PrepareEmailTemplate(EmailTemplateModel model)
+        //private string PrepareEmailTemplate(EmailTemplateModel model)
+        //{
+        //    if (model == null)
+        //        return null;
+
+        //    string filePath = string.Format("{0}{1}\\{2}.txt", AppDomain.CurrentDomain.BaseDirectory, "Templates", "IntermediateSummary");
+
+        //    var template = System.IO.File.ReadAllText(filePath);
+
+        //    template = template.Replace("{Model.Title}", model.Title)
+        //        .Replace("{Model.MerchantName}", model.MerchantName)
+        //        .Replace("{Model.Date}", model.TransactionDateTime)
+        //        .Replace("{Model.Batch}", model.Batch)
+        //        .Replace("{Model.Stan}", model.Stan)
+        //        .Replace("{Model.TerminalId}", model.TerminalId);
+
+        //    string eodTr = string.Empty;
+
+        //    foreach (var modelEodData in model.EodDatas) // PSD 17
+        //    {
+        //        eodTr += $"<tr><td class=\"tg-yw4l\"> <b> <span style=\"padding - left: 30px\">  {modelEodData.CardTypeName}<br></b> </span> PRIJATÉ (Received)<br>Počet: <span style=\"float: right; padding - right: 10px;\"> {modelEodData.SaleCount} </span><br> Suma:<span style=\"float: right; padding - right: 10px;\"> {modelEodData.SaleAmount} € </span>" +
+        //                 $"<br>VRÁTENÉ (Returned)<br>Počet: <span style=\"float: right; padding - right: 10px;\"> {modelEodData.RefundCount}</span> <br>Suma: <span style=\"float: right; padding - right: 10px;\"> {modelEodData.RefundAmount} €</span><br></td></tr>";
+        //    }
+
+        //    if (model.TerminalTotal != null) // PDS Local 15 / Local 16
+        //    {
+        //        eodTr += $"<tr><td class=\"tg-yw4l\"> <b> <span style=\"padding - left: 30px\"> TERMINÁL<br></b> </span> PRIJATÉ<br> Počet: <span style=\"float: right; padding - right: 10px;\">  {model.TerminalTotal.SaleCount} </span><br>" +
+        //                 $"Suma:<span style=\"float: right; padding - right: 10px;\"> {model.TerminalTotal.SaleAmount} €</span><br>" +
+        //                 $"VRÁTENÉ<br> Počet: <span style=\"float: right; padding - right: 10px;\"> {model.TerminalTotal.RefundCount} </span><br>Suma: <span style=\"float: right; padding - right: 10px;\"> {model.TerminalTotal.RefundAmount} €</span></td></tr>";
+        //    }
+
+        //    string bottomMessage;
+
+        //    if (model.TxType == 1) // EOD
+        //    {
+        //        if (model.HostTotal != null) // PSD 15 Host
+        //        {
+        //            eodTr += $"<tr><td class=\"tg-yw4l\"> <b> <span style=\"padding - left: 30px\"> {model.HostTitle} <br></b> </span> PRIJATÉ<br> Počet: <span style=\"float: right; padding - right: 10px;\">  {model.HostTotal.SaleCount} </span><br>" +
+        //                     $"Suma:<span style=\"float: right; padding - right: 10px;\"> {model.HostTotal.SaleAmount} €</span><br>" +
+        //                     $"VRÁTENÉ<br> Počet: <span style=\"float: right; padding - right: 10px;\"> {model.HostTotal.RefundCount} </span><br>Suma: <span style=\"float: right; padding - right: 10px;\"> {model.HostTotal.RefundAmount} €</span></td></tr>";
+        //        }
+        //        bottomMessage = "Doklad pre priebežnú kontrolu transakcií prijatých platobným terminálom do momentu vyhotovenia tejto uzávierky.";
+        //    }
+        //    else
+        //    {
+        //        bottomMessage = "Doklad pre priebežnú kontrolu transakcií zrealizovaných platobným terminálom od momentu poslednej uzávierky do momentu vyhotovenia tohto medzisúčtu.";
+        //    }
+
+        //    string tempTitle = "Terminál";
+
+        //    if (model.Language.ToUpper() == "EN")
+        //        tempTitle = "Terminal";
+
+        //    if (!string.IsNullOrEmpty(model.ResponseMessageHost) || !string.IsNullOrEmpty(model.ResponseMessageDisplay) ||
+        //        !string.IsNullOrEmpty(model.ResponseMessagePrint))
+        //    {
+        //        eodTr += "<tr><td class=\"tg-yw4l\"><b> <span style=\"padding - left: 30px\"> Response Message<br></b> </span>";
+
+        //        if (!string.IsNullOrEmpty(model.ResponseMessageHost))
+        //        {
+        //            eodTr += $"{model.HostTitle}: <span style=\"float: right; padding - right: 10px;\"> {model.ResponseMessageHost} </span><br>";
+        //        }
+
+        //        if (!string.IsNullOrEmpty(model.ResponseMessageDisplay) && !string.IsNullOrEmpty(model.ResponseMessagePrint))
+        //        {
+        //            eodTr += $"{tempTitle} : <span style=\"float: right; padding - right: 10px;\">   { model.ResponseMessageDisplay } </span><br>";
+        //            eodTr += $"<span style=\"float: right; padding - right: 10px;\">   { model.ResponseMessagePrint } </span><br>";
+        //        }
+        //        else
+        //        {
+        //            if (!string.IsNullOrEmpty(model.ResponseMessageDisplay))
+        //            {
+        //                eodTr += $"{tempTitle} : <span style=\"float: right; padding - right: 10px;\">   { model.ResponseMessageDisplay } </span><br>";
+        //            }
+
+        //            if (!string.IsNullOrEmpty(model.ResponseMessagePrint))
+        //            {
+        //                eodTr += $"{tempTitle} : <span style=\"float: right; padding - right: 10px;\">   { model.ResponseMessagePrint } </span><br>";
+        //            }
+        //        }
+
+        //        eodTr += "</td></tr>";
+        //    }
+
+        //    template = template.Replace("{Model.Body}", eodTr);
+        //    template = template.Replace("{Model.BottomMessage}", bottomMessage);
+
+        //    return template;
+        //}
+
+        private string PrepareEmailTemplateForEOD(EmailTemplateModel model)
         {
             if (model == null)
                 return null;
 
-            string filePath = string.Format("{0}{1}\\{2}.txt", AppDomain.CurrentDomain.BaseDirectory, "Templates", "IntermediateSummary");
+            string filePath = string.Format("{0}{1}\\{2}-{3}.txt", AppDomain.CurrentDomain.BaseDirectory, "Templates", "EOD", model.Language);
 
             var template = System.IO.File.ReadAllText(filePath);
 
-            template = template.Replace("{Model.Title}", model.Title)
-                .Replace("{Model.MerchantName}", model.MerchantName)
-                .Replace("{Model.Date}", model.TransactionDateTime)
-                .Replace("{Model.Batch}", model.Batch)
-                .Replace("{Model.Stan}", model.Stan)
-                .Replace("{Model.TerminalId}", model.TerminalId);
+            template = template.Replace("{MerchantName}", model.MerchantName)
+                .Replace("{TransactionDateTime}", model.TransactionDateTime)
+                .Replace("{BatchNumber}", model.Batch)
+                .Replace("{ReportNumber}", model.Stan)
+                .Replace("{TerminalCode}", model.TerminalId)
+                .Replace("{TerminalReceivedCount}", model.TerminalTotal.SaleCount.ToString())
+                .Replace("{TerminalReceivedAmount}", model.TerminalTotal.SaleAmount)
+                .Replace("{TerminalReturnedCount}", model.TerminalTotal.RefundCount.ToString())
+                .Replace("{TerminalReturnedAmount}", model.TerminalTotal.RefundAmount)
+                .Replace("{HostReceivedCount}", model.HostTotal.SaleCount.ToString())
+                .Replace("{HostReceivedAmount}", model.HostTotal.SaleAmount)
+                .Replace("{HostReturnedCount}", model.HostTotal.RefundCount.ToString())
+                .Replace("{HostReturnedAmount}", model.HostTotal.RefundAmount)
+                .Replace("{Currency}", model.Currency)
+                .Replace("{HostResponseMessage}", model.ResponseMessageHost);
 
-            string eodTr = string.Empty;
-
-            foreach (var modelEodData in model.EodDatas) // PSD 17
-            {
-                eodTr += $"<tr><td class=\"tg-yw4l\"> <b> <span style=\"padding - left: 30px\">  {modelEodData.CardTypeName}<br></b> </span> PRIJATÉ (Received)<br>Počet: <span style=\"float: right; padding - right: 10px;\"> {modelEodData.SaleCount} </span><br> Suma:<span style=\"float: right; padding - right: 10px;\"> {modelEodData.SaleAmount} € </span>" +
-                         $"<br>VRÁTENÉ (Returned)<br>Počet: <span style=\"float: right; padding - right: 10px;\"> {modelEodData.RefundCount}</span> <br>Suma: <span style=\"float: right; padding - right: 10px;\"> {modelEodData.RefundAmount} €</span><br></td></tr>";
-            }
-
-            if (model.TerminalTotal != null) // PDS Local 15 / Local 16
-            {
-                eodTr += $"<tr><td class=\"tg-yw4l\"> <b> <span style=\"padding - left: 30px\"> TERMINÁL<br></b> </span> PRIJATÉ<br> Počet: <span style=\"float: right; padding - right: 10px;\">  {model.TerminalTotal.SaleCount} </span><br>" +
-                         $"Suma:<span style=\"float: right; padding - right: 10px;\"> {model.TerminalTotal.SaleAmount} €</span><br>" +
-                         $"VRÁTENÉ<br> Počet: <span style=\"float: right; padding - right: 10px;\"> {model.TerminalTotal.RefundCount} </span><br>Suma: <span style=\"float: right; padding - right: 10px;\"> {model.TerminalTotal.RefundAmount} €</span></td></tr>";
-            }
-
-            string bottomMessage;
-
-            if (model.TxType == 1) // EOD
-            {
-                if (model.HostTotal != null) // PSD 15 Host
-                {
-                    eodTr += $"<tr><td class=\"tg-yw4l\"> <b> <span style=\"padding - left: 30px\"> {model.HostTitle} <br></b> </span> PRIJATÉ<br> Počet: <span style=\"float: right; padding - right: 10px;\">  {model.HostTotal.SaleCount} </span><br>" +
-                             $"Suma:<span style=\"float: right; padding - right: 10px;\"> {model.HostTotal.SaleAmount} €</span><br>" +
-                             $"VRÁTENÉ<br> Počet: <span style=\"float: right; padding - right: 10px;\"> {model.HostTotal.RefundCount} </span><br>Suma: <span style=\"float: right; padding - right: 10px;\"> {model.HostTotal.RefundAmount} €</span></td></tr>";
-                }
-                bottomMessage = "Doklad pre priebežnú kontrolu transakcií prijatých platobným terminálom do momentu vyhotovenia tejto uzávierky.";
-            }
-            else
-            {
-                bottomMessage = "Doklad pre priebežnú kontrolu transakcií zrealizovaných platobným terminálom od momentu poslednej uzávierky do momentu vyhotovenia tohto medzisúčtu.";
-            }
-
-            string tempTitle = "Terminál";
-
-            if (model.Language.ToUpper() == "EN")
-                tempTitle = "Terminal";
-
-            if (!string.IsNullOrEmpty(model.ResponseMessageHost) || !string.IsNullOrEmpty(model.ResponseMessageDisplay) ||
-                !string.IsNullOrEmpty(model.ResponseMessagePrint))
-            {
-                eodTr += "<tr><td class=\"tg-yw4l\"><b> <span style=\"padding - left: 30px\"> Response Message<br></b> </span>";
-
-                if (!string.IsNullOrEmpty(model.ResponseMessageHost))
-                {
-                    eodTr += $"{model.HostTitle}: <span style=\"float: right; padding - right: 10px;\"> {model.ResponseMessageHost} </span><br>";
-                }
-
-                if (!string.IsNullOrEmpty(model.ResponseMessageDisplay) && !string.IsNullOrEmpty(model.ResponseMessagePrint))
-                {
-                    eodTr += $"{tempTitle} : <span style=\"float: right; padding - right: 10px;\">   { model.ResponseMessageDisplay } </span><br>";
-                    eodTr += $"<span style=\"float: right; padding - right: 10px;\">   { model.ResponseMessagePrint } </span><br>";
-                }
-                else
-                {
-                    if (!string.IsNullOrEmpty(model.ResponseMessageDisplay))
-                    {
-                        eodTr += $"{tempTitle} : <span style=\"float: right; padding - right: 10px;\">   { model.ResponseMessageDisplay } </span><br>";
-                    }
-
-                    if (!string.IsNullOrEmpty(model.ResponseMessagePrint))
-                    {
-                        eodTr += $"{tempTitle} : <span style=\"float: right; padding - right: 10px;\">   { model.ResponseMessagePrint } </span><br>";
-                    }
-                }
-
-                eodTr += "</td></tr>";
-            }
-
-            template = template.Replace("{Model.Body}", eodTr);
-            template = template.Replace("{Model.BottomMessage}", bottomMessage);
+            template = template.Replace("{CardTypesModel}", PrepareCardTypeForEOD(model));
 
             return template;
+        }
+
+        private string PrepareCardTypeForEOD(EmailTemplateModel model)
+        {
+            if (model == null)
+                return null;
+
+            if (!model.EodDatas.Any())
+                return null;
+
+            string filePath = string.Format("{0}{1}\\{2}-{3}.txt", AppDomain.CurrentDomain.BaseDirectory, "Templates", "EOD-CardType", model.Language);
+
+            var template = System.IO.File.ReadAllText(filePath);
+
+            string cardTypeHtmlStringModel = null;
+            foreach (var eodDetailModel in model.EodDatas)
+            {
+                cardTypeHtmlStringModel += template.Replace("{CardTypeName}", eodDetailModel.CardTypeName)
+                    .Replace("{CardTypeReceivedCount}", eodDetailModel.SaleCount.ToString())
+                    .Replace("{CardTypeReceivedAmount}", eodDetailModel.SaleAmount)
+                    .Replace("{CardTypeReturnedCount}", eodDetailModel.RefundCount.ToString())
+                    .Replace("{CardTypeReturnedAmount}", eodDetailModel.RefundAmount)
+                    .Replace("{Currency}", model.Currency);
+            }
+
+            return cardTypeHtmlStringModel;
+        }
+
+        private string PrepareEmailTemplateForSummary(EmailTemplateModel model)
+        {
+            if (model == null)
+                return null;
+
+            string filePath = string.Format("{0}{1}\\{2}-{3}.txt", AppDomain.CurrentDomain.BaseDirectory, "Templates", "Summary", model.Language);
+
+            var template = System.IO.File.ReadAllText(filePath);
+
+            template = template.Replace("{MerchantName}", model.MerchantName)
+                .Replace("{TransactionDateTime}", model.TransactionDateTime)
+                .Replace("{TerminalCode}", model.TerminalId)
+                .Replace("{TerminalReceivedCount}", model.TerminalTotal.SaleCount.ToString())
+                .Replace("{TerminalReceivedAmount}", model.TerminalTotal.SaleAmount)
+                .Replace("{TerminalReturnedCount}", model.TerminalTotal.RefundCount.ToString())
+                .Replace("{TerminalReturnedAmount}", model.TerminalTotal.RefundAmount)
+                .Replace("{Currency}", model.Currency)
+                .Replace("{HostResponseMessage}", model.ResponseMessageHost);
+
+            template = template.Replace("{CardTypesModel}", PrepareCardTypeForSummary(model));
+
+            return template;
+        }
+
+        private string PrepareCardTypeForSummary(EmailTemplateModel model)
+        {
+            if (model == null)
+                return null;
+
+            if (!model.EodDatas.Any())
+                return null;
+
+            string filePath = string.Format("{0}{1}\\{2}-{3}.txt", AppDomain.CurrentDomain.BaseDirectory, "Templates", "Summary-CardType", model.Language);
+
+            var template = System.IO.File.ReadAllText(filePath);
+
+            string cardTypeHtmlStringModel = null;
+            foreach (var eodDetailModel in model.EodDatas)
+            {
+                cardTypeHtmlStringModel += template.Replace("{CardTypeName}", eodDetailModel.CardTypeName)
+                    .Replace("{CardTypeReceivedCount}", eodDetailModel.SaleCount.ToString())
+                    .Replace("{CardTypeReceivedAmount}", eodDetailModel.SaleAmount)
+                    .Replace("{CardTypeReturnedCount}", eodDetailModel.RefundCount.ToString())
+                    .Replace("{CardTypeReturnedAmount}", eodDetailModel.RefundAmount)
+                    .Replace("{Currency}", model.Currency);
+            }
+
+            return cardTypeHtmlStringModel;
         }
 
         private void SendToEmailTable(string template, string receiverEmailAddress, string subject, int terminalId)

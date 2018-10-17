@@ -198,6 +198,14 @@
     <Compile Include="Domain\Services\Sms\Atom\SmsRepository.cs" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Templates\Summary-CardType-EN.txt" />
+    <Content Include="Templates\Summary-EN.txt" />
+    <Content Include="Templates\Summary-CardType-SK.txt" />
+    <Content Include="Templates\EOD-CardType-SK.txt" />
+    <Content Include="Templates\EOD-CardType-EN.txt" />
+    <Content Include="Templates\Summary-SK.txt" />
+    <Content Include="Templates\EOD-SK.txt" />
+    <Content Include="Templates\EOD-EN.txt" />
     <Content Include="Templates\IntermediateSummary.txt" />
     <Content Include="Templates\Sms-SK.txt" />
     <Content Include="Templates\Sms-EN.txt" />

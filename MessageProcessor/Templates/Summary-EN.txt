@@ -1,0 +1,123 @@
+﻿<html>
+<head>
+    <style type="text/css">
+        .tg {
+            border-collapse: collapse;
+            border-spacing: 0;
+            width: 395px;
+        }
+
+            .tg td {
+                font-family: Arial, sans-serif;
+                font-size: 14px;
+                padding: 10px 5px;
+                border-style: solid;
+                border-width: 1px;
+                overflow: hidden;
+                word-break: normal;
+                border-color: black;
+            }
+
+            .tg th {
+                font-family: Arial, sans-serif;
+                font-size: 14px;
+                font-weight: normal;
+                padding: 10px 5px;
+                border-style: solid;
+                border-width: 1px;
+                overflow: hidden;
+                word-break: normal;
+                border-color: black;
+            }
+
+            .tg .tg-0r18 {
+                font-size: 14px;
+                border-color: inherit;
+                text-align: center;
+                vertical-align: top
+            }
+
+            .tg .tg-ksf5 {
+                font-size: 13px;
+                background-color: #c0c0c0;
+                border-color: inherit;
+                vertical-align: top
+            }
+
+            .tg .tg-us36 {
+                border-color: inherit;
+                vertical-align: top
+            }
+
+            .tg .tg-xxzo {
+                background-color: #c0c0c0;
+                border-color: inherit;
+                vertical-align: top
+            }
+
+            .tg .tg-yw4l {
+                vertical-align: top
+            }
+    </style>
+</head>
+
+<body>
+    <table class="tg">
+        <tr>
+            <th class="tg-0r18"><span style="font-weight:bold">SUMMARY</span></th>
+        </tr>
+
+        <tr>
+            <td class="tg-us36">
+                From: Československá obchodná banka, a.s. <br />
+                Merchant: {MerchantName}<br />
+                Date and time: {TransactionDateTime}<br />
+                <b>
+                    Terminal: {TerminalCode}
+                </b>
+            </td>
+        </tr>
+
+        {CardTypesModel}
+        <!-- Card Types Begin-->
+        <!--<tr>
+            <td class="tg-yw4l">
+                <b> <span style="padding - left: 30px"> MASTERCARD<br /> </span> </b>
+                PRIJATÉ<br />
+                Počet: <span style="float: right; padding - right: 10px;"> 1 </span><br />
+                Suma:  <span style="float: right; padding - right: 10px;"> 3.33 € </span><br />
+                VRÁTENÉ<br>
+                Počet: <span style="float: right; padding - right: 10px;"> 0</span><br />
+                Suma:  <span style="float: right; padding - right: 10px;"> 0.00 €</span><br />
+            </td>
+        </tr>-->
+        <!-- Card Types End-->
+
+        <tr>
+            <td class="tg-yw4l">
+                <b> <span> TERMINAL<br /> </span> </b>
+                RECEIVED<br />
+                Count: <span style="float: right; padding-right: 10px;">  {TerminalReceivedCount} </span><br />
+                Amount:<span style="float: right; padding-right: 10px;"> {TerminalReceivedAmount} {Currency}</span><br />
+                RETURNED<br />
+                Count: <span style="float: right; padding-right: 10px;"> {TerminalReturnedCount} </span><br />
+                Amount: <span style="float: right; padding-right: 10px;"> {TerminalReturnedAmount} {Currency}</span>
+            </td>
+        </tr>
+
+        <tr>
+            <td class="tg-yw4l">
+                <b> <span> Response Message<br /> </span></b>
+                Authorization Host: <span style="float: right; padding-right: 10px;"> {HostResponseMessage} </span><br />
+                <!--Terminal : <span style="float: right; padding - right: 10px;"> SÚČTY NESÚHLASIA </span><br />-->
+            </td>
+        </tr>
+
+        <tr>
+            <td class="tg-yw4l">
+                Report for the intermediate check of transactions executed by payment terminal since last EOD until the moment of the execution of this summary.
+            </td>
+        </tr>
+    </table>
+</body>
+</html>
