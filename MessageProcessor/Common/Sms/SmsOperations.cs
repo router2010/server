@@ -25,7 +25,10 @@ namespace Verisoft.CardixNET.TMS.Common.Sms
 
             string cardholderGsmNumber = MessageParserHelper.HexStringToString(tag10.ValueStr).Trim();
             if (!string.IsNullOrEmpty(cardholderGsmNumber))
-                cardholderGsmNumber = cardholderGsmNumber.Replace("+", string.Empty);
+                cardholderGsmNumber = cardholderGsmNumber.Replace("+", string.Empty).Replace(" ", "");
+
+            if (cardholderGsmNumber.Substring(0, 2) == "00")
+                cardholderGsmNumber = cardholderGsmNumber.Substring(2, cardholderGsmNumber.Length - 2);
 
             var model = PrepareSMSTemplateModel(requestModel, terminal);
             if (model == null)
@@ -168,7 +171,7 @@ namespace Verisoft.CardixNET.TMS.Common.Sms
             var sms = new SMS
             {
                 SMSSENDER_ID = int.Parse(ConfigurationManager.AppSettings["SMSSENDER"]),
-                DEVICE_TYPE = 2, // FLYPOS
+                DEVICE_TYPE = (int)Enums.DeviceType.Flypos,
                 TERMINAL_ID = terminalId,
                 PRIORITY = 1,
                 RECEIVER_GSM = cardholderGsmNumber,
@@ -222,7 +225,7 @@ namespace Verisoft.CardixNET.TMS.Common.Sms
             return template;
         }
 
-        public static string RemoveLineFromTemplate(string template, int linesCount)
+        private static string RemoveLineFromTemplate(string template, int linesCount)
         {
             List<string> lines = Regex.Split(template, "\r\n|\r|\n").ToList();
             lines.RemoveAt(linesCount);

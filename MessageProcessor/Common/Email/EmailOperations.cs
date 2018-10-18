@@ -453,7 +453,7 @@ namespace Verisoft.CardixNET.TMS.Common.Email
             var email = new EMAIL
             {
                 EMAILSENDER_ID = int.Parse(ConfigurationManager.AppSettings["EMAILSENDER"]),
-                DEVICE_TYPE = 2, // FLYPOS
+                DEVICE_TYPE = (int)Enums.DeviceType.Flypos,
                 TERMINAL_ID = terminalId,
                 PRIORITY = 1,
                 RECEIVER = receiverEmailAddress,

@@ -153,6 +153,13 @@
             /// B:Actual number
             /// </summary>
             aBBBBBBB
-        } 
+        }
+
+        public enum DeviceType
+        {
+            Android = 3094,
+            Iphone = 3095,
+            Flypos = 3111
+        }
     }
 }
