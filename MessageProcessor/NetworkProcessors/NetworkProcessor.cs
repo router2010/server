@@ -250,7 +250,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
 
                     if (tblVersions != null)
                     {
-                        if (Version != tblVersions.TABLE_VERSION)
+                        if (!Version.Equals(tblVersions.TABLE_VERSION, StringComparison.OrdinalIgnoreCase))
                             return false; // if false download certificates
                     }
 
@@ -279,7 +279,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                 }
                 status = CheckCertificateVersions(MessageParserHelper.HexStringToByteArray(tag22.ValueStr, false));
             }
-           
+
             if (status == false)
             {
                 List<byte> dataArray = new List<byte>();
@@ -395,7 +395,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
 
                     string internalErrorMessage = string.Empty;
 
-                    if(missingPDSTags.Any())
+                    if (missingPDSTags.Any())
                     {
                         foreach (var missingPDSTag in missingPDSTags)
                         {
