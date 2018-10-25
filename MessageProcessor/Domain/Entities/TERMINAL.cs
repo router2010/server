@@ -81,6 +81,8 @@ namespace Verisoft.CardixNET.TMS.Domain.Entities
         public int? LASTUPDATEUSER_ID { get; set; }
         public int STATUS { get; set; }
 
+        public DateTime? LAST_EOD_DATE { get; set; }
+
         [Computed]
         public CONTACTINFO CONTACTINFO { get; set; }
 
