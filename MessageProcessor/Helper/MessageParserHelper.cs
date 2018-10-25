@@ -108,6 +108,19 @@ namespace Verisoft.CardixNET.TMS.Helper
             return sb.ToString();
         }
 
+        public static string[] SplitStringByLength(string value, int length)
+        {
+            int strLength = value.Length;
+            int strCount = (strLength + length - 1) / length;
+            string[] result = new string[strCount];
+            for (int i = 0; i < strCount; ++i)
+            {
+                result[i] = value.Substring(i * length, Math.Min(length, strLength));
+                strLength -= length;
+            }
+            return result;
+        }
+
         public static string ByteArrayToHexString(byte[] byteArray, bool asDecimal)
         {
             string result = string.Empty;

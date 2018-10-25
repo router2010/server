@@ -7,6 +7,7 @@ using Verisoft.CardixNET.TMS.Domain.Services.ResponseCode;
 using Verisoft.CardixNET.TMS.Domain.Services.ResponseData;
 using Verisoft.CardixNET.TMS.Domain.Services.Sms;
 using Verisoft.CardixNET.TMS.Domain.Services.Terminal;
+using Verisoft.CardixNET.TMS.Domain.Services.TableVersions;
 
 namespace Verisoft.CardixNET.TMS.Domain.UnitOfWork
 {
@@ -27,6 +28,8 @@ namespace Verisoft.CardixNET.TMS.Domain.UnitOfWork
         ICurrencyRepository CurrencyRepository { get; }
 
         IEmailRepository EmailRepository { get; }
+ 
+        ITableVersionsRepository TableVersionsRepository { get; }
 
         void Commit();
     }

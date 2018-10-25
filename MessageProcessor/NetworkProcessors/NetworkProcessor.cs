@@ -17,6 +17,7 @@ using Verisoft.CardixNET.TMS.Processors;
 using Verisoft.CardixNET.TMS.Processors.Model;
 using Verisoft.Logger;
 
+
 namespace Verisoft.CardixNET.TMS.NetworkProcessors
 {
     public class NetworkProcessor : IProcessor
@@ -32,6 +33,8 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
         private readonly CommonReflection _commonReflection;
 
         private TERMINAL _terminal;
+
+        private List<string> missingPDSTags = new List<string>();
 
         public NetworkProcessor()
         {
@@ -62,7 +65,12 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                 _commonReflection.TryToFillObject(RequestModel, out ResponseModel);
 
                 if (NetworkMessagesResponse.INTERNAL_RESPONSE_CODE == ResponseCodesInternal.SUCCESSFUL)
-                    GetResponseData();
+                {
+                    if (RequestModel.ProcessingCode == ProcessingCodes.PrmCertDownload || RequestModel.ProcessingCode == ProcessingCodes.PrmCertDownloadContinue)
+                        GetResponseDataCertificates();
+                    else
+                        GetResponseDataFullParameter();
+                }
 
                 SetResponseMessage();
 
@@ -143,8 +151,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                 NetworkMessagesRequest.ERROR_MESSAGE = _isoMsgContainerReflection.ValidationErrorModel.JsonErrorMessage;
             }
         }
-
-        private void GetResponseData()
+        private void GetResponseDataFullParameter()
         {
             List<byte> dataArray = new List<byte>();
             List<RESPONSE_DATA> responseDatas = new List<RESPONSE_DATA>();
@@ -170,12 +177,12 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                 if (fullPackageSize > ResponseMaxPackageSize)
                 {
                     copySize = ResponseMaxPackageSize;
-                    ResponseModel.ProcessingCode = "900001";
+                    ResponseModel.ProcessingCode = ProcessingCodes.PrmDownloadContinue;
                 }
                 else
                 {
                     copySize = fullPackageSize;
-                    ResponseModel.ProcessingCode = "900000";
+                    ResponseModel.ProcessingCode = ProcessingCodes.PrmDownload;
                 }
 
                 if (RequestModel.AdditionalPrivateData != null && RequestModel.AdditionalPrivateData.ObjectList != null)
@@ -192,10 +199,10 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                         if (copySize > ResponseMaxPackageSize)
                         {
                             copySize = ResponseMaxPackageSize;
-                            ResponseModel.ProcessingCode = "900001";
+                            ResponseModel.ProcessingCode = ProcessingCodes.PrmDownloadContinue;
                         }
                         else
-                            ResponseModel.ProcessingCode = "900000";
+                            ResponseModel.ProcessingCode = ProcessingCodes.PrmDownload;
                     }
                 }
 
@@ -209,6 +216,137 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                 Array.Copy(data.ToArray(), 0, ResponseModel.PackageData, 2, data.Count());
             }
         }
+
+        private bool CheckCertificateVersions(byte[] tag22str)
+        {
+            int j = 0;
+
+            try
+            {
+                for (int i = 0; i < 3; i++)
+                {
+                    UnitOfWork unitOfWork = new UnitOfWork();
+                    TABLE_VERSIONS tblVersions = new TABLE_VERSIONS();
+
+                    byte[] arrayTbleID = new byte[2];
+                    byte[] arrayVersID = new byte[4];
+
+                    Array.Copy(tag22str, j, arrayTbleID, 0, 2);
+                    j += 2;
+                    Array.Copy(tag22str, j, arrayVersID, 0, 4);
+                    j += 4;
+
+                    var TableID = int.Parse(MessageParserHelper.ByteArrayToHexString(arrayTbleID, false), System.Globalization.NumberStyles.HexNumber);
+                    var Version = MessageParserHelper.ByteArrayToHexString(arrayVersID, false);
+
+                    if (TableID == int.Parse(ParameterTableTypes.VCERTROOT.Value))
+                        tblVersions = unitOfWork.TableVersionsRepository.FindByTableType((int)Enums.TableType.VCERTROOT);
+                    else if (TableID == int.Parse(ParameterTableTypes.VCERTCLIENT.Value))
+                        tblVersions = unitOfWork.TableVersionsRepository.FindByTableType((int)Enums.TableType.VCERTCLIENT);
+                    else if (TableID == int.Parse(ParameterTableTypes.VCERTKEY.Value))
+                        tblVersions = unitOfWork.TableVersionsRepository.FindByTableType((int)Enums.TableType.VCERTKEY);
+                    else
+                        tblVersions = null;
+
+                    if (tblVersions != null)
+                    {
+                        if (Version != tblVersions.TABLE_VERSION)
+                            return false; // if false download certificates
+                    }
+
+                }
+            }
+            catch (System.Exception ex)
+            {
+                return true;
+            }
+
+            return true;
+        }
+
+        private void GetResponseDataCertificates()
+        {
+            bool status = false;
+            var tag22 = RequestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "22");
+
+            if (RequestModel.ProcessingCode == ProcessingCodes.PrmCertDownload)
+            {
+                if (tag22 == null)
+                {
+                    NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.MISSING_PDS_TAG;
+                    missingPDSTags.Add("22");
+                    return;
+                }
+                status = CheckCertificateVersions(MessageParserHelper.HexStringToByteArray(tag22.ValueStr, false));
+            }
+           
+            if (status == false)
+            {
+                List<byte> dataArray = new List<byte>();
+                List<RESPONSE_DATA> responseDatas = new List<RESPONSE_DATA>();
+                int tmsoffset = 0, fullPackageSize = 0, copySize = 0;
+
+                using (UnitOfWork unitOfWork = new UnitOfWork())
+                {
+                    responseDatas = unitOfWork.ResponseDataRepository.GetAllCertificatesResponseData().ToList();
+                }
+
+                if (responseDatas.Any())
+                {
+                    foreach (var responseData in responseDatas)
+                    {
+                        dataArray.AddRange(responseData.DATA);
+                    }
+
+                    fullPackageSize = dataArray.Count;
+
+                    int ResponseMaxPackageSize = Convert.ToInt32(ConfigurationManager.AppSettings["ResponseMaxPackageSize"]);
+                    byte[] data = new byte[ResponseMaxPackageSize];
+
+                    if (fullPackageSize > ResponseMaxPackageSize)
+                    {
+                        copySize = ResponseMaxPackageSize;
+                        ResponseModel.ProcessingCode = ProcessingCodes.PrmCertDownloadContinue;
+                    }
+                    else
+                    {
+                        copySize = fullPackageSize;
+                        ResponseModel.ProcessingCode = ProcessingCodes.PrmCertDownload;
+                    }
+
+                    if (RequestModel.AdditionalPrivateData != null && RequestModel.AdditionalPrivateData.ObjectList != null)
+                    {
+                        var tag09 = RequestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "09");
+
+                        if (tag09 != null)
+                        {
+                            int ValueOftag09 = tag09.Value[0] << 8 * 3 | tag09.Value[1] << 8 * 2 | tag09.Value[2] << 8 * 1 | tag09.Value[3] << 8 * 0;
+                            tmsoffset = ValueOftag09 + ResponseMaxPackageSize; // ilk paketteki 999
+
+                            copySize = fullPackageSize - tmsoffset;
+
+                            if (copySize > ResponseMaxPackageSize)
+                            {
+                                copySize = ResponseMaxPackageSize;
+                                ResponseModel.ProcessingCode = ProcessingCodes.PrmCertDownloadContinue;
+                            }
+                            else
+                                ResponseModel.ProcessingCode = ProcessingCodes.PrmCertDownload;
+                        }
+                    }
+
+                    Array.Resize(ref data, copySize);
+                    Array.Copy(dataArray.ToArray(), tmsoffset, data, 0, copySize);
+
+                    PrepareField63(tmsoffset, fullPackageSize, dataArray.ToArray());
+
+                    ResponseModel.PackageData = new byte[data.Count() + 2];
+                    Array.Copy(MessageParserHelper.Pack(data.Count().ToString().PadLeft(4, '0')), 0, ResponseModel.PackageData, 0, 2);
+                    Array.Copy(data.ToArray(), 0, ResponseModel.PackageData, 2, data.Count());
+                }
+            }
+        }
+
 
         private void PrepareField63(int offset, int packageSize, byte[] dataArray)
         {
@@ -254,7 +392,22 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                 if (responseCode != null)
                 {
                     NetworkMessagesResponse.RESPONSE_CODE = responseCode.RESPONSE_CODE;
-                    NetworkMessagesResponse.INTERNAL_ERROR_MESSAGE = responseCode.INTERNAL_ERROR_MESSAGE;
+
+                    string internalErrorMessage = string.Empty;
+
+                    if(missingPDSTags.Any())
+                    {
+                        foreach (var missingPDSTag in missingPDSTags)
+                        {
+                            internalErrorMessage += string.Format(responseCode.INTERNAL_ERROR_MESSAGE + ", ", missingPDSTag);
+                        }
+                        internalErrorMessage = internalErrorMessage.Remove(internalErrorMessage.Length - 1);
+                    }
+                    else
+                        internalErrorMessage = responseCode.INTERNAL_ERROR_MESSAGE;
+
+
+                    NetworkMessagesResponse.INTERNAL_ERROR_MESSAGE = internalErrorMessage;
                 }
             }
 
@@ -270,8 +423,8 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
 
         private void SendSms()
         {
-            if(RequestModel.ProcessingCode != "029899" && RequestModel.ProcessingCode != "009899" &&
-               RequestModel.ProcessingCode != "209899" && RequestModel.ProcessingCode != "229899")
+            if (RequestModel.ProcessingCode != ProcessingCodes.VoidReceiptCopy && RequestModel.ProcessingCode != ProcessingCodes.SaleReceiptCopy &&
+               RequestModel.ProcessingCode != ProcessingCodes.RefundReceiptCopy && RequestModel.ProcessingCode != ProcessingCodes.OriginaVoidReceiptCopy)
                 return;
 
             if (NetworkMessagesResponse.INTERNAL_RESPONSE_CODE == ResponseCodesInternal.SUCCESSFUL)
@@ -280,8 +433,8 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
 
         private void SendEmail()
         {
-            if (RequestModel.ProcessingCode != "929800" && RequestModel.ProcessingCode != "949800" &&
-                RequestModel.ProcessingCode != "949899")
+            if (RequestModel.ProcessingCode != ProcessingCodes.Summary && RequestModel.ProcessingCode != ProcessingCodes.EndOfDay &&
+                RequestModel.ProcessingCode != ProcessingCodes.EndOfDayReceiptCopy)
                 return;
 
             if (NetworkMessagesResponse.INTERNAL_RESPONSE_CODE == ResponseCodesInternal.SUCCESSFUL)

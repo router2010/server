@@ -18,6 +18,8 @@ using Verisoft.CardixNET.TMS.Domain.Services.Sms;
 using Verisoft.CardixNET.TMS.Domain.Services.Sms.Atom;
 using Verisoft.CardixNET.TMS.Domain.Services.Terminal;
 using Verisoft.CardixNET.TMS.Domain.Services.Terminal.Atom;
+using Verisoft.CardixNET.TMS.Domain.Services.TableVersions;
+using Verisoft.CardixNET.TMS.Domain.Services.TableVersions.Atom;
 
 namespace Verisoft.CardixNET.TMS.Domain.UnitOfWork
 {
@@ -33,6 +35,7 @@ namespace Verisoft.CardixNET.TMS.Domain.UnitOfWork
         private ISmsRepository _smsRepository;
         private ICurrencyRepository _currencyRepository;
         private IEmailRepository _emailRepository;
+        private ITableVersionsRepository _tableversionsRepository;
         private bool _disposed;
 
         public UnitOfWork()
@@ -80,6 +83,12 @@ namespace Verisoft.CardixNET.TMS.Domain.UnitOfWork
         {
             get { return _emailRepository ?? (_emailRepository = new EmailRepository(_transaction)); }
         }
+
+        public ITableVersionsRepository TableVersionsRepository
+        {
+            get { return _tableversionsRepository ?? (_tableversionsRepository = new TableVersionsRepository(_transaction)); }
+        }
+
 
         public void Commit()
         {

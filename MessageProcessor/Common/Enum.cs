@@ -161,5 +161,20 @@
             Iphone = 3095,
             Flypos = 3111
         }
+
+        public enum TableType
+        {
+            VTERM = 2045,
+            VEOD = 2055,
+            VCOM = 2056,
+            VBIN = 2057,
+            VEMVCON = 2058,
+            VEMVCLSPP3 = 2059, //Master
+            VEMVCLSPW2 = 2060,  //Visa
+            VEMVCAK = 3066,
+            VCERTROOT = 3108,
+            VCERTCLIENT = 3109,
+            VCERTKEY = 3110,
+        }
     }
 }

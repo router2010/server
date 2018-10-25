@@ -11,7 +11,7 @@
         public const string EXPIRED_CARD_STATUS = "0006";
         public const string LOST_CARD_STATUS = "0007";
         public const string READY_FOR_ISSUING_STATUS = "0009";
-        public const string STOLEN_CARD_STATUS = "0010";
+        public const string MISSING_PDS_TAG = "0010";
         public const string CANCELLED_CARD_STATUS = "0011";
         public const string MISSING_DATA_FIELD52 = "0012";
         public const string MISSING_DATA_FIELD55 = "0013";

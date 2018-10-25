@@ -8,6 +8,7 @@ namespace Verisoft.CardixNET.TMS.Domain.Services.ResponseData
         IEnumerable<RESPONSE_DATA> All();
         RESPONSE_DATA Find(int id);
         IEnumerable<RESPONSE_DATA> GetResponseDataByTerminalId(int terminalId);
+        IEnumerable<RESPONSE_DATA> GetAllCertificatesResponseData();
         void Add(RESPONSE_DATA entity);
         void Remove(int id);
         void Remove(RESPONSE_DATA entity);
