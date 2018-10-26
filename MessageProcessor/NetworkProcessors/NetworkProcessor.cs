@@ -353,6 +353,15 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                             else
                                 ResponseModel.ProcessingCode = ProcessingCodes.PrmCertDownload;
                         }
+                        else
+                        {
+                            if (RequestModel.ProcessingCode != ProcessingCodes.PrmCertDownload)
+                            {
+                                NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.MISSING_PDS_TAG;
+                                missingPDSTags.Add("09");
+                            }
+
+                        }
                     }
 
                     Array.Resize(ref data, copySize);
