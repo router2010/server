@@ -94,10 +94,13 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Common\ApplicationSettings.cs" />
+    <Compile Include="Common\CipherUtility.cs" />
     <Compile Include="Common\Converter.cs" />
     <Compile Include="Common\Email\EmailOperations.cs" />
     <Compile Include="Common\Email\Model\EmailTemplateModel.cs" />
     <Compile Include="Common\Email\Model\EODDetailModel.cs" />
+    <Compile Include="Common\Encode.cs" />
     <Compile Include="Common\Enum.cs" />
     <Compile Include="Common\Constant.cs" />
     <Compile Include="Common\ProcessingCodes.cs" />
@@ -111,18 +114,34 @@
     <Compile Include="Domain\Cache\CacheManager.cs" />
     <Compile Include="Domain\Dtos\DeviceDetail.cs" />
     <Compile Include="Domain\Dtos\PosEntryMode.cs" />
+    <Compile Include="Domain\Entities\ACQUIRER.cs" />
     <Compile Include="Domain\Entities\CONTACTINFO.cs" />
     <Compile Include="Domain\Entities\CURRENCY.cs" />
     <Compile Include="Domain\Entities\EMAIL.cs" />
     <Compile Include="Domain\Entities\ISO_MESSAGE.cs" />
     <Compile Include="Domain\Entities\MERCHANT.cs" />
     <Compile Include="Domain\Entities\NETWORK_MESSAGES.cs" />
+    <Compile Include="Domain\Entities\PERMISSION_DATA.cs" />
     <Compile Include="Domain\Entities\RESPONSE_CODES.cs" />
     <Compile Include="Domain\Entities\RESPONSE_DATA.cs" />
     <Compile Include="Domain\Entities\SMS.cs" />
     <Compile Include="Domain\Entities\TABLE_VERSIONS.cs" />
     <Compile Include="Domain\Entities\TERMINAL.cs" />
+    <Compile Include="Domain\Entities\TERMINAL_ACQUIRER_MAP.cs" />
+    <Compile Include="Domain\ResponseData\ParameterTableHeader.cs" />
+    <Compile Include="Domain\ResponseData\VTERM\Model\VTerm.cs" />
+    <Compile Include="Domain\ResponseData\VTERM\Model\VTermBase.cs" />
+    <Compile Include="Domain\ResponseData\VTERM\ResponseDataVTermMappingExtensions.cs" />
+    <Compile Include="Domain\Services\Acquirer\Atom\AcquirerRepository.cs" />
+    <Compile Include="Domain\Services\Acquirer\IAcquirerRepository.cs" />
+    <Compile Include="Domain\Services\Constant\Atom\ConstantRepository.cs" />
+    <Compile Include="Domain\Services\Constant\IConstantRepository.cs" />
+    <Compile Include="Domain\Services\ContactInfo\Atom\ContactInfoRepository.cs" />
+    <Compile Include="Domain\Services\ContactInfo\IContactInfoRepository.cs" />
     <Compile Include="Domain\Services\Currency\Atom\CurrencyRepository.cs" />
+    <Compile Include="Domain\Services\NetworkMessage\Model\PermissionDataModel.cs" />
+    <Compile Include="Domain\Services\PermissionData\Atom\PermissionDataRepository.cs" />
+    <Compile Include="Domain\Services\PermissionData\IPermissionDataRepository.cs" />
     <Compile Include="Domain\Services\TableVersions\Atom\TableVersionsRepository.cs" />
     <Compile Include="Domain\Services\TableVersions\ITableVersionsRepository.cs" />
     <Compile Include="Domain\Services\Email\Atom\EmailRepository.cs" />
@@ -135,6 +154,8 @@
     <Compile Include="Domain\Services\ResponseData\Atom\ResponseDataRepository.cs" />
     <Compile Include="Domain\Services\ResponseData\IResponseDataRepository.cs" />
     <Compile Include="Domain\Services\Sms\ISmsRepository.cs" />
+    <Compile Include="Domain\Services\TerminalAcquirerMap\Atom\TerminalAcquirerMapRepository.cs" />
+    <Compile Include="Domain\Services\TerminalAcquirerMap\ITerminalAcquirerMapRepository.cs" />
     <Compile Include="Domain\Services\Terminal\Atom\TerminalRepository.cs" />
     <Compile Include="Domain\Services\Terminal\ITerminalRepository.cs" />
     <Compile Include="Domain\UnitOfWork\IUnitOfWork.cs" />
@@ -191,20 +212,25 @@
     </BootstrapperPackage>
   </ItemGroup>
   <ItemGroup>
+    <Folder Include="Domain\Services\Acquirer\Model\" />
+    <Folder Include="Domain\Services\Constant\Model\" />
+    <Folder Include="Domain\Services\ContactInfo\Model\" />
     <Folder Include="Domain\Services\Currency\Model\" />
     <Folder Include="Domain\Services\Email\Model\" />
     <Folder Include="Domain\Services\IsoMesssage\Model\" />
-    <Folder Include="Domain\Services\NetworkMessage\Model\" />
+    <Folder Include="Domain\Services\PermissionData\Model\" />
     <Folder Include="Domain\Services\ResponseCode\Model\" />
     <Folder Include="Domain\Services\ResponseData\Model\" />
     <Folder Include="Domain\Services\Sms\Model\" />
     <Folder Include="Domain\Services\TableVersions\Model\" />
+    <Folder Include="Domain\Services\TerminalAcquirerMap\Model\" />
     <Folder Include="Domain\Services\Terminal\Model\" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Domain\Services\Sms\Atom\SmsRepository.cs" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Domain\Entities\CONSTANT.cs" />
     <Content Include="Templates\Summary-CardType-EN.txt" />
     <Content Include="Templates\Summary-EN.txt" />
     <Content Include="Templates\Summary-CardType-SK.txt" />

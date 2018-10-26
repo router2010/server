@@ -30,13 +30,7 @@ namespace Verisoft.CardixNET.TMS.Domain.Services.Terminal.Atom
         }
 
         public TERMINAL GetTerminalByTerminalCodeAndSerialNo(string terminalCode, string serialNo)
-        {
-            //return Connection.Query<TERMINAL>(
-            //    "SELECT * FROM CARDIX.[TERMINAL] WHERE SERIAL_NO = @SERIAL_NO",
-            //    param: new { SERIAL_NO = serialNo },
-            //    transaction: Transaction
-            //).FirstOrDefault();
-
+        { 
             string sql = "SELECT * FROM CARDIX.TERMINAL T INNER JOIN CARDIX.CONTACTINFO C ON C.OBJECT_ID = T.TERMINAL_ID AND C.OBJECTTYPE_ID = 4 INNER JOIN CARDIX.MERCHANT M ON M.MERCHANT_ID = T.MERCHANT_ID WHERE T.TERMINAL_CODE=@TERMINAL_CODE AND T.SERIAL_NO = @SERIAL_NO";
 
             return Connection.Query<TERMINAL, CONTACTINFO, MERCHANT, TERMINAL>(sql,

@@ -7,6 +7,7 @@ using Verisoft.CardixNET.TMS.Common.Email;
 using Verisoft.CardixNET.TMS.Common.Sms;
 using Verisoft.CardixNET.TMS.Config;
 using Verisoft.CardixNET.TMS.Domain.Entities;
+using Verisoft.CardixNET.TMS.Domain.ResponseData.VTERM;
 using Verisoft.CardixNET.TMS.Domain.UnitOfWork;
 using Verisoft.CardixNET.TMS.Extensions;
 using Verisoft.CardixNET.TMS.Extensions.Reflection;
@@ -118,6 +119,9 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
 
                 else if (_terminal.STATUS != (int)Enums.Flag.ACTIVE)
                     NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.TERMINAL_STATUS_NOT_ACTIVE;
+
+                else
+                    ResponseDataVTermMappingExtensions.AddResponseDataVTERMToResponseDataRepository(_terminal.TERMINAL_ID);
             }
         }
 

@@ -4,7 +4,8 @@
     {
         public enum Flag
         {
-            ACTIVE = 1
+            ACTIVE = 1,
+            SETUP = 3096
         }
 
         public enum PropertyType
@@ -175,6 +176,20 @@
             VCERTROOT = 3108,
             VCERTCLIENT = 3109,
             VCERTKEY = 3110,
+        }
+
+        public enum ObjectType
+        {
+            Merchant = 3,
+            Terminal = 4,
+            BIN = 1033,
+            TerminalAcquirer = 2040,
+            Chain = 3093
+        }
+        public enum TerminalAcquirerStatus
+        {
+            Active = 2041,
+            Passive = 2043
         }
     }
 }
