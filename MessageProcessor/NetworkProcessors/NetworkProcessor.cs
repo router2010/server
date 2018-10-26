@@ -209,9 +209,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                     }
                     else
                     {
-                        if(RequestModel.ProcessingCode == ProcessingCodes.PrmDownload)
-                           tmsoffset = 0;
-                        else
+                        if(RequestModel.ProcessingCode != ProcessingCodes.PrmDownload)
                         {
                             NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.MISSING_PDS_TAG;
                             missingPDSTags.Add("09");
