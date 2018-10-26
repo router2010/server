@@ -59,10 +59,9 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
 
                 CheckTerminal();
 
-                SendEmail();
+                CheckTag22(); // This operation must be done at the end of flow
 
-                SendSms();
-
+                // This below line must be under the operation
                 _commonReflection.TryToFillObject(RequestModel, out ResponseModel);
 
                 if (NetworkMessagesResponse.INTERNAL_RESPONSE_CODE == ResponseCodesInternal.SUCCESSFUL)
@@ -78,7 +77,10 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
 
                 // TODO : 0500 mesajları için ayrı bir processor yazılacak.
                 if (isoMessageContainer.Mti.Class == Enums.IsoClass.Reconciliation)
-                    UpdateTerminalEODDate(_terminal);
+                {
+                    _terminal.LAST_EOD_DATE = DateTime.Now;
+                    UpdateTerminal(_terminal);
+                }
 
                 NetworkMessagesResponse = _networkMessageReflection.FillNetworkMessageResponse(NetworkMessagesResponse, isoMessageContainer, ResponseModel, out resMsg);
 
@@ -87,6 +89,8 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                     unitOfWork.NetworkMessageRepository.Add(NetworkMessagesResponse);
                     unitOfWork.Commit();
                 }
+
+                TerminalStatusUpdate();
             }
             catch (System.Exception ex)
             {
@@ -109,6 +113,42 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
             };
         }
 
+        private void TerminalStatusUpdate()
+        {
+            if (RequestModel.ProcessingCode == ProcessingCodes.PrmDownloadComplete)
+            {
+                using (IUnitOfWork unitOfWork = new UnitOfWork())
+                {
+                    _terminal.STATUS = (int)Enums.Flag.ACTIVE;
+                    UpdateTerminal(_terminal);
+                }
+            }
+        }
+
+        private void CheckTag22()
+        {
+            if (RequestModel.ProcessingCode == ProcessingCodes.PrmDownload || 
+                RequestModel.ProcessingCode == ProcessingCodes.PrmDownloadContinue ||
+                RequestModel.ProcessingCode == ProcessingCodes.PrmDownloadComplete ||
+                RequestModel.ProcessingCode == ProcessingCodes.PrmCertDownload ||
+                RequestModel.ProcessingCode == ProcessingCodes.PrmCertDownloadContinue ||
+                RequestModel.ProcessingCode == ProcessingCodes.PrmCertComplete)
+                return;
+
+            var tag22 = RequestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "22");
+
+            if (tag22 == null)
+            {
+                SendEmail();
+                SendSms();
+            }
+            else if (tag22.ValueStr == ParameterTableTypes.ConnectionType.Manual)
+            {
+                SendEmail();
+                SendSms();
+            }
+        }
+
         private void CheckTerminal()
         {
             using (UnitOfWork unitOfWork = new UnitOfWork())
@@ -117,11 +157,8 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                 if (_terminal == null)
                     NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.NO_RECORD;
 
-                else if (_terminal.STATUS != (int)Enums.Flag.ACTIVE)
+                else if (_terminal.STATUS != (int)Enums.Flag.ACTIVE && _terminal.STATUS != (int)Enums.Flag.SETUP)
                     NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.TERMINAL_STATUS_NOT_ACTIVE;
-
-                else
-                    ResponseDataVTermMappingExtensions.AddResponseDataVTERMToResponseDataRepository(_terminal.TERMINAL_ID);
             }
         }
 
@@ -166,6 +203,16 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
             List<byte> dataArray = new List<byte>();
             int tmsoffset = 0, fullPackageSize = 0, copySize = 0;
 
+            if (RequestModel.ProcessingCode == ProcessingCodes.PrmDownload)
+            {
+                using (IUnitOfWork unitOfWork = new UnitOfWork())
+                {
+                    ResponseDataVTermMappingExtensions.DeleteResponseDataToResponseDataRepository(unitOfWork, Enums.TableType.VTERM, _terminal.TERMINAL_ID);
+                    ResponseDataVTermMappingExtensions.AddResponseDataVTERMToResponseDataRepository(unitOfWork, _terminal.TERMINAL_ID);
+                    unitOfWork.Commit();
+                }
+            }
+
             List<RESPONSE_DATA> responseDatas = GetResponseData();
 
             if (responseDatas.Any())
@@ -195,7 +242,6 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                 {
                     var tag09 = RequestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "09");
 
-
                     if (tag09 != null)
                     {
                         int ValueOftag09 = tag09.Value[0] << 8 * 3 | tag09.Value[1] << 8 * 2 | tag09.Value[2] << 8 * 1 | tag09.Value[3] << 8 * 0;
@@ -213,12 +259,11 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                     }
                     else
                     {
-                        if(RequestModel.ProcessingCode != ProcessingCodes.PrmDownload)
+                        if (RequestModel.ProcessingCode != ProcessingCodes.PrmDownload)
                         {
                             NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.MISSING_PDS_TAG;
                             missingPDSTags.Add("09");
                         }
-                        
                     }
                 }
 
@@ -238,7 +283,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
             using (UnitOfWork unitOfWork = new UnitOfWork())
             {
                 return unitOfWork.ResponseDataRepository.GetResponseDataByTerminalId(_terminal.TERMINAL_ID)
-                       .OrderBy(r => r.TABLE_TYPE_ID).ToList();
+                    .OrderBy(r => r.TABLE_TYPE_ID).ToList();
             }
         }
 
@@ -249,44 +294,36 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
 
             int j = 0;
 
-            try
+            for (int i = 0; i < 3; i++)
             {
-                for (int i = 0; i < 3; i++)
+                UnitOfWork unitOfWork = new UnitOfWork();
+                TABLE_VERSIONS tblVersions = new TABLE_VERSIONS();
+
+                byte[] arrayTbleID = new byte[2];
+                byte[] arrayVersID = new byte[4];
+
+                Array.Copy(tag22str, j, arrayTbleID, 0, 2);
+                j += 2;
+                Array.Copy(tag22str, j, arrayVersID, 0, 4);
+                j += 4;
+
+                var TableID = int.Parse(MessageParserHelper.ByteArrayToHexString(arrayTbleID, false), System.Globalization.NumberStyles.HexNumber);
+                var Version = MessageParserHelper.ByteArrayToHexString(arrayVersID, false);
+
+                if (TableID == int.Parse(ParameterTableTypes.VCERTROOT.Value))
+                    tblVersions = unitOfWork.TableVersionsRepository.FindByTableType((int)Enums.TableType.VCERTROOT);
+                else if (TableID == int.Parse(ParameterTableTypes.VCERTCLIENT.Value))
+                    tblVersions = unitOfWork.TableVersionsRepository.FindByTableType((int)Enums.TableType.VCERTCLIENT);
+                else if (TableID == int.Parse(ParameterTableTypes.VCERTKEY.Value))
+                    tblVersions = unitOfWork.TableVersionsRepository.FindByTableType((int)Enums.TableType.VCERTKEY);
+                else
+                    tblVersions = null;
+
+                if (tblVersions != null)
                 {
-                    UnitOfWork unitOfWork = new UnitOfWork();
-                    TABLE_VERSIONS tblVersions = new TABLE_VERSIONS();
-
-                    byte[] arrayTbleID = new byte[2];
-                    byte[] arrayVersID = new byte[4];
-
-                    Array.Copy(tag22str, j, arrayTbleID, 0, 2);
-                    j += 2;
-                    Array.Copy(tag22str, j, arrayVersID, 0, 4);
-                    j += 4;
-
-                    var TableID = int.Parse(MessageParserHelper.ByteArrayToHexString(arrayTbleID, false), System.Globalization.NumberStyles.HexNumber);
-                    var Version = MessageParserHelper.ByteArrayToHexString(arrayVersID, false);
-
-                    if (TableID == int.Parse(ParameterTableTypes.VCERTROOT.Value))
-                        tblVersions = unitOfWork.TableVersionsRepository.FindByTableType((int)Enums.TableType.VCERTROOT);
-                    else if (TableID == int.Parse(ParameterTableTypes.VCERTCLIENT.Value))
-                        tblVersions = unitOfWork.TableVersionsRepository.FindByTableType((int)Enums.TableType.VCERTCLIENT);
-                    else if (TableID == int.Parse(ParameterTableTypes.VCERTKEY.Value))
-                        tblVersions = unitOfWork.TableVersionsRepository.FindByTableType((int)Enums.TableType.VCERTKEY);
-                    else
-                        tblVersions = null;
-
-                    if (tblVersions != null)
-                    {
-                        if (!Version.Equals(tblVersions.TABLE_VERSION, StringComparison.OrdinalIgnoreCase))
-                            return false; // if false download certificates
-                    }
-
+                    if (!Version.Equals(tblVersions.TABLE_VERSION, StringComparison.OrdinalIgnoreCase))
+                        return false; // if false download certificates
                 }
-            }
-            catch (System.Exception ex)
-            {
-                throw;
             }
 
             return true;
@@ -364,7 +401,6 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                                 NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.MISSING_PDS_TAG;
                                 missingPDSTags.Add("09");
                             }
-
                         }
                     }
 
@@ -446,7 +482,6 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                     else
                         internalErrorMessage = responseCode.INTERNAL_ERROR_MESSAGE;
 
-
                     NetworkMessagesResponse.INTERNAL_ERROR_MESSAGE = internalErrorMessage;
                 }
             }
@@ -489,17 +524,14 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
             }
         }
 
-        private void UpdateTerminalEODDate(TERMINAL terminal)
+        private void UpdateTerminal(TERMINAL terminal)
         {
             if (terminal == null)
                 return;
 
             using (IUnitOfWork unitOfWork = new UnitOfWork())
             {
-                terminal.LAST_EOD_DATE = DateTime.Now;
-
                 unitOfWork.TerminalRepository.Update(terminal);
-
                 unitOfWork.Commit();
             }
         }

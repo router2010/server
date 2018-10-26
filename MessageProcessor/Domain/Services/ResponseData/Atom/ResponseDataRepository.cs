@@ -29,11 +29,26 @@ namespace Verisoft.CardixNET.TMS.Domain.Services.ResponseData.Atom
             ).FirstOrDefault();
         }
 
+        public RESPONSE_DATA Find(int tableType, int terminalId)
+        {
+            return Connection.Query<RESPONSE_DATA>(
+                "SELECT * FROM [RESPONSE].RESPONSE_DATA WHERE TABLE_TYPE_ID = @TABLE_TYPE_ID and TERMINAL_ID=@TERMINAL_ID",
+                param: new
+                {
+                    TABLE_TYPE_ID = tableType,
+                    TERMINAL_ID = terminalId
+                },
+                transaction: Transaction
+            ).FirstOrDefault();
+        }
+
         public IEnumerable<RESPONSE_DATA> GetResponseDataByTerminalId(int terminalId)
         {
             return Connection.Query<RESPONSE_DATA>(
                 "SELECT * FROM [RESPONSE].RESPONSE_DATA WHERE (TERMINAL_ID = @TERMINAL_ID OR TERMINAL_ID IS NULL ) AND (TABLE_TYPE_ID != @CERTROOT AND TABLE_TYPE_ID != @CERTCLIENT AND TABLE_TYPE_ID != @CERTKEY)",
-                param: new { TERMINAL_ID = terminalId,
+                param: new
+                {
+                    TERMINAL_ID = terminalId,
                     CERTROOT = Common.Enums.TableType.VCERTROOT,
                     CERTCLIENT = Common.Enums.TableType.VCERTCLIENT,
                     CERTKEY = Common.Enums.TableType.VCERTKEY
@@ -46,11 +61,12 @@ namespace Verisoft.CardixNET.TMS.Domain.Services.ResponseData.Atom
         {
             return Connection.Query<RESPONSE_DATA>(
                 "SELECT * FROM [RESPONSE].RESPONSE_DATA WHERE (TABLE_TYPE_ID = @CERTROOT OR TABLE_TYPE_ID = @CERTCLIENT OR TABLE_TYPE_ID = @CERTKEY)",
-                
-                param: new { 
-                             CERTROOT = Common.Enums.TableType.VCERTROOT,
-                             CERTCLIENT = Common.Enums.TableType.VCERTCLIENT,
-                             CERTKEY  = Common.Enums.TableType.VCERTKEY
+
+                param: new
+                {
+                    CERTROOT = Common.Enums.TableType.VCERTROOT,
+                    CERTCLIENT = Common.Enums.TableType.VCERTCLIENT,
+                    CERTKEY = Common.Enums.TableType.VCERTKEY
                 },
                 transaction: Transaction
             );

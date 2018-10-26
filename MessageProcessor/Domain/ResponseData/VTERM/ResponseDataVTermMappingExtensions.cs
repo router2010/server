@@ -13,7 +13,7 @@ namespace Verisoft.CardixNET.TMS.Domain.ResponseData.VTERM
 {
     public static class ResponseDataVTermMappingExtensions
     {
-        public static void AddResponseDataVTERMToResponseDataRepository(int terminalId)
+        public static void AddResponseDataVTERMToResponseDataRepository(IUnitOfWork unitOfWork, int terminalId)
         {
             var parameterTableHeader = GetParameterTableHeader();
             var vTermBase = GetVTermBase(terminalId);
@@ -41,14 +41,18 @@ namespace Verisoft.CardixNET.TMS.Domain.ResponseData.VTERM
                             INSERTUSER_ID = int.Parse(ConfigurationManager.AppSettings["InsertUserId"])
                         };
 
-                        using (IUnitOfWork unitOfWork = new UnitOfWork.UnitOfWork())
-                        {
-                            unitOfWork.ResponseDataRepository.Add(responseData);
-                            unitOfWork.Commit();
-                        }
+                        unitOfWork.ResponseDataRepository.Add(responseData);
                     }
                 }
             }
+        }
+
+        public static void DeleteResponseDataToResponseDataRepository(IUnitOfWork unitOfWork, Enums.TableType tableType, int terminalId)
+        {
+            var responseData = unitOfWork.ResponseDataRepository.Find((int)tableType, terminalId);
+
+            if (responseData != null)
+                unitOfWork.ResponseDataRepository.Remove(responseData);
         }
 
         private static List<VTerm> GetVTermList(int terminalId)

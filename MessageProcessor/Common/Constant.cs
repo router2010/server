@@ -103,5 +103,13 @@ namespace Verisoft.CardixNET.TMS.Common
             public static readonly string Value = "0014";
             public static readonly string Version = "00000001";
         }
+
+        public static class ConnectionType
+        {
+            public static readonly string Manual = "00";
+            public static readonly string WF = "01";
+            public static readonly string BT = "02";
+            public static readonly string VRS = "03";
+        }
     }
 }

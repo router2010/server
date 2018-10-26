@@ -15,8 +15,10 @@ namespace Verisoft.CardixNET.TMS.Common
         public const string RefundReceiptCopy              = "209899";
         public const string PrmDownload                    = "900000";
         public const string PrmDownloadContinue            = "900001";
+        public const string PrmDownloadComplete            = "900009";
         public const string PrmCertDownload                = "900005";
         public const string PrmCertDownloadContinue        = "900006";
+        public const string PrmCertComplete                = "900008";
         public const string Summary                        = "929800";
         public const string EndOfDay                       = "949800";
         public const string EndOfDayReceiptCopy            = "949899";

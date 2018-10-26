@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using Verisoft.CardixNET.TMS.Common;
 using Verisoft.CardixNET.TMS.Common.Sms;
 using Verisoft.CardixNET.TMS.Config;
@@ -52,7 +53,9 @@ namespace Verisoft.CardixNET.TMS.FinancialProcessors
 
                 CheckTerminal();
 
-                SendSms();
+                //SendSms();
+
+                CheckTag22(); // This operation must be done at the end of flow 
 
                 _commonReflection.TryToFillObject(RequestModel, out ResponseModel);
 
@@ -85,6 +88,20 @@ namespace Verisoft.CardixNET.TMS.FinancialProcessors
                 ResponseModel = ResponseModel,
                 ResponseData = resMsg
             };
+        }
+
+        private void CheckTag22()
+        {
+            var tag22 = RequestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "22");
+
+            if (tag22 == null)
+            { 
+                SendSms();
+            }
+            else if (tag22.ValueStr == ParameterTableTypes.ConnectionType.Manual)
+            { 
+                SendSms();
+            }
         }
 
         private void SendSms()
