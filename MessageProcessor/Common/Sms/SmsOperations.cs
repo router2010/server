@@ -14,6 +14,13 @@ namespace Verisoft.CardixNET.TMS.Common.Sms
 {
     public class SmsOperations
     {
+        private readonly string dateTimeFormat;
+
+        public SmsOperations()
+        {
+            dateTimeFormat = ConfigurationManager.AppSettings["DefaultDateTimeFormat"];
+        }
+
         public void PrepareSMS(RequestModel requestModel, TERMINAL terminal)
         {
             if (requestModel == null || terminal == null)
@@ -155,7 +162,7 @@ namespace Verisoft.CardixNET.TMS.Common.Sms
                     min = int.Parse(time.Substring(2, 2));
                     sec = int.Parse(time.Substring(4, 2));
 
-                    model.TransactionDateTime = new DateTime(year, month, day, hour, min, sec).ToString("yyyy-MM-dd HH:mm:ss");
+                    model.TransactionDateTime = new DateTime(year, month, day, hour, min, sec).ToString(dateTimeFormat);
                 }
             }
 
@@ -219,7 +226,7 @@ namespace Verisoft.CardixNET.TMS.Common.Sms
             if (string.IsNullOrEmpty(model.InvoiceNumber))
                 template = template.Remove(template.LastIndexOf(Environment.NewLine));
 
-            if (model.Language.ToUpper() != "EN")
+            if (model.Language.Equals("EN", StringComparison.OrdinalIgnoreCase))
                 template = Utility.RemoveDiacritics(template);
 
             return template;
