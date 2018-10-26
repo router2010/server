@@ -191,6 +191,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                 {
                     var tag09 = RequestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "09");
 
+
                     if (tag09 != null)
                     {
                         int ValueOftag09 = tag09.Value[0] << 8 * 3 | tag09.Value[1] << 8 * 2 | tag09.Value[2] << 8 * 1 | tag09.Value[3] << 8 * 0;
@@ -208,8 +209,14 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                     }
                     else
                     {
-                        NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.MISSING_PDS_TAG;
-                        missingPDSTags.Add("09");
+                        if(RequestModel.ProcessingCode == ProcessingCodes.PrmDownload)
+                           tmsoffset = 0;
+                        else
+                        {
+                            NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.MISSING_PDS_TAG;
+                            missingPDSTags.Add("09");
+                        }
+                        
                     }
                 }
 
