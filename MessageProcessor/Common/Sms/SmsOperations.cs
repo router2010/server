@@ -224,9 +224,9 @@ namespace Verisoft.CardixNET.TMS.Common.Sms
                 template = RemoveLineFromTemplate(template, 7);
 
             if (string.IsNullOrEmpty(model.InvoiceNumber))
-                template = template.Remove(template.LastIndexOf(Environment.NewLine));
+                template = template.Remove(template.LastIndexOf(Environment.NewLine, StringComparison.Ordinal));
 
-            if (model.Language.Equals("EN", StringComparison.OrdinalIgnoreCase))
+            if (!model.Language.Equals("EN", StringComparison.OrdinalIgnoreCase))
                 template = Utility.RemoveDiacritics(template);
 
             return template;

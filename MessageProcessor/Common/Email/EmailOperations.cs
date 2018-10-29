@@ -42,15 +42,13 @@ namespace Verisoft.CardixNET.TMS.Common.Email
 
             string emailSubject = string.Empty;
 
-            //if (model.Language.Equals("EN", StringComparison.OrdinalIgnoreCase))
-
             if (model.Language.Equals("EN", StringComparison.OrdinalIgnoreCase) && model.TxType == 1) // EOD in English
                 emailSubject = "MPOS: EOD Details";
-            else if (model.Language.ToUpper() != "EN" && model.TxType == 1)
+            else if (!model.Language.Equals("EN", StringComparison.OrdinalIgnoreCase) && model.TxType == 1)
                 emailSubject = "MPOS: Uzávierka";
             else if (model.Language.Equals("EN", StringComparison.OrdinalIgnoreCase) && model.TxType == 0) // Summary in English
                 emailSubject = "MPOS: Summary";
-            else if (model.Language.ToUpper() != "EN" && model.TxType == 0)
+            else if (!model.Language.Equals("EN", StringComparison.OrdinalIgnoreCase) && model.TxType == 0)
                 emailSubject = "MPOS: Medzisúčet";
 
             if (!string.IsNullOrEmpty(template))
