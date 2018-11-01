@@ -94,6 +94,8 @@ namespace Verisoft.CardixNET.TMS
                 isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.PrmCertDownloadContinue &&
                 isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.PrmDownload && 
                 isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.PrmDownloadContinue &&
+                isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.PrmRemoteDownload &&
+                isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.PrmRemoteDownloadContinue &&
                 isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.Refund && 
                 isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.RefundReceiptCopy &&
                 isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.Sale && 
