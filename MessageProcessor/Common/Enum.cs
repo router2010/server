@@ -175,6 +175,7 @@
             VCERTROOT = 3108,
             VCERTCLIENT = 3109,
             VCERTKEY = 3110,
+            VAPPLICATION = 3112
         }
     }
 }

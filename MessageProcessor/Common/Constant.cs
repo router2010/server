@@ -87,5 +87,12 @@ namespace Verisoft.CardixNET.TMS.Common
             public static readonly string Value = "0014";
             public static readonly string Version = "00000001";
         }
+
+        public static class VAPPLICATION
+        {
+            public static readonly string Name = "VAPPLICATION";
+            public static readonly string Value = "0015";
+            public static readonly string Version = "00000001";
+        }
     }
 }

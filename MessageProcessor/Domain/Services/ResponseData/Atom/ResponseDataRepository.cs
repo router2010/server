@@ -32,11 +32,12 @@ namespace Verisoft.CardixNET.TMS.Domain.Services.ResponseData.Atom
         public IEnumerable<RESPONSE_DATA> GetResponseDataByTerminalId(int terminalId)
         {
             return Connection.Query<RESPONSE_DATA>(
-                "SELECT * FROM [RESPONSE].RESPONSE_DATA WHERE (TERMINAL_ID = @TERMINAL_ID OR TERMINAL_ID IS NULL ) AND (TABLE_TYPE_ID != @CERTROOT AND TABLE_TYPE_ID != @CERTCLIENT AND TABLE_TYPE_ID != @CERTKEY)",
+                "SELECT * FROM [RESPONSE].RESPONSE_DATA WHERE (TERMINAL_ID = @TERMINAL_ID OR TERMINAL_ID IS NULL ) AND (TABLE_TYPE_ID != @CERTROOT AND TABLE_TYPE_ID != @CERTCLIENT AND TABLE_TYPE_ID != @CERTKEY AND TABLE_TYPE_ID != @REMOTEAPP)",
                 param: new { TERMINAL_ID = terminalId,
                     CERTROOT = Common.Enums.TableType.VCERTROOT,
                     CERTCLIENT = Common.Enums.TableType.VCERTCLIENT,
-                    CERTKEY = Common.Enums.TableType.VCERTKEY
+                    CERTKEY = Common.Enums.TableType.VCERTKEY,
+                    REMOTEAPP = Common.Enums.TableType.VAPPLICATION
                 },
                 transaction: Transaction
             );
@@ -51,6 +52,19 @@ namespace Verisoft.CardixNET.TMS.Domain.Services.ResponseData.Atom
                              CERTROOT = Common.Enums.TableType.VCERTROOT,
                              CERTCLIENT = Common.Enums.TableType.VCERTCLIENT,
                              CERTKEY  = Common.Enums.TableType.VCERTKEY
+                },
+                transaction: Transaction
+            );
+        }
+
+        public IEnumerable<RESPONSE_DATA> GetApplicationsResponseDate()
+        {
+            return Connection.Query<RESPONSE_DATA>(
+                "SELECT * FROM [RESPONSE].RESPONSE_DATA WHERE (TABLE_TYPE_ID = @REMOTEAPP )",
+
+                param: new
+                {
+                    REMOTEAPP = Common.Enums.TableType.VAPPLICATION
                 },
                 transaction: Transaction
             );
