@@ -84,11 +84,26 @@ namespace Verisoft.CardixNET.TMS
             Array.Copy(reqMessageBytes, offset, tempArray, 0, 3);
             isoMsgContainer.Subheader.ProcessingCode = MessageParserHelper.ByteArrayToHexString(tempArray, false);
 
-            // closed because we will also save 0200 and 0400 messages
-            //if (isoMsgContainer.Subheader.ProcessingCode != "900000" && isoMsgContainer.Subheader.ProcessingCode != "900001")
-            //{
-            //    throw new System.Exception(string.Format("Invalid Processing Code : {0}", isoMsgContainer.Subheader.ProcessingCode));
-            //}
+          
+
+            if (isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.EndOfDay && 
+                isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.EndOfDayReceiptCopy &&
+                isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.OriginalVoid && 
+                isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.OriginaVoidReceiptCopy &&
+                isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.PrmCertDownload && 
+                isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.PrmCertDownloadContinue &&
+                isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.PrmDownload && 
+                isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.PrmDownloadContinue &&
+                isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.Refund && 
+                isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.RefundReceiptCopy &&
+                isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.Sale && 
+                isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.SaleReceiptCopy &&
+                isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.Summary && 
+                isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.Void &&
+                isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.VoidReceiptCopy)
+            {
+                throw new System.Exception(string.Format("Invalid Processing Code : {0}", isoMsgContainer.Subheader.ProcessingCode));
+            }
 
             offset += 3 + 2;  // +2 byte MTI
 
