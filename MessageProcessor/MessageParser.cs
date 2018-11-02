@@ -85,7 +85,6 @@ namespace Verisoft.CardixNET.TMS
             isoMsgContainer.Subheader.ProcessingCode = MessageParserHelper.ByteArrayToHexString(tempArray, false);
 
           
-
             if (isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.EndOfDay && 
                 isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.EndOfDayReceiptCopy &&
                 isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.OriginalVoid && 

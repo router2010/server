@@ -170,6 +170,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                 NetworkMessagesRequest.ERROR_MESSAGE = _isoMsgContainerReflection.ValidationErrorModel.JsonErrorMessage;
             }
         }
+
         private void GetResponseDataRemoteApplicationDownload()
         {
             List<byte> dataArray = new List<byte>();
@@ -207,7 +208,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
 
                     if (tag09 != null)
                     {
-                        int ValueOftag09 = tag09.Value[0] << 8 * 3 | tag09.Value[1] << 8 * 2 | tag09.Value[2] << 8 * 1 | tag09.Value[3] << 8 * 0;
+                        int ValueOftag09 = (tag09.Value[0] << 8 * 3) | (tag09.Value[1] << 8 * 2) | (tag09.Value[2] << 8 * 1) | (tag09.Value[3] << 8 * 0);
                         tmsoffset = ValueOftag09 + ResponseMaxPackageSize; // ilk paketteki 999
 
                         copySize = fullPackageSize - tmsoffset;
@@ -222,7 +223,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                     }
                     else
                     {
-                        if (RequestModel.ProcessingCode != ProcessingCodes.PrmRemoteDownload)
+                        if (RequestModel.ProcessingCode != ProcessingCodes.PrmRemoteDownload) //First PACK do not Check TAG 09
                         {
                             NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.MISSING_PDS_TAG;
                             missingPDSTags.Add("09");
@@ -294,7 +295,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                     }
                     else
                     {
-                        if(RequestModel.ProcessingCode != ProcessingCodes.PrmDownload)
+                        if(RequestModel.ProcessingCode != ProcessingCodes.PrmDownload)  //First PACK do not Check TAG 09
                         {
                             NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.MISSING_PDS_TAG;
                             missingPDSTags.Add("09");
@@ -381,7 +382,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                         }
                         else
                         {
-                            if (RequestModel.ProcessingCode != ProcessingCodes.PrmDownload)
+                            if (RequestModel.ProcessingCode != ProcessingCodes.PrmCertDownload) //First PACK do not Check TAG 09
                             {
                                 NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.MISSING_PDS_TAG;
                                 missingPDSTags.Add("09");
