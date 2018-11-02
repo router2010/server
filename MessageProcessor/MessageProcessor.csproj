@@ -120,9 +120,12 @@
     <Compile Include="Domain\Entities\RESPONSE_CODES.cs" />
     <Compile Include="Domain\Entities\RESPONSE_DATA.cs" />
     <Compile Include="Domain\Entities\SMS.cs" />
+    <Compile Include="Domain\Entities\APPLICATION.cs" />
     <Compile Include="Domain\Entities\TABLE_VERSIONS.cs" />
     <Compile Include="Domain\Entities\TERMINAL.cs" />
     <Compile Include="Domain\Services\Currency\Atom\CurrencyRepository.cs" />
+    <Compile Include="Domain\Services\Application\Atom\ApplicationRepository.cs" />
+    <Compile Include="Domain\Services\Application\IApplicationVersionsRepository.cs" />
     <Compile Include="Domain\Services\TableVersions\Atom\TableVersionsRepository.cs" />
     <Compile Include="Domain\Services\TableVersions\ITableVersionsRepository.cs" />
     <Compile Include="Domain\Services\Email\Atom\EmailRepository.cs" />
@@ -191,6 +194,7 @@
     </BootstrapperPackage>
   </ItemGroup>
   <ItemGroup>
+    <Folder Include="Domain\Services\Application\Model\" />
     <Folder Include="Domain\Services\Currency\Model\" />
     <Folder Include="Domain\Services\Email\Model\" />
     <Folder Include="Domain\Services\IsoMesssage\Model\" />

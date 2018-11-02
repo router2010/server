@@ -72,7 +72,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                         case ProcessingCodes.PrmCertDownload:
                         case ProcessingCodes.PrmCertDownloadContinue:
                             GetResponseDataCertificates();
-                             break;
+                            break;
                         case ProcessingCodes.PrmDownload:
                         case ProcessingCodes.PrmDownloadContinue:
                             GetResponseDataFullParameter();
@@ -84,7 +84,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                         default:
                             break;
                     }
-                
+
                 }
 
                 SetResponseMessage();
@@ -173,73 +173,80 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
 
         private void GetResponseDataRemoteApplicationDownload()
         {
-            List<byte> dataArray = new List<byte>();
-            int tmsoffset = 0, fullPackageSize = 0, copySize = 0;
+            bool status = false;
 
-            List<RESPONSE_DATA> responseDatas = GetApplicationResponse();
+            status = CheckApplicationVersion();
 
-            if (responseDatas.Any())
+            if (status == false)
             {
-                foreach (var responseData in responseDatas)
+                List<byte> dataArray = new List<byte>();
+                int tmsoffset = 0, fullPackageSize = 0, copySize = 0;
+
+                List<RESPONSE_DATA> responseDatas = GetApplicationResponse();
+
+                if (responseDatas.Any())
                 {
-                    dataArray.AddRange(responseData.DATA);
-                }
-
-                fullPackageSize = dataArray.Count;
-
-                int ResponseMaxPackageSize = Convert.ToInt32(ConfigurationManager.AppSettings["ResponseMaxPackageSize"]);
-                byte[] data = new byte[ResponseMaxPackageSize];
-
-                if (fullPackageSize > ResponseMaxPackageSize)
-                {
-                    copySize = ResponseMaxPackageSize;
-                    ResponseModel.ProcessingCode = ProcessingCodes.PrmRemoteDownloadContinue;
-                }
-                else
-                {
-                    copySize = fullPackageSize;
-                    ResponseModel.ProcessingCode = ProcessingCodes.PrmRemoteDownload;
-                }
-
-                if (RequestModel.AdditionalPrivateData != null && RequestModel.AdditionalPrivateData.ObjectList != null)
-                {
-                    var tag09 = RequestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "09");
-
-
-                    if (tag09 != null)
+                    foreach (var responseData in responseDatas)
                     {
-                        int ValueOftag09 = (tag09.Value[0] << 8 * 3) | (tag09.Value[1] << 8 * 2) | (tag09.Value[2] << 8 * 1) | (tag09.Value[3] << 8 * 0);
-                        tmsoffset = ValueOftag09 + ResponseMaxPackageSize; // ilk paketteki 999
+                        dataArray.AddRange(responseData.DATA);
+                    }
 
-                        copySize = fullPackageSize - tmsoffset;
+                    fullPackageSize = dataArray.Count;
 
-                        if (copySize > ResponseMaxPackageSize)
-                        {
-                            copySize = ResponseMaxPackageSize;
-                            ResponseModel.ProcessingCode = ProcessingCodes.PrmRemoteDownloadContinue;
-                        }
-                        else
-                            ResponseModel.ProcessingCode = ProcessingCodes.PrmRemoteDownload;
+                    int ResponseMaxPackageSize = Convert.ToInt32(ConfigurationManager.AppSettings["ResponseMaxPackageSize"]);
+                    byte[] data = new byte[ResponseMaxPackageSize];
+
+                    if (fullPackageSize > ResponseMaxPackageSize)
+                    {
+                        copySize = ResponseMaxPackageSize;
+                        ResponseModel.ProcessingCode = ProcessingCodes.PrmRemoteDownloadContinue;
                     }
                     else
                     {
-                        if (RequestModel.ProcessingCode != ProcessingCodes.PrmRemoteDownload) //First PACK do not Check TAG 09
-                        {
-                            NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.MISSING_PDS_TAG;
-                            missingPDSTags.Add("09");
-                        }
-
+                        copySize = fullPackageSize;
+                        ResponseModel.ProcessingCode = ProcessingCodes.PrmRemoteDownload;
                     }
+
+                    if (RequestModel.AdditionalPrivateData != null && RequestModel.AdditionalPrivateData.ObjectList != null)
+                    {
+                        var tag09 = RequestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "09");
+
+
+                        if (tag09 != null)
+                        {
+                            int ValueOftag09 = (tag09.Value[0] << 8 * 3) | (tag09.Value[1] << 8 * 2) | (tag09.Value[2] << 8 * 1) | (tag09.Value[3] << 8 * 0);
+                            tmsoffset = ValueOftag09 + ResponseMaxPackageSize; // ilk paketteki 999
+
+                            copySize = fullPackageSize - tmsoffset;
+
+                            if (copySize > ResponseMaxPackageSize)
+                            {
+                                copySize = ResponseMaxPackageSize;
+                                ResponseModel.ProcessingCode = ProcessingCodes.PrmRemoteDownloadContinue;
+                            }
+                            else
+                                ResponseModel.ProcessingCode = ProcessingCodes.PrmRemoteDownload;
+                        }
+                        else
+                        {
+                            if (RequestModel.ProcessingCode != ProcessingCodes.PrmRemoteDownload) //First PACK do not Check TAG 09
+                            {
+                                NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.MISSING_PDS_TAG;
+                                missingPDSTags.Add("09");
+                            }
+
+                        }
+                    }
+
+                    Array.Resize(ref data, copySize);
+                    Array.Copy(dataArray.ToArray(), tmsoffset, data, 0, copySize);
+
+                    PrepareField63(tmsoffset, fullPackageSize, dataArray.ToArray());
+
+                    ResponseModel.PackageData = new byte[data.Count() + 2];
+                    Array.Copy(MessageParserHelper.Pack(data.Count().ToString().PadLeft(4, '0')), 0, ResponseModel.PackageData, 0, 2);
+                    Array.Copy(data.ToArray(), 0, ResponseModel.PackageData, 2, data.Count());
                 }
-
-                Array.Resize(ref data, copySize);
-                Array.Copy(dataArray.ToArray(), tmsoffset, data, 0, copySize);
-
-                PrepareField63(tmsoffset, fullPackageSize, dataArray.ToArray());
-
-                ResponseModel.PackageData = new byte[data.Count() + 2];
-                Array.Copy(MessageParserHelper.Pack(data.Count().ToString().PadLeft(4, '0')), 0, ResponseModel.PackageData, 0, 2);
-                Array.Copy(data.ToArray(), 0, ResponseModel.PackageData, 2, data.Count());
             }
         }
 
@@ -295,12 +302,12 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                     }
                     else
                     {
-                        if(RequestModel.ProcessingCode != ProcessingCodes.PrmDownload)  //First PACK do not Check TAG 09
+                        if (RequestModel.ProcessingCode != ProcessingCodes.PrmDownload)  //First PACK do not Check TAG 09
                         {
                             NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.MISSING_PDS_TAG;
                             missingPDSTags.Add("09");
                         }
-                        
+
                     }
                 }
 
@@ -428,6 +435,20 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
             }
         }
 
+        private bool CheckApplicationVersion()
+        {
+
+            UnitOfWork unitOfWork = new UnitOfWork();
+            APPLICATION app = new APPLICATION();
+
+            app = unitOfWork.ApplicationRepository.GetLastApplicationByStatus((int)Enums.Flag.ACTIVE);
+
+            if (!RequestModel.DeviceDetail.VersionNo.Equals(app.APP_VERSION.Replace(" ", string.Empty), StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            return true;
+
+        }
         private bool CheckCertificateVersions(byte[] tag22str)
         {
             if (tag22str == null)

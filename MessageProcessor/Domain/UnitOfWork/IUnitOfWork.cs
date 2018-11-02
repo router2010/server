@@ -8,6 +8,7 @@ using Verisoft.CardixNET.TMS.Domain.Services.ResponseData;
 using Verisoft.CardixNET.TMS.Domain.Services.Sms;
 using Verisoft.CardixNET.TMS.Domain.Services.Terminal;
 using Verisoft.CardixNET.TMS.Domain.Services.TableVersions;
+using Verisoft.CardixNET.TMS.Domain.Services.Application;
 
 namespace Verisoft.CardixNET.TMS.Domain.UnitOfWork
 {
@@ -30,6 +31,8 @@ namespace Verisoft.CardixNET.TMS.Domain.UnitOfWork
         IEmailRepository EmailRepository { get; }
  
         ITableVersionsRepository TableVersionsRepository { get; }
+
+        IApplicationRepository ApplicationRepository { get; }
 
         void Commit();
     }
