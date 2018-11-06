@@ -7,7 +7,7 @@
         public const string Void                           = "029800";
         public const string VoidReceiptCopy                = "029899";
         public const string OriginalVoid                   = "229800";
-        public const string OriginaVoidReceiptCopy         = "229899";
+        public const string OriginalVoidReceiptCopy        = "229899";
         public const string Refund                         = "209800";
         public const string RefundReceiptCopy              = "209899";
         public const string PrmDownload                    = "900000";

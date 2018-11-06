@@ -464,7 +464,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                 var app = unitOfWork.ApplicationRepository.GetLastApplicationByStatus((int)Enums.Flag.ACTIVE);
                 if (app == null)
                     return false;
-                if (!RequestModel.DeviceDetail.VersionNo.Equals(app.APP_VERSION.Replace(" ", string.Empty), StringComparison.OrdinalIgnoreCase))
+                if (!RequestModel.DeviceDetail.VersionNo.Equals(app.APPLICATION_VERSION.Replace(" ", string.Empty), StringComparison.OrdinalIgnoreCase))
                     return false;
                 else
                     return true;
@@ -476,10 +476,11 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                 return false;
 
             int j = 0;
+            bool valid = true;
 
+            UnitOfWork unitOfWork = new UnitOfWork();
             for (int i = 0; i < 3; i++)
             {
-                UnitOfWork unitOfWork = new UnitOfWork();
                 TABLE_VERSIONS tblVersions = new TABLE_VERSIONS();
 
                 byte[] arrayTbleID = new byte[2];
@@ -490,28 +491,31 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                 Array.Copy(tag22str, j, arrayVersID, 0, 4);
                 j += 4;
 
-                var TableID = int.Parse(MessageParserHelper.ByteArrayToHexString(arrayTbleID, false), System.Globalization.NumberStyles.HexNumber);
-                var Version = MessageParserHelper.ByteArrayToHexString(arrayVersID, false);
+                var tableID = int.Parse(MessageParserHelper.ByteArrayToHexString(arrayTbleID, false), System.Globalization.NumberStyles.HexNumber);
+                var version = MessageParserHelper.ByteArrayToHexString(arrayVersID, false);
 
-                if (TableID == int.Parse(ParameterTableTypes.VCERTROOT.Value))
+                if (tableID == int.Parse(ParameterTableTypes.VCERTROOT.Value))
                     tblVersions = unitOfWork.TableVersionsRepository.FindByTableType((int)Enums.TableType.VCERTROOT);
-                else if (TableID == int.Parse(ParameterTableTypes.VCERTCLIENT.Value))
+                else if (tableID == int.Parse(ParameterTableTypes.VCERTCLIENT.Value))
                     tblVersions = unitOfWork.TableVersionsRepository.FindByTableType((int)Enums.TableType.VCERTCLIENT);
-                else if (TableID == int.Parse(ParameterTableTypes.VCERTKEY.Value))
+                else if (tableID == int.Parse(ParameterTableTypes.VCERTKEY.Value))
                     tblVersions = unitOfWork.TableVersionsRepository.FindByTableType((int)Enums.TableType.VCERTKEY);
                 else
                     tblVersions = null;
 
-                unitOfWork.Dispose();
-
                 if (tblVersions != null)
                 {
-                    if (!Version.Equals(tblVersions.TABLE_VERSION, StringComparison.OrdinalIgnoreCase))
-                        return false; // if false download certificates
+                    if (!version.Equals(tblVersions.TABLE_VERSION, StringComparison.OrdinalIgnoreCase))
+                    {
+                        valid = false; // if false download certificates
+                        break;
+                    }
                 }
             }
 
-            return true;
+            unitOfWork.Dispose();
+
+            return valid;
         }
 
         private void PrepareField63(int offset, int packageSize, byte[] dataArray)
@@ -614,7 +618,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
         private void SendSms()
         {
             if (RequestModel.ProcessingCode != ProcessingCodes.VoidReceiptCopy && RequestModel.ProcessingCode != ProcessingCodes.SaleReceiptCopy &&
-                RequestModel.ProcessingCode != ProcessingCodes.RefundReceiptCopy && RequestModel.ProcessingCode != ProcessingCodes.OriginaVoidReceiptCopy)
+                RequestModel.ProcessingCode != ProcessingCodes.RefundReceiptCopy && RequestModel.ProcessingCode != ProcessingCodes.OriginalVoidReceiptCopy)
                 return;
 
             if (NetworkMessagesResponse.INTERNAL_RESPONSE_CODE == ResponseCodesInternal.SUCCESSFUL)

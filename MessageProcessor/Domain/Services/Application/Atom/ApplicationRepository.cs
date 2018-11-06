@@ -18,12 +18,10 @@ namespace Verisoft.CardixNET.TMS.Domain.Services.Application.Atom
             return Connection.Query<APPLICATION>("SELECT * FROM [CARDIX].[APPLICATION]");
         }
 
-
-
         public APPLICATION GetLastApplicationByStatus(int status)
         {
             return Connection.Query<APPLICATION>(
-                "SELECT * FROM [CARDIX].[APPLICATION] WHERE [STATUS] = @Status ORDER BY [APP_ID] DESC",
+                "SELECT * FROM [CARDIX].[APPLICATION] WHERE [STATUS] = @Status ORDER BY [APPLICATION_ID] DESC",
                 param: new { Status = status },
                 transaction: Transaction
             ).FirstOrDefault();
