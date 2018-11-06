@@ -94,13 +94,10 @@ namespace Verisoft.CardixNET.TMS.Common
                     if (!string.IsNullOrEmpty(val) && val.Length == 40)
                     {
                         deviceDetail.SerialNo = val.Substring(0, 12);
-                        deviceDetail.RFU = val.Substring(12, 4);
-                        deviceDetail.VendorCode = val.Substring(16, 3);
-                        deviceDetail.TermType = val.Substring(19, 3);
-                        deviceDetail.ApplicationVersion = val.Substring(22, 4);
-                        deviceDetail.OSVersion = val.Substring(26, 4);
-                        deviceDetail.DefaultAcquirerId = val.Substring(30, 4);
-                        deviceDetail.RFU_2 = val.Substring(34, 6);
+                        deviceDetail.VersionNo = val.Substring(12, 12);
+                        deviceDetail.BatchNo = val.Substring(24, 6);
+                        deviceDetail.Stan = val.Substring(30, 6);
+                        deviceDetail.RFU = val.Substring(36, 4);
                     }
                 }
                 else if (type == typeof(DeviceDetail))

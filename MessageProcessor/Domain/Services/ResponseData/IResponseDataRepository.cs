@@ -7,6 +7,7 @@ namespace Verisoft.CardixNET.TMS.Domain.Services.ResponseData
     {
         IEnumerable<RESPONSE_DATA> All();
         RESPONSE_DATA Find(int id);
+        RESPONSE_DATA Find(int tableType, int terminalId);
         IEnumerable<RESPONSE_DATA> GetResponseDataByTerminalId(int terminalId);
         IEnumerable<RESPONSE_DATA> GetAllCertificatesResponseData();
         IEnumerable<RESPONSE_DATA> GetApplicationsResponseDate();

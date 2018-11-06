@@ -2,6 +2,14 @@
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
+using Verisoft.CardixNET.TMS.Domain.Services.Acquirer;
+using Verisoft.CardixNET.TMS.Domain.Services.Acquirer.Atom;
+using Verisoft.CardixNET.TMS.Domain.Services.Application;
+using Verisoft.CardixNET.TMS.Domain.Services.Application.Atom;
+using Verisoft.CardixNET.TMS.Domain.Services.Constant;
+using Verisoft.CardixNET.TMS.Domain.Services.Constant.Atom;
+using Verisoft.CardixNET.TMS.Domain.Services.ContactInfo;
+using Verisoft.CardixNET.TMS.Domain.Services.ContactInfo.Atom;
 using Verisoft.CardixNET.TMS.Domain.Services.Currency;
 using Verisoft.CardixNET.TMS.Domain.Services.Currency.Atom;
 using Verisoft.CardixNET.TMS.Domain.Services.Email;
@@ -10,6 +18,8 @@ using Verisoft.CardixNET.TMS.Domain.Services.IsoMesssage;
 using Verisoft.CardixNET.TMS.Domain.Services.IsoMesssage.Atom;
 using Verisoft.CardixNET.TMS.Domain.Services.NetworkMessage;
 using Verisoft.CardixNET.TMS.Domain.Services.NetworkMessage.Atom;
+using Verisoft.CardixNET.TMS.Domain.Services.PermissionData;
+using Verisoft.CardixNET.TMS.Domain.Services.PermissionData.Atom;
 using Verisoft.CardixNET.TMS.Domain.Services.ResponseCode;
 using Verisoft.CardixNET.TMS.Domain.Services.ResponseCode.Atom;
 using Verisoft.CardixNET.TMS.Domain.Services.ResponseData;
@@ -20,6 +30,8 @@ using Verisoft.CardixNET.TMS.Domain.Services.Terminal;
 using Verisoft.CardixNET.TMS.Domain.Services.Terminal.Atom;
 using Verisoft.CardixNET.TMS.Domain.Services.TableVersions;
 using Verisoft.CardixNET.TMS.Domain.Services.TableVersions.Atom;
+using Verisoft.CardixNET.TMS.Domain.Services.TerminalAcquirerMap;
+using Verisoft.CardixNET.TMS.Domain.Services.TerminalAcquirerMap.Atom;
 
 namespace Verisoft.CardixNET.TMS.Domain.UnitOfWork
 {
@@ -36,6 +48,12 @@ namespace Verisoft.CardixNET.TMS.Domain.UnitOfWork
         private ICurrencyRepository _currencyRepository;
         private IEmailRepository _emailRepository;
         private ITableVersionsRepository _tableversionsRepository;
+        private IConstantRepository _constantRepository;
+        private ITerminalAcquirerMapRepository _terminalAcquirerMapRepository;
+        private IAcquirerRepository _acquirerRepository;
+        private IPermissionDataRepository _permissionDataRepository;
+        private IContactInfoRepository _contactInfoRepository;
+        private IApplicationRepository _applicationRepository;
         private bool _disposed;
 
         public UnitOfWork()
@@ -89,6 +107,35 @@ namespace Verisoft.CardixNET.TMS.Domain.UnitOfWork
             get { return _tableversionsRepository ?? (_tableversionsRepository = new TableVersionsRepository(_transaction)); }
         }
 
+        public IConstantRepository ConstantRepository
+        {
+            get { return _constantRepository ?? (_constantRepository = new ConstantRepository(_transaction)); }
+        }
+
+        public ITerminalAcquirerMapRepository TerminalAcquirerMapRepository
+        {
+            get { return _terminalAcquirerMapRepository ?? (_terminalAcquirerMapRepository = new TerminalAcquirerMapRepository(_transaction)); }
+        }
+
+        public IAcquirerRepository AcquirerRepository
+        {
+            get { return _acquirerRepository ?? (_acquirerRepository = new AcquirerRepository(_transaction)); }
+        }
+
+        public IPermissionDataRepository PermissionDataRepository
+        {
+            get { return _permissionDataRepository ?? (_permissionDataRepository = new PermissionDataRepository(_transaction)); }
+        }
+
+        public IContactInfoRepository ContactInfoRepository
+        {
+            get { return _contactInfoRepository ?? (_contactInfoRepository = new ContactInfoRepository(_transaction)); }
+        }
+
+        public IApplicationRepository ApplicationRepository
+        {
+            get { return _applicationRepository ?? (_applicationRepository = new ApplicationRepository(_transaction)); }
+        }
 
         public void Commit()
         {
@@ -118,6 +165,13 @@ namespace Verisoft.CardixNET.TMS.Domain.UnitOfWork
             _isoMessageRepository = null;
             _smsRepository = null;
             _currencyRepository = null;
+            _emailRepository = null;
+            _tableversionsRepository = null;
+            _constantRepository = null;
+            _terminalAcquirerMapRepository = null;
+            _acquirerRepository = null;
+            _permissionDataRepository = null;
+            _contactInfoRepository = null;
         }
 
         public void Dispose()
