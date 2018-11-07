@@ -1,10 +1,9 @@
-﻿using System;
-using Dapper.Contrib.Extensions;
+﻿using Dapper.Contrib.Extensions;
 
 namespace Verisoft.CardixNET.TMS.Domain.Entities
 {
     [Table("CARDIX.APPLICATION")]
-    public partial class APPLICATION 
+    public partial class APPLICATION
     {
         [Key]
         public int APPLICATION_ID { get; set; }

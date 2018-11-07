@@ -7,7 +7,5 @@ namespace Verisoft.CardixNET.TMS.Domain.Services.Application
     {
         IEnumerable<APPLICATION> All();
         APPLICATION GetLastApplicationByStatus(int status);
-
-
     }
 }

@@ -29,13 +29,30 @@ namespace Verisoft.CardixNET.TMS.Domain.Services.ResponseData.Atom
             ).FirstOrDefault();
         }
 
+        public RESPONSE_DATA Find(int tableType, int terminalId)
+        {
+            return Connection.Query<RESPONSE_DATA>(
+                "SELECT * FROM [RESPONSE].RESPONSE_DATA WHERE TABLE_TYPE_ID = @TABLE_TYPE_ID and TERMINAL_ID=@TERMINAL_ID",
+                param: new
+                {
+                    TABLE_TYPE_ID = tableType,
+                    TERMINAL_ID = terminalId
+                },
+                transaction: Transaction
+            ).FirstOrDefault();
+        }
+
         public IEnumerable<RESPONSE_DATA> GetResponseDataByTerminalId(int terminalId)
-        {     
-            return Connection.Query<RESPONSE_DATA>("SELECT * FROM [RESPONSE].RESPONSE_DATA WHERE (TERMINAL_ID = @TERMINAL_ID OR TERMINAL_ID IS NULL ) AND (TABLE_TYPE_ID IN ( SELECT TABLE_ID FROM [RESPONSE].PARAM_TABLE_RELATIONS WHERE [PROCESSING_CODE] = @PROCCODE ))",
+        {
+            return Connection.Query<RESPONSE_DATA>(
+                "SELECT * FROM [RESPONSE].RESPONSE_DATA WHERE (TERMINAL_ID = @TERMINAL_ID OR TERMINAL_ID IS NULL ) AND (TABLE_TYPE_ID != @CERTROOT AND TABLE_TYPE_ID != @CERTCLIENT AND TABLE_TYPE_ID != @CERTKEY AND TABLE_TYPE_ID != @REMOTEAPP)",
                 param: new
                 {
                     TERMINAL_ID = terminalId,
-                    PROCCODE = Common.ProcessingCodes.PrmDownload
+                    CERTROOT = Common.Enums.TableType.VCERTROOT,
+                    CERTCLIENT = Common.Enums.TableType.VCERTCLIENT,
+                    CERTKEY = Common.Enums.TableType.VCERTKEY,
+                    REMOTEAPP = Common.Enums.TableType.VAPPLICATION
                 },
                 transaction: Transaction
             );
@@ -43,10 +60,13 @@ namespace Verisoft.CardixNET.TMS.Domain.Services.ResponseData.Atom
 
         public IEnumerable<RESPONSE_DATA> GetAllCertificatesResponseData()
         {
-            return Connection.Query<RESPONSE_DATA>("SELECT * FROM [RESPONSE].RESPONSE_DATA WHERE (TABLE_TYPE_ID IN ( SELECT TABLE_ID FROM [RESPONSE].PARAM_TABLE_RELATIONS WHERE [PROCESSING_CODE] = @PROCCODE ))",
+            return Connection.Query<RESPONSE_DATA>(
+                "SELECT * FROM [RESPONSE].RESPONSE_DATA WHERE (TABLE_TYPE_ID = @CERTROOT OR TABLE_TYPE_ID = @CERTCLIENT OR TABLE_TYPE_ID = @CERTKEY)",
                 param: new
                 {
-                    PROCCODE = Common.ProcessingCodes.PrmCertDownload
+                    CERTROOT = Common.Enums.TableType.VCERTROOT,
+                    CERTCLIENT = Common.Enums.TableType.VCERTCLIENT,
+                    CERTKEY = Common.Enums.TableType.VCERTKEY
                 },
                 transaction: Transaction
             );
@@ -54,10 +74,11 @@ namespace Verisoft.CardixNET.TMS.Domain.Services.ResponseData.Atom
 
         public IEnumerable<RESPONSE_DATA> GetApplicationsResponseDate()
         {
-            return Connection.Query<RESPONSE_DATA>("SELECT * FROM [RESPONSE].RESPONSE_DATA WHERE (TABLE_TYPE_ID IN ( SELECT TABLE_ID FROM [RESPONSE].PARAM_TABLE_RELATIONS WHERE [PROCESSING_CODE] = @PROCCODE ))",
+            return Connection.Query<RESPONSE_DATA>(
+                "SELECT * FROM [RESPONSE].RESPONSE_DATA WHERE (TABLE_TYPE_ID = @REMOTEAPP )",
                 param: new
                 {
-                    PROCCODE = Common.ProcessingCodes.PrmRemoteDownload
+                    REMOTEAPP = Common.Enums.TableType.VAPPLICATION
                 },
                 transaction: Transaction
             );

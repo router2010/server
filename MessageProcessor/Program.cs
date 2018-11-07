@@ -161,6 +161,9 @@ namespace Verisoft.CardixNET.TMS
                         byte[] onlyData = new byte[readBytes];
                         Array.Copy(readBuffer, onlyData, readBytes);
 
+                        if (onlyData.Length == 0)
+                            throw new NullReferenceException($"only data field is null");
+
                         TraceClass.AddTraceIf(TraceEnabled, string.Format("New message arrived:{0}", MessageParserHelper.ByteArrayToHexString(onlyData, false)));
 
                         var responseMessage = new MessageListener().MessageHandler(onlyData.Skip(2).ToArray());

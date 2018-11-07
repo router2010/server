@@ -1,9 +1,23 @@
-﻿using System;
-using System.Text.RegularExpressions;
-
-namespace Verisoft.CardixNET.TMS.Common
+﻿namespace Verisoft.CardixNET.TMS.Common
 {
-   
+
+    public static class Constant
+    {
+        public static readonly string Flag = "FLAG";
+        public static readonly string ObjectType = "OBJECT_TYPE";
+        public static readonly string ContactInfoType = "CONTACTINFO_TYPE";
+        public static readonly string PaymentDelayType = "PAYMENT_DELAY_TYPE";
+        public static readonly string Brand = "BRAND";
+        public static readonly string BrandShare = "BRAND_SHARE";
+        public static readonly string ProductType = "PRODUCT_TYPE";
+        public static readonly string UserType = "USER_TYPE";
+        public static readonly string TerminalModel = "TERMINAL_MODEL";
+        public static readonly string SharedBrand = "SHARED_BRAND";
+        public static readonly string TerminalAcquirerStatus = "TERMINALACQUIRER_STATUS";
+        public static readonly string ContactStatisticsStatus = "CONTACT_STATISTICS_STATUS";
+        public static readonly string CertificateType = "CER_TYPE";
+    }
+
     public static class ParameterTableTypes
     {
         public static class VTERM
@@ -93,6 +107,14 @@ namespace Verisoft.CardixNET.TMS.Common
             public static readonly string Name = "VAPPLICATION";
             public static readonly string Value = "0015";
             public static readonly string Version = "00000001";
+        }
+
+        public static class ConnectionType
+        {
+            public static readonly string Manual = "00";
+            public static readonly string WF = "01";
+            public static readonly string BT = "02";
+            public static readonly string VRS = "03";
         }
     }
 }

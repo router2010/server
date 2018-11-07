@@ -1,7 +1,7 @@
-﻿using Dapper;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using Dapper;
 using Verisoft.CardixNET.TMS.Domain.Entities;
 using Verisoft.CardixNET.TMS.Domain.UnitOfWork;
 
@@ -18,8 +18,6 @@ namespace Verisoft.CardixNET.TMS.Domain.Services.Application.Atom
             return Connection.Query<APPLICATION>("SELECT * FROM [CARDIX].[APPLICATION]");
         }
 
-      
-
         public APPLICATION GetLastApplicationByStatus(int status)
         {
             return Connection.Query<APPLICATION>(
@@ -29,7 +27,5 @@ namespace Verisoft.CardixNET.TMS.Domain.Services.Application.Atom
             ).FirstOrDefault();
 
         }
-
-       
     }
 }
