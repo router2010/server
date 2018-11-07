@@ -85,14 +85,17 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                     }
                 }
 
-
                 SetResponseMessage();
 
                 // TODO : 0500 mesajları için ayrı bir processor yazılacak.
                 if (isoMessageContainer.Mti.Class == Enums.IsoClass.Reconciliation)
                 {
-                    _terminal.LAST_EOD_DATE = DateTime.Now;
-                    UpdateTerminal(_terminal);
+                    // We need to find a way to get rid of if blog below.
+                    if (NetworkMessagesResponse.INTERNAL_RESPONSE_CODE == ResponseCodesInternal.SUCCESSFUL)
+                    {
+                        _terminal.LAST_EOD_DATE = DateTime.Now;
+                        UpdateTerminal(_terminal);
+                    }
                 }
 
                 NetworkMessagesResponse = _networkMessageReflection.FillNetworkMessageResponse(NetworkMessagesResponse, isoMessageContainer, ResponseModel, out resMsg);
@@ -103,7 +106,8 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                     unitOfWork.Commit();
                 }
 
-                TerminalStatusUpdate();
+                if (NetworkMessagesResponse.INTERNAL_RESPONSE_CODE == ResponseCodesInternal.SUCCESSFUL)
+                    TerminalStatusUpdate();
             }
             catch (System.Exception ex)
             {
@@ -593,12 +597,15 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
 
         private void CheckTag22()
         {
+            if (NetworkMessagesResponse.INTERNAL_RESPONSE_CODE != ResponseCodesInternal.SUCCESSFUL)
+                return;
+
             if (RequestModel.ProcessingCode == ProcessingCodes.PrmDownload ||
-                RequestModel.ProcessingCode == ProcessingCodes.PrmDownloadContinue ||
-                RequestModel.ProcessingCode == ProcessingCodes.PrmDownloadComplete ||
-                RequestModel.ProcessingCode == ProcessingCodes.PrmCertDownload ||
-                RequestModel.ProcessingCode == ProcessingCodes.PrmCertDownloadContinue ||
-                RequestModel.ProcessingCode == ProcessingCodes.PrmCertComplete)
+            RequestModel.ProcessingCode == ProcessingCodes.PrmDownloadContinue ||
+            RequestModel.ProcessingCode == ProcessingCodes.PrmDownloadComplete ||
+            RequestModel.ProcessingCode == ProcessingCodes.PrmCertDownload ||
+            RequestModel.ProcessingCode == ProcessingCodes.PrmCertDownloadContinue ||
+            RequestModel.ProcessingCode == ProcessingCodes.PrmCertComplete)
                 return;
 
             var tag22 = RequestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "22");
@@ -621,8 +628,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                 RequestModel.ProcessingCode != ProcessingCodes.RefundReceiptCopy && RequestModel.ProcessingCode != ProcessingCodes.OriginalVoidReceiptCopy)
                 return;
 
-            if (NetworkMessagesResponse.INTERNAL_RESPONSE_CODE == ResponseCodesInternal.SUCCESSFUL)
-                new SmsOperations().PrepareSMS(RequestModel, _terminal);
+            new SmsOperations().PrepareSMS(RequestModel, _terminal);
         }
 
         private void SendEmail()
@@ -631,8 +637,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                 RequestModel.ProcessingCode != ProcessingCodes.EndOfDayReceiptCopy)
                 return;
 
-            if (NetworkMessagesResponse.INTERNAL_RESPONSE_CODE == ResponseCodesInternal.SUCCESSFUL)
-                new EmailOperations().PrepareEmail(RequestModel, _terminal);
+            new EmailOperations().PrepareEmail(RequestModel, _terminal);
         }
 
         private RESPONSE_CODES GetResponseCode(string internalResponseCode)
