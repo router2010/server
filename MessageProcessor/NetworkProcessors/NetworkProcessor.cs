@@ -80,7 +80,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                             GetResponseDataRemoteApplicationDownload();
                             break;
                         default:
-                            throw new NotImplementedException($"This processing code is not implemented yet. Processing code : {RequestModel.ProcessingCode}");
+                            //throw new NotImplementedException($"This processing code is not implemented yet. Processing code : {RequestModel.ProcessingCode}");
                             break;
                     }
                 }
