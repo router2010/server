@@ -443,7 +443,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
 
             app = unitOfWork.ApplicationRepository.GetLastApplicationByStatus((int)Enums.Flag.ACTIVE);
 
-            if (!RequestModel.DeviceDetail.VersionNo.Equals(app.APP_VERSION.Replace(" ", string.Empty), StringComparison.OrdinalIgnoreCase))
+            if (!RequestModel.DeviceDetail.VersionNo.Equals(app.APPLICATION_VERSION.Replace(" ", string.Empty), StringComparison.OrdinalIgnoreCase))
                 return false;
 
             return true;

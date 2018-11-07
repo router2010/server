@@ -7,19 +7,19 @@ namespace Verisoft.CardixNET.TMS.Domain.Entities
     public partial class APPLICATION 
     {
         [Key]
-        public int APP_ID { get; set; }
+        public int APPLICATION_ID { get; set; }
 
-        public string APP_DISPLAY_NAME { get; set; }
+        public string APPLICATION_DISPLAY_NAME { get; set; }
 
-        public string APP_VERSION { get; set; }
+        public string APPLICATION_VERSION { get; set; }
 
-        public string APP_VERSION_NAME { get; set; }
+        public string APPLICATION_VERSION_NAME { get; set; }
 
-        public string APP_FILENAME { get; set; }
+        public string APPLICATION_FILENAME { get; set; }
 
-        public byte[] APP_DATA { get; set; }
+        public byte[] APPLICATION_DATA { get; set; }
 
-        public string APP_CHECKSUM { get; set; }
+        public string APPLICATION_CHECKSUM { get; set; }
 
     }
 }
