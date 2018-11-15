@@ -105,7 +105,7 @@ namespace Verisoft.CardixNET.TMS
                 isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.PrmRemoteDownload &&
                 isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.PrmRemoteDownloadContinue)
             {
-                throw new System.Exception(string.Format("Invalid Processing Code : {0}", isoMsgContainer.Subheader.ProcessingCode));
+                throw new NotImplementedException($"This processing code is not implemented yet. Processing code : {isoMsgContainer.Subheader.ProcessingCode}");
             }
 
             offset += 3 + 2;  // +2 byte MTI
