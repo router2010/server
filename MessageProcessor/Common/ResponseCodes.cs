@@ -91,7 +91,7 @@
         public const string MISSING_ICC_TAG_95 = "0093";
         public const string MISSING_ICC_TAG_9F1A = "0094";
         public const string MISSING_ICC_TAG_5F2A = "0095";
-        public const string MISSING_ICC_TAG_9A = "0096";
+        public const string SYSTEM_MALFUNCTION = "0096";
         public const string MISSING_ICC_TAG_9C = "0097";
         public const string MISSING_ICC_TAG_9F37 = "0098";
         public const string MISSING_ICC_TAG_82 = "0099";
