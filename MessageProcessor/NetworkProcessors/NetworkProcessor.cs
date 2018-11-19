@@ -264,17 +264,17 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                     Array.Copy(MessageParserHelper.Pack(data.Count().ToString().PadLeft(4, '0')), 0, ResponseModel.PackageData, 0, 2);
                     Array.Copy(data.ToArray(), 0, ResponseModel.PackageData, 2, data.Count());
                 }
-                else
-                {
-                    NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.SYSTEM_MALFUNCTION;
-                    var response = GetResponseCode(NetworkMessagesResponse.INTERNAL_RESPONSE_CODE);
-                    if (response != null)
-                    {
-                        NetworkMessagesResponse.RESPONSE_CODE = response.RESPONSE_CODE;
-                        NetworkMessagesResponse.INTERNAL_ERROR_MESSAGE = response.INTERNAL_ERROR_MESSAGE;
-                    }
-                    
-                }
+                //else
+                //{
+                //    NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.SYSTEM_MALFUNCTION;
+                //    var response = GetResponseCode(NetworkMessagesResponse.INTERNAL_RESPONSE_CODE);
+                //    if (response != null)
+                //    {
+                //        NetworkMessagesResponse.RESPONSE_CODE = response.RESPONSE_CODE;
+                //        NetworkMessagesResponse.INTERNAL_ERROR_MESSAGE = response.INTERNAL_ERROR_MESSAGE;
+                //    }
+
+                //}
             }
         }
 
@@ -358,16 +358,16 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                 Array.Copy(MessageParserHelper.Pack(data.Count().ToString().PadLeft(4, '0')), 0, ResponseModel.PackageData, 0, 2);
                 Array.Copy(data.ToArray(), 0, ResponseModel.PackageData, 2, data.Count());
             }
-            else
-            {
-                NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.SYSTEM_MALFUNCTION;
-                var response = GetResponseCode(NetworkMessagesResponse.INTERNAL_RESPONSE_CODE);
-                if (response != null)
-                {
-                    NetworkMessagesResponse.RESPONSE_CODE = response.RESPONSE_CODE;
-                    NetworkMessagesResponse.INTERNAL_ERROR_MESSAGE = response.INTERNAL_ERROR_MESSAGE;
-                }
-            }
+            //else
+            //{
+            //    NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.SYSTEM_MALFUNCTION;
+            //    var response = GetResponseCode(NetworkMessagesResponse.INTERNAL_RESPONSE_CODE);
+            //    if (response != null)
+            //    {
+            //        NetworkMessagesResponse.RESPONSE_CODE = response.RESPONSE_CODE;
+            //        NetworkMessagesResponse.INTERNAL_ERROR_MESSAGE = response.INTERNAL_ERROR_MESSAGE;
+            //    }
+            //}
         }
 
         private void GetResponseDataCertificates()
@@ -455,16 +455,16 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                     Array.Copy(MessageParserHelper.Pack(data.Count().ToString().PadLeft(4, '0')), 0, ResponseModel.PackageData, 0, 2);
                     Array.Copy(data.ToArray(), 0, ResponseModel.PackageData, 2, data.Count());
                 }
-                else
-                {
-                    NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.SYSTEM_MALFUNCTION;
-                    var response = GetResponseCode(NetworkMessagesResponse.INTERNAL_RESPONSE_CODE);
-                    if (response != null)
-                    {
-                        NetworkMessagesResponse.RESPONSE_CODE = response.RESPONSE_CODE;
-                        NetworkMessagesResponse.INTERNAL_ERROR_MESSAGE = response.INTERNAL_ERROR_MESSAGE;
-                    }
-                }
+                //else
+                //{
+                //    NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.SYSTEM_MALFUNCTION;
+                //    var response = GetResponseCode(NetworkMessagesResponse.INTERNAL_RESPONSE_CODE);
+                //    if (response != null)
+                //    {
+                //        NetworkMessagesResponse.RESPONSE_CODE = response.RESPONSE_CODE;
+                //        NetworkMessagesResponse.INTERNAL_ERROR_MESSAGE = response.INTERNAL_ERROR_MESSAGE;
+                //    }
+                //}
             }
         }
 
