@@ -79,6 +79,8 @@ namespace Verisoft.CardixNET.TMS.Common.Sms
                     var currency = unitOfWork.CurrencyRepository.Find(requestModel.CurrencyCode);
                     if (currency != null)
                         model.Currency = currency.ALPHABETICCODE;
+                    else
+                        model.Currency = ConfigurationManager.AppSettings["DefaultCurrencySymbol"];
                 }
             }
             else
@@ -126,7 +128,7 @@ namespace Verisoft.CardixNET.TMS.Common.Sms
 
             var tag08 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "08");
 
-            if ((tag07 != null && tag08 != null) && tag05.ValueStr != tag07.ValueStr)
+            if ((tag07 != null && tag08 != null) && (tag05 != null && tag05.ValueStr != tag07.ValueStr))
             {
                 model.ResponseCode = MessageParserHelper.HexStringToString(tag07.ValueStr).Trim();
                 model.ResponseResult = Encoding.UTF8.GetString(MessageParserHelper.HexStringToByteArray(tag08.ValueStr, false)).Trim();
@@ -144,16 +146,15 @@ namespace Verisoft.CardixNET.TMS.Common.Sms
 
             if (!string.IsNullOrEmpty(date) && !string.IsNullOrEmpty(time))
             {
-                int year, month, day, hour, min, sec;
                 if (date.Length == 8 && time.Length == 6)
                 {
-                    year = int.Parse(date.Substring(0, 4));
-                    month = int.Parse(date.Substring(4, 2));
-                    day = int.Parse(date.Substring(6, 2));
+                    var year = int.Parse(date.Substring(0, 4));
+                    var month = int.Parse(date.Substring(4, 2));
+                    var day = int.Parse(date.Substring(6, 2));
 
-                    hour = int.Parse(time.Substring(0, 2));
-                    min = int.Parse(time.Substring(2, 2));
-                    sec = int.Parse(time.Substring(4, 2));
+                    var hour = int.Parse(time.Substring(0, 2));
+                    var min = int.Parse(time.Substring(2, 2));
+                    var sec = int.Parse(time.Substring(4, 2));
 
                     model.TransactionDateTime = new DateTime(year, month, day, hour, min, sec).ToString("yyyy-MM-dd HH:mm:ss");
                 }
@@ -217,7 +218,7 @@ namespace Verisoft.CardixNET.TMS.Common.Sms
                 template = RemoveLineFromTemplate(template, 7);
 
             if (string.IsNullOrEmpty(model.InvoiceNumber))
-                template = template.Remove(template.LastIndexOf(Environment.NewLine));
+                template = template.Remove(template.LastIndexOf(Environment.NewLine, StringComparison.Ordinal));
 
             if (model.Language.ToUpper() != "EN")
                 template = Utility.RemoveDiacritics(template);

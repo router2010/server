@@ -94,6 +94,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                     if (NetworkMessagesResponse.INTERNAL_RESPONSE_CODE == ResponseCodesInternal.SUCCESSFUL)
                     {
                         _terminal.LAST_EOD_DATE = DateTime.Now;
+                        _terminal.LASTUPDATEDATE = DateTime.Now;
                         UpdateTerminal(_terminal);
                     }
                 }
@@ -148,6 +149,8 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
             if (RequestModel.ProcessingCode == ProcessingCodes.PrmDownloadComplete)
             {
                 _terminal.STATUS = (int)Enums.Flag.ACTIVE;
+                _terminal.LASTUPDATEDATE = DateTime.Now;
+                _terminal.DATE_OF_INITIALIZATION = DateTime.Now;
                 UpdateTerminal(_terminal);
             }
         }
