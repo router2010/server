@@ -16,6 +16,7 @@ namespace Verisoft.CardixNET.TMS.Domain.Entities
         public string MCC { get; set; }
         public string STORE_NO { get; set; }
         public string ECR_NO { get; set; }
+        public string POS_APPLICATION_VERSION { get; set; }
         public string SLIP_NAME { get; set; }
         public string SLOGAN { get; set; }
         public string LOGO { get; set; }
