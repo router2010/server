@@ -21,5 +21,40 @@
         public const string EndOfDayReceiptCopy            = "949899";
         public const string PrmRemoteDownload              = "900003";
         public const string PrmRemoteDownloadContinue      = "900004";
-    }
+
+        public static bool IsValid(string processingCode)
+        {
+            bool validation = false;
+
+            switch (processingCode)
+            {
+                case Sale:
+                case SaleReceiptCopy:
+                case Void:
+                case VoidReceiptCopy:
+                case OriginalVoid:
+                case OriginalVoidReceiptCopy:
+                case Refund:
+                case RefundReceiptCopy:
+                case PrmDownload:
+                case PrmDownloadContinue:
+                case PrmCertDownload:
+                case PrmCertDownloadContinue:
+                case PrmCertComplete:
+                case PrmDownloadComplete:
+                case Summary:
+                case EndOfDay:
+                case EndOfDayReceiptCopy:
+                case PrmRemoteDownload:
+                case PrmRemoteDownloadContinue:
+                    validation = true;
+                 break;
+
+                default:
+                    validation = false;
+                 break;
+            }
+            return validation;
+        }
+   }
 }

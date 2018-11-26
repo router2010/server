@@ -84,26 +84,10 @@ namespace Verisoft.CardixNET.TMS
             Array.Copy(reqMessageBytes, offset, tempArray, 0, 3);
             isoMsgContainer.Subheader.ProcessingCode = MessageParserHelper.ByteArrayToHexString(tempArray, false);
 
-          
-            if (isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.Sale && 
-                isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.SaleReceiptCopy &&
-                isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.Void && 
-                isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.VoidReceiptCopy &&
-                isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.OriginalVoid && 
-                isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.OriginalVoidReceiptCopy &&
-                isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.Refund && 
-                isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.RefundReceiptCopy &&
-                isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.PrmDownload &&
-                isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.PrmDownloadContinue &&
-                isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.PrmCertDownload && 
-                isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.PrmCertDownloadContinue &&
-                isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.PrmCertComplete && 
-                isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.PrmDownloadComplete &&
-                isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.Summary && 
-                isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.EndOfDay &&
-                isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.EndOfDayReceiptCopy &&
-                isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.PrmRemoteDownload &&
-                isoMsgContainer.Subheader.ProcessingCode != ProcessingCodes.PrmRemoteDownloadContinue)
+
+            var processingCodeIsValid = ProcessingCodes.IsValid(isoMsgContainer.Subheader.ProcessingCode);
+
+            if (processingCodeIsValid == false) 
             {
                 throw new NotImplementedException($"This processing code is not implemented yet. Processing code : {isoMsgContainer.Subheader.ProcessingCode}");
             }
