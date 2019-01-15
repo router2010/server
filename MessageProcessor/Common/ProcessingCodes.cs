@@ -21,6 +21,7 @@
         public const string EndOfDayReceiptCopy            = "949899";
         public const string PrmRemoteDownload              = "900003";
         public const string PrmRemoteDownloadContinue      = "900004";
+        public const string PrmRemoteDownloadComplete      = "900007";
 
         public static bool IsValid(string processingCode)
         {
@@ -47,6 +48,7 @@
                 case EndOfDayReceiptCopy:
                 case PrmRemoteDownload:
                 case PrmRemoteDownloadContinue:
+                case PrmRemoteDownloadComplete:
                     validation = true;
                  break;
 

@@ -12,7 +12,8 @@
     <TargetFrameworkVersion>v4.5.2</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <TargetFrameworkProfile />
-    <PublishUrl>publish\</PublishUrl>
+    <IsWebBootstrapper>false</IsWebBootstrapper>
+    <PublishUrl>C:\Users\dogusefe\Desktop\PRODUCTION PUBLISH\</PublishUrl>
     <Install>true</Install>
     <InstallFrom>Disk</InstallFrom>
     <UpdateEnabled>false</UpdateEnabled>
@@ -24,8 +25,8 @@
     <MapFileExtensions>true</MapFileExtensions>
     <ApplicationRevision>0</ApplicationRevision>
     <ApplicationVersion>1.0.0.%2a</ApplicationVersion>
-    <IsWebBootstrapper>false</IsWebBootstrapper>
     <UseApplicationTrust>false</UseApplicationTrust>
+    <PublishWizardCompleted>true</PublishWizardCompleted>
     <BootstrapperEnabled>true</BootstrapperEnabled>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
@@ -68,6 +69,18 @@
     <PlatformTarget>x64</PlatformTarget>
     <ErrorReport>prompt</ErrorReport>
     <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
+  <PropertyGroup>
+    <ManifestCertificateThumbprint>4E0C17FD01DD4EF3A880B66936E50F9621CEE568</ManifestCertificateThumbprint>
+  </PropertyGroup>
+  <PropertyGroup>
+    <ManifestKeyFile>MessageProcessor_TemporaryKey.pfx</ManifestKeyFile>
+  </PropertyGroup>
+  <PropertyGroup>
+    <GenerateManifests>true</GenerateManifests>
+  </PropertyGroup>
+  <PropertyGroup>
+    <SignManifests>true</SignManifests>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Dapper, Version=1.50.5.0, Culture=neutral, processorArchitecture=MSIL">
@@ -201,6 +214,7 @@
     </None>
     <Compile Include="Domain\Services\ResponseCode\Atom\ResponseCodesRepository.cs" />
     <Compile Include="Domain\Services\Currency\ICurrencyRepository.cs" />
+    <None Include="MessageProcessor_TemporaryKey.pfx" />
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
@@ -235,16 +249,16 @@
     <Compile Include="Domain\Services\Sms\Atom\SmsRepository.cs" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="Templates\Summary-CardType-EN.txt" />
-    <Content Include="Templates\Summary-EN.txt" />
-    <Content Include="Templates\Summary-CardType-SK.txt" />
-    <Content Include="Templates\EOD-CardType-SK.txt" />
     <Content Include="Templates\EOD-CardType-EN.txt" />
-    <Content Include="Templates\Summary-SK.txt" />
-    <Content Include="Templates\EOD-SK.txt" />
+    <Content Include="Templates\EOD-CardType-SK.txt" />
     <Content Include="Templates\EOD-EN.txt" />
-    <Content Include="Templates\Sms-SK.txt" />
+    <Content Include="Templates\EOD-SK.txt" />
     <Content Include="Templates\Sms-EN.txt" />
+    <Content Include="Templates\Sms-SK.txt" />
+    <Content Include="Templates\Summary-CardType-EN.txt" />
+    <Content Include="Templates\Summary-CardType-SK.txt" />
+    <Content Include="Templates\Summary-EN.txt" />
+    <Content Include="Templates\Summary-SK.txt" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
