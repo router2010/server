@@ -76,7 +76,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                             GetResponseDataFullParameter();
                             break;
                         case ProcessingCodes.PrmRemoteDownload:
-                        case ProcessingCodes.PrmRemoteDownloadContinue:
+                      //  case ProcessingCodes.PrmRemoteDownloadContinue:
                             GetResponseDataRemoteApplicationDownload();
                             break;
                         default:
@@ -219,7 +219,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                     if (fullPackageSize > ResponseMaxPackageSize)
                     {
                         copySize = ResponseMaxPackageSize;
-                        ResponseModel.ProcessingCode = ProcessingCodes.PrmRemoteDownloadContinue;
+                      //  ResponseModel.ProcessingCode = ProcessingCodes.PrmRemoteDownloadContinue;
                     }
                     else
                     {
@@ -242,7 +242,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                             if (copySize > ResponseMaxPackageSize)
                             {
                                 copySize = ResponseMaxPackageSize;
-                                ResponseModel.ProcessingCode = ProcessingCodes.PrmRemoteDownloadContinue;
+                              //  ResponseModel.ProcessingCode = ProcessingCodes.PrmRemoteDownloadContinue;
                             }
                             else
                                 ResponseModel.ProcessingCode = ProcessingCodes.PrmRemoteDownload;
