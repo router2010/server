@@ -6,9 +6,9 @@ namespace Verisoft.CardixNET.TMS.Domain.Services.IsoMesssage
     public interface IIsoMessageRepository
     {
         IEnumerable<ISO_MESSAGE> All();
-        ISO_MESSAGE Find(int id);
-        void Add(ISO_MESSAGE entity);
-        void Remove(int id);
+        ISO_MESSAGE Find(long id);
+        long Add(ISO_MESSAGE entity);
+        void Remove(long id);
         void Remove(ISO_MESSAGE entity);
         void Update(ISO_MESSAGE entity);
         void Insert(string query);

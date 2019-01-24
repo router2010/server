@@ -21,7 +21,7 @@ namespace Verisoft.CardixNET.TMS.Domain.Services.IsoMesssage.Atom
             return Connection.Query<ISO_MESSAGE>("SELECT * FROM CARDIX.[ISO_MESSAGE]");
         }
 
-        public ISO_MESSAGE Find(int id)
+        public ISO_MESSAGE Find(long id)
         {
             return Connection.Query<ISO_MESSAGE>("SELECT * FROM CARDIX.[ISO_MESSAGE] WHERE ISO_MESSAGE_ID = @ISO_MESSAGE_ID",
                 param: new { ISO_MESSAGE_ID = id },
@@ -29,15 +29,16 @@ namespace Verisoft.CardixNET.TMS.Domain.Services.IsoMesssage.Atom
             ).FirstOrDefault();
         }
 
-        public void Add(ISO_MESSAGE entity)
+        public long Add(ISO_MESSAGE entity)
         {
             if (entity == null)
                 throw new ArgumentNullException("entity");
 
             Connection.Insert(entity, Transaction);
+            return entity.ISO_MESSAGE_ID;
         }
 
-        public void Remove(int id)
+        public void Remove(long id)
         {
             Connection.Execute("DELETE FROM CARDIX.[ISO_MESSAGE] WHERE ISO_MESSAGE_ID = @ISO_MESSAGE_ID",
                 param: new { ISO_MESSAGE_ID = id },

@@ -7,7 +7,7 @@ namespace Verisoft.CardixNET.TMS.Domain.Entities
     public class ISO_MESSAGE
     {
         [Key]
-        public int ISO_MESSAGE_ID { get; set; }
+        public long ISO_MESSAGE_ID { get; set; }
         public string MESSAGE { get; set; }
         public DateTime INSERTDATE { get; set; }
     }

@@ -76,7 +76,7 @@ namespace Verisoft.CardixNET.TMS.Helper
             AddIsoField(60, Enums.FieldFormat.AlphaNumeric, Enums.PropertyType.LLLV, "Advice / reason code", 0, 999, true);
             AddIsoField(61, Enums.FieldFormat.AlphaNumericSpecial, Enums.PropertyType.LLLV, "Acquirer Transport Data", 0, 999, true);
             AddIsoField(62, Enums.FieldFormat.Byte, Enums.PropertyType.Byte, "Issuer Transport Data", 0, 999, true); //used update Visa or Mastercard Negative File.
-            AddIsoField(63, Enums.FieldFormat.Byte, Enums.PropertyType.LLLV, "MONET Identification Data", 0, 999, true);
+            AddIsoField(63, Enums.FieldFormat.Byte, Enums.PropertyType.LLLV, "CSOB Identification Data", 0, 999, true);
             AddIsoField(70, Enums.FieldFormat.Numeric, Enums.PropertyType.NP, "Network Management Information Code", 0, 3, true); //Caution:Not used in IRIS, Just in Container
             AddIsoField(90, Enums.FieldFormat.Numeric, Enums.PropertyType.NP, "Original data elements", 42, 42, true); // for reversals
             AddIsoField(91, Enums.FieldFormat.AlphaNumeric, Enums.PropertyType.AN, "File Update Code", 0, 1, false); //Caution:Not used in IRIS, Just in Container
