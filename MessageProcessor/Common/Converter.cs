@@ -6,9 +6,27 @@ using Verisoft.CardixNET.TMS.Helper.TLV;
 
 namespace Verisoft.CardixNET.TMS.Common
 {
-    public static class Converter
+    public sealed class Converter
     {
-        public static object SetObjectValue(Type propertyType, object value, PropertyFieldAttribute attribute)
+        private Converter()
+        {
+
+        }
+
+        private static Converter instance = null;
+
+        public static Converter Utility
+        {
+            get
+            {
+                if (instance == null)
+                {
+                    instance = new Converter();
+                }
+                return instance;
+            }
+        }
+        public object SetObjectValue(Type propertyType, object value, PropertyFieldAttribute attribute)
         {
             if (value == null)
                 return null;
@@ -121,7 +139,7 @@ namespace Verisoft.CardixNET.TMS.Common
             return value;
         }
 
-        private static DateTime SetDateTimeValue(string value, Enums.FieldStringFormat format)
+        private DateTime SetDateTimeValue(string value, Enums.FieldStringFormat format)
         {
             DateTime dt = new DateTime();
             switch (format)
@@ -166,7 +184,7 @@ namespace Verisoft.CardixNET.TMS.Common
             return dt;
         }
 
-        private static decimal SetDecimalValue(decimal value, Enums.FieldStringFormat format)
+        private decimal SetDecimalValue(decimal value, Enums.FieldStringFormat format)
         {
             switch (format)
             {
@@ -183,7 +201,7 @@ namespace Verisoft.CardixNET.TMS.Common
             return value;
         }
 
-        public static object GetObjectValue(Type propertyType, object value, PropertyFieldAttribute attribute)
+        public object GetObjectValue(Type propertyType, object value, PropertyFieldAttribute attribute)
         {
             if (value == null)
                 return null;
@@ -222,7 +240,7 @@ namespace Verisoft.CardixNET.TMS.Common
             return value;
         }
 
-        private static string GetDecimalValue(decimal value, PropertyFieldAttribute attribute)
+        private string GetDecimalValue(decimal value, PropertyFieldAttribute attribute)
         {
             switch (attribute.Format)
             {
@@ -249,7 +267,7 @@ namespace Verisoft.CardixNET.TMS.Common
             return value.ToString(CultureInfo.InvariantCulture);
         }
 
-        private static string GetDateTimeValue(DateTime value, PropertyFieldAttribute attribute)
+        private string GetDateTimeValue(DateTime value, PropertyFieldAttribute attribute)
         {
             switch (attribute.Format)
             {

@@ -30,21 +30,21 @@ namespace Verisoft.CardixNET.TMS.Helper.TLV
         {
             get
             {
-                return Utils.ToHexStr(lenBytes, 0, lenBytes.Length);
+                return Utils.Function.ToHexStr(lenBytes, 0, lenBytes.Length);
             }
         }
         public string ValueStr
         {
             get
             {
-                return Utils.ToHexStr(mValue, 0, mValue.Length);
+                return Utils.Function.ToHexStr(mValue, 0, mValue.Length);
             }
         }
         public byte[] Tag
         {
             get
             {
-                return Utils.HexToByteArray(tagStr);
+                return Utils.Function.HexToByteArray(tagStr);
             }
         }
         public byte[] Length
@@ -117,7 +117,7 @@ namespace Verisoft.CardixNET.TMS.Helper.TLV
 
             tagStr = tag;
             mLen = strVal.Length / 2;
-            mValue = Utils.HexToByteArray(strVal);
+            mValue = Utils.Function.HexToByteArray(strVal);
 
             SetLengthBytes();
 
@@ -136,13 +136,13 @@ namespace Verisoft.CardixNET.TMS.Helper.TLV
         public void SetValue(string value)
         {
             mLen = value.Length / 2;
-            mValue = Utils.HexToByteArray(value);
+            mValue = Utils.Function.HexToByteArray(value);
             SetLengthBytes();
         }
 
         public void AddChildObject(TLVObject obj)
         {
-            mValue = Utils.BufferConcat(mValue, obj.ToByteArray());
+            mValue = Utils.Function.BufferConcat(mValue, obj.ToByteArray());
             mLen = mValue.Length;
             SetLengthBytes();
             obj.parent = this;
@@ -153,7 +153,7 @@ namespace Verisoft.CardixNET.TMS.Helper.TLV
         {
             StringBuilder sb = new StringBuilder();
 
-            sb.Append("TAG:" + tagStr + " LEN:" + mLen.ToString() + Utils.ToHexStr(" DATA:", mValue, mValue.Length));
+            sb.Append("TAG:" + tagStr + " LEN:" + mLen.ToString() + Utils.Function.ToHexStr(" DATA:", mValue, mValue.Length));
             if (this.parent != null)
                 sb.Append(" Parent:" + this.parent.TagStr);
             else
@@ -198,7 +198,7 @@ namespace Verisoft.CardixNET.TMS.Helper.TLV
 
             byte[] ret = new byte[tagWidth + mValue.Length + lenWidth];
 
-            Array.Copy(Utils.HexToByteArray(tagStr), 0, ret, 0, tagWidth);
+            Array.Copy(Utils.Function.HexToByteArray(tagStr), 0, ret, 0, tagWidth);
             Array.Copy(Length, 0, ret, tagWidth, lenWidth);
 
             if (this.mValue != null)

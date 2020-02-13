@@ -6,9 +6,11 @@ using System.Linq;
 using System.Net;
 using System.Net.Security;
 using System.Net.Sockets;
+using System.Runtime;
 using System.Security.Authentication;
 using System.Security.Cryptography.X509Certificates;
 using System.Threading;
+using Verisoft.CardixNET.TMS.Common;
 using Verisoft.CardixNET.TMS.Helper;
 using Verisoft.Logger;
 
@@ -21,18 +23,7 @@ namespace Verisoft.CardixNET.TMS
         internal static Logger.Logger LogClass = new Logger.Logger();
         internal static Logger.Trace TraceClass = new Logger.Trace();
 
-        private static readonly int ListenerPort = int.Parse(ConfigurationManager.AppSettings["ListenerPort"]);
-        private static readonly TcpListener TcpServerListener = new TcpListener(IPAddress.Any, ListenerPort);
-
-        internal static string ConstApplicationPath = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
-        internal static string ServiceName = ConfigurationManager.AppSettings["ServiceName"];
-        internal static string ConstApplicationVersion = string.Format("v{0}", System.Reflection.Assembly.GetExecutingAssembly().GetName().Version);
-        internal static bool TraceEnabled = bool.Parse(ConfigurationManager.AppSettings["TraceEnabled"]);
-        internal static bool TLSActive = bool.Parse(ConfigurationManager.AppSettings["TLSActive"]);
-        internal static string TLSCertificateName = ConfigurationManager.AppSettings["TLSCertificateName"];
-        internal static string TLSCertificatePassword = ConfigurationManager.AppSettings["TLSCertificatePassword"];
-
-
+        private static readonly TcpListener TcpServerListener = new TcpListener(IPAddress.Any, ApplicationSettings.Instance.ListenerPort);
 
         private static Thread _logThread;
         private static Thread _traceThread;
@@ -46,7 +37,7 @@ namespace Verisoft.CardixNET.TMS
 
         private static void Main(string[] args)
         {
-            serverCertificate = new X509Certificate2(TLSCertificateName, TLSCertificatePassword); // TODO these details will store in the config file.
+            serverCertificate = new X509Certificate2(ApplicationSettings.Instance.TLSCertificateName, ApplicationSettings.Instance.TLSCertificatePassword); // TODO these details will store in the config file.
 
             Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.High;
             Process.GetCurrentProcess().PriorityBoostEnabled = true;
@@ -59,20 +50,20 @@ namespace Verisoft.CardixNET.TMS
 
             StartLogger();
 
-            TraceClass.AddTraceIf(TraceEnabled, "Logger Started");
+            TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, "Logger Started");
 
             StartTrace();
 
-            TraceClass.AddTraceIf(TraceEnabled, "Trace Started");
+            TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, "Trace Started");
 
             TcpServerListener.Start();
 
-            TraceClass.AddTraceIf(TraceEnabled, string.Format("Listener Started Port:{0}", ListenerPort));
+            TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, string.Format("Listener Started Port:{0}", ApplicationSettings.Instance.ListenerPort));
 
-            Console.WriteLine("Starting Broker Server");
-            Console.WriteLine("Starting Listening Port {0}", ListenerPort);
+            //Console.WriteLine("Starting Broker Server");
+           // Console.WriteLine("Starting Listening Port {0}", ApplicationSettings.Instance.ListenerPort);
 
-            EventLog.WriteEntry(ServiceName, "Service Started Successfully", EventLogEntryType.Information);
+            EventLog.WriteEntry(ApplicationSettings.Instance.ServiceName, "Service Started Successfully", EventLogEntryType.Information);
 
             _inboundThread = new Thread(StartInboundConnection)
             {
@@ -97,7 +88,7 @@ namespace Verisoft.CardixNET.TMS
                 {
                     _posStream = tcpClient.GetStream();
                     _posStream.ReadTimeout = 30 * 1000;
-                    if ((!_posStream.CanRead))
+                    if ((!_posStream.CanRead) || (!_posStream.DataAvailable))
                         return;
 
                     int readBytes = 0;
@@ -109,19 +100,26 @@ namespace Verisoft.CardixNET.TMS
                         byte[] onlyData = new byte[readBytes];
                         Array.Copy(readBuffer, onlyData, readBytes);
 
-                        TraceClass.AddTraceIf(TraceEnabled, string.Format("New message arrived:{0}", MessageParserHelper.ByteArrayToHexString(onlyData, false)));
+                        TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, string.Format("New message arrived:{0}", MessageParse.Helper.ByteArrayToHexString(onlyData, false)));
 
                         messageListener = new MessageListener();
 
                         var responseMessage = messageListener.MessageHandler(onlyData.Skip(2).ToArray());
 
-                        TraceClass.AddTraceIf(TraceEnabled, string.Format("Response message sent to client :{0}", MessageParserHelper.ByteArrayToHexString(onlyData, false)));
+                        TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, string.Format("Response message sent to client :{0}", MessageParse.Helper.ByteArrayToHexString(onlyData, false)));
 
-                        _posStream.Write(responseMessage, 0, responseMessage.Length);
+                        if (_posStream.CanWrite)
+                            _posStream.Write(responseMessage, 0, responseMessage.Length);
+                        else
+                            return;
                     }
                     else
                         break;
                 }
+            }
+           catch (ThreadAbortException ex)
+            {
+                Thread.ResetAbort();
             }
             catch (System.Exception ex)
             {
@@ -131,7 +129,7 @@ namespace Verisoft.CardixNET.TMS
                     Type = LogType.Task,
                     Message = string.Format("Exception:{0}", ex)
                 });
-                TraceClass.AddTraceIf(TraceEnabled, string.Format("Exception:{0}", ex));
+                TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, string.Format("Exception:{0}", ex));
             }
             finally
             {
@@ -139,6 +137,7 @@ namespace Verisoft.CardixNET.TMS
                     _posStream.Dispose();
                 if (tcpClient != null)
                     tcpClient.Close();
+
             }
         }
 
@@ -154,7 +153,9 @@ namespace Verisoft.CardixNET.TMS
 
                 while (tcpClient.Connected)
                 {
+
                     var readBytes = sslStream.Read(readBuffer, 0, 5192);
+                
                     sslStream.Flush();
                     if (readBytes > 0)
                     {
@@ -164,17 +165,24 @@ namespace Verisoft.CardixNET.TMS
                         if (onlyData.Length == 0)
                             throw new NullReferenceException($"only data field is null");
 
-                        TraceClass.AddTraceIf(TraceEnabled, string.Format("New message arrived:{0}", MessageParserHelper.ByteArrayToHexString(onlyData, false)));
+                        TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, string.Format("New message arrived:{0}", MessageParse.Helper.ByteArrayToHexString(onlyData, false)));
 
                         var responseMessage = new MessageListener().MessageHandler(onlyData.Skip(2).ToArray());
 
-                        TraceClass.AddTraceIf(TraceEnabled, string.Format("Response message sent to client :{0}", MessageParserHelper.ByteArrayToHexString(onlyData, false)));
+                        TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, string.Format("Response message sent to client :{0}", MessageParse.Helper.ByteArrayToHexString(onlyData, false)));
 
-                        sslStream.Write(responseMessage, 0, responseMessage.Length);
+                        if (sslStream.CanWrite)
+                            sslStream.Write(responseMessage, 0, responseMessage.Length);
+                        else
+                            return;
                     }
                     else
                         break;
                 }
+            }
+            catch (IOException)
+            {
+                return;
             }
             catch (AuthenticationException e)
             {
@@ -184,9 +192,13 @@ namespace Verisoft.CardixNET.TMS
                     Type = LogType.Task,
                     Message = string.Format("Exception:{0}", e.Message)
                 });
-                TraceClass.AddTraceIf(TraceEnabled, string.Format("Exception:{0}", e.Message));
+                TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, string.Format("Exception:{0}", e.Message));
 
-                Console.WriteLine("Authentication failed - closing the connection.");
+                //Console.WriteLine("Authentication failed - closing the connection.");
+            }
+            catch (ThreadAbortException ex)
+            {
+                Thread.ResetAbort();
             }
             catch (System.Exception ex)
             {
@@ -196,7 +208,7 @@ namespace Verisoft.CardixNET.TMS
                     Type = LogType.Task,
                     Message = string.Format("Exception:{0}", ex)
                 });
-                TraceClass.AddTraceIf(TraceEnabled, string.Format("Exception:{0}", ex));
+                TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, string.Format("Exception:{0}", ex));
             }
             finally
             {
@@ -205,6 +217,8 @@ namespace Verisoft.CardixNET.TMS
 
                 if (sslStream != null)
                     sslStream.Close();
+
+
             }
         }
 
@@ -212,7 +226,7 @@ namespace Verisoft.CardixNET.TMS
         {
             try
             {
-                _logThread = new Thread(() => LogClass.LogHandler(ServiceName))
+                _logThread = new Thread(() => LogClass.LogHandler(ApplicationSettings.Instance.ServiceName))
                 {
                     IsBackground = true,
                     Name = "PROCESSOR LOGGER THREAD"
@@ -220,12 +234,16 @@ namespace Verisoft.CardixNET.TMS
                 };
                 _logThread.Start();
 
-                LogClass.AddLog(new LogMessage
+             /*   LogClass.AddLog(new LogMessage
                 {
                     Level = LogLevel.Info,
                     Type = LogType.Global,
-                    Message = string.Format("Logger Started at {0} \n Application Name:{1} \n Application Path:{2} \n Application Version:{3}", DateTime.Now, ServiceName, ConstApplicationPath, ConstApplicationVersion)
-                });
+                    Message = string.Format("Logger Started at {0} \n Application Name:{1} \n Application Path:{2} \n Application Version:{3}", DateTime.Now, ApplicationSettings.Instance.ServiceName, ApplicationSettings.Instance.ConstApplicationPath, ApplicationSettings.Instance.ConstApplicationVersion)
+                });*/
+            }
+            catch (ThreadAbortException ex)
+            {
+                Thread.ResetAbort();
             }
             catch (System.Exception ex)
             {
@@ -235,25 +253,29 @@ namespace Verisoft.CardixNET.TMS
                     Type = LogType.Global,
                     Message = ex.StackTrace
                 });
-                TraceClass.AddTraceIf(TraceEnabled, string.Format("Exception Occured:{0}", ex));
-                EventLog.WriteEntry(ServiceName, string.Format("Logger Error:{0}", ex), EventLogEntryType.Error);
+                TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, string.Format("Exception Occured:{0}", ex));
+                EventLog.WriteEntry(ApplicationSettings.Instance.ServiceName, string.Format("Logger Error:{0}", ex), EventLogEntryType.Error);
+            }
+            finally
+            {
+          
             }
         }
 
         private static void StartTrace()
         {
-            if (!TraceEnabled) return;
+            if (!ApplicationSettings.Instance.TraceEnabled) return;
 
             try
             {
-                _traceThread = new Thread(() => TraceClass.TraceHandler(ServiceName))
+                _traceThread = new Thread(() => TraceClass.TraceHandler(ApplicationSettings.Instance.ServiceName))
                 {
                     IsBackground = true,
                     Name = "PROCESSOR TRACE THREAD"
                 };
                 _traceThread.Start();
 
-                TraceClass.AddTrace(string.Format("Trace Started at {0} \n Application Name:{1} \n Application Path:{2} \n Application Version:{3}", DateTime.Now, ServiceName, ConstApplicationPath, ConstApplicationVersion));
+                TraceClass.AddTrace(string.Format("Trace Started at {0} \n Application Name:{1} \n Application Path:{2} \n Application Version:{3}", DateTime.Now, ApplicationSettings.Instance.ServiceName, ApplicationSettings.Instance.ConstApplicationPath, ApplicationSettings.Instance.ConstApplicationVersion));
             }
             catch (System.Exception ex)
             {
@@ -263,9 +285,10 @@ namespace Verisoft.CardixNET.TMS
                     Type = LogType.Global,
                     Message = ex.StackTrace
                 });
-                TraceClass.AddTraceIf(TraceEnabled, string.Format("Exception Occured:{0}", ex));
-                EventLog.WriteEntry(ServiceName, string.Format("Logger Error:{0}", ex), EventLogEntryType.Error);
+                TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, string.Format("Exception Occured:{0}", ex));
+                EventLog.WriteEntry(ApplicationSettings.Instance.ServiceName, string.Format("Logger Error:{0}", ex), EventLogEntryType.Error);
             }
+           
         }
 
         private static void StartInboundConnection()
@@ -288,8 +311,15 @@ namespace Verisoft.CardixNET.TMS
                         Type = LogType.Global,
                         Message = ex.StackTrace
                     });
-                    TraceClass.AddTraceIf(TraceEnabled, string.Format("Exception Occured:{0}", ex));
+                    TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, string.Format("Exception Occured:{0}", ex));
                     _closeProgramEvent.Set();
+                }
+                finally
+                {
+                   GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
+                    GC.Collect();
+                    GC.WaitForPendingFinalizers();
+                    GC.Collect();
                 }
             }
         }
@@ -306,16 +336,16 @@ namespace Verisoft.CardixNET.TMS
 
                 _clientDevice = listener.EndAcceptTcpClient(ar);
 
-                TraceClass.AddTraceIf(TraceEnabled, string.Format("New Connection Arrived:{0}", _clientDevice.Client.RemoteEndPoint));
+                TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, string.Format("New Connection Arrived:{0}", _clientDevice.Client.RemoteEndPoint));
 
-                LogClass.AddLog(new LogMessage
+              /*  LogClass.AddLog(new LogMessage
                 {
                     Level = LogLevel.Info,
                     Type = LogType.Global,
                     Message = string.Format("New Connection Arrived:{0}", _clientDevice.Client.RemoteEndPoint)
                 });
-
-                if (TLSActive)
+                */
+                if (ApplicationSettings.Instance.TLSActive)
                 {
                     var clientThread = new Thread(() => ReadDataFromClientSSL(_clientDevice))
                     {
@@ -342,8 +372,15 @@ namespace Verisoft.CardixNET.TMS
                     Type = LogType.Global,
                     Message = ex.StackTrace
                 });
-                TraceClass.AddTraceIf(TraceEnabled, string.Format("Exception Occured:{0}", ex));
+                TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, string.Format("Exception Occured:{0}", ex));
                 throw;
+            }
+            finally
+            {
+                GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                GC.Collect();
             }
         }
 

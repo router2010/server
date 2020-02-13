@@ -3,9 +3,28 @@ using System.Collections.Generic;
 
 namespace Verisoft.CardixNET.TMS.Helper.TLV
 {
-    public class Utils
+    public sealed class Utils
     {
-        public static string ToHexStr(string Mesaj, byte[] inData, int inLen)
+        private Utils()
+        {
+
+        }
+
+        private static Utils instance = null;
+
+        public static Utils Function
+        {
+            get
+            {
+                if (instance == null)
+                {
+                    instance = new Utils();
+                }
+                return instance;
+            }
+        }
+
+        public string ToHexStr(string Mesaj, byte[] inData, int inLen)
         {
             string output = Mesaj;
 
@@ -21,7 +40,7 @@ namespace Verisoft.CardixNET.TMS.Helper.TLV
             return output;
         }
 
-        public static string ToHexStr(byte[] inData, int ofset, int inLen)
+        public string ToHexStr(byte[] inData, int ofset, int inLen)
         {
             string output = "";
 
@@ -37,7 +56,7 @@ namespace Verisoft.CardixNET.TMS.Helper.TLV
             return output;
         }
 
-        public static byte[] HexToByteArray(String hexString)
+        public byte[] HexToByteArray(String hexString)
         {
             hexString = hexString.Replace(" ", "");
             int NumberChars = hexString.Length;
@@ -51,7 +70,7 @@ namespace Verisoft.CardixNET.TMS.Helper.TLV
             return bytes;
         }
 
-        public static byte[] BufferConcat(byte[] inData1, byte[] inData2)
+        public byte[] BufferConcat(byte[] inData1, byte[] inData2)
         {
             List<byte> tmp = new List<byte>();
             tmp.AddRange(inData1);

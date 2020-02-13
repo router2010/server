@@ -80,7 +80,7 @@
     <GenerateManifests>true</GenerateManifests>
   </PropertyGroup>
   <PropertyGroup>
-    <SignManifests>true</SignManifests>
+    <SignManifests>false</SignManifests>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Dapper, Version=1.50.5.0, Culture=neutral, processorArchitecture=MSIL">
@@ -100,6 +100,7 @@
     <Reference Include="System.Runtime.Caching" />
     <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Security" />
+    <Reference Include="System.Web.Extensions" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
@@ -127,6 +128,7 @@
     <Compile Include="Domain\Cache\CacheManager.cs" />
     <Compile Include="Domain\Dtos\DeviceDetail.cs" />
     <Compile Include="Domain\Dtos\PosEntryMode.cs" />
+    <Compile Include="Domain\Entities\FLYLIB_ACTIVATION.cs" />
     <Compile Include="Domain\Entities\ACQUIRER.cs" />
     <Compile Include="Domain\Entities\APPLICATION.cs" />
     <Compile Include="Domain\Entities\CONSTANT.cs" />
@@ -171,6 +173,8 @@
     <Compile Include="Domain\Services\ResponseData\Atom\ResponseDataRepository.cs" />
     <Compile Include="Domain\Services\ResponseData\IResponseDataRepository.cs" />
     <Compile Include="Domain\Services\Sms\ISmsRepository.cs" />
+    <Compile Include="Domain\Services\FlyLibActivation\Atom\FlyLibActivationRepository.cs" />
+    <Compile Include="Domain\Services\FlyLibActivation\IFlyLibActivationRepository.cs" />
     <Compile Include="Domain\Services\TerminalAcquirerMap\Atom\TerminalAcquirerMapRepository.cs" />
     <Compile Include="Domain\Services\TerminalAcquirerMap\ITerminalAcquirerMapRepository.cs" />
     <Compile Include="Domain\Services\Terminal\Atom\TerminalRepository.cs" />
@@ -190,7 +194,7 @@
     <Compile Include="NetworkProcessors\NetworkProcessor.cs" />
     <Compile Include="Processors\IProcessor.cs" />
     <Compile Include="Helper\IsoMessageHelper.cs" />
-    <Compile Include="Helper\MessageParserHelper.cs" />
+    <Compile Include="Helper\MessageParser.cs" />
     <Compile Include="MessageListener.cs" />
     <Compile Include="MessageParser.cs" />
     <Compile Include="Model\RequestModel.cs" />
@@ -236,6 +240,7 @@
     <Folder Include="Domain\Services\ContactInfo\Model\" />
     <Folder Include="Domain\Services\Currency\Model\" />
     <Folder Include="Domain\Services\Email\Model\" />
+    <Folder Include="Domain\Services\FlyLibActivation\Model\" />
     <Folder Include="Domain\Services\IsoMesssage\Model\" />
     <Folder Include="Domain\Services\PermissionData\Model\" />
     <Folder Include="Domain\Services\ResponseCode\Model\" />

@@ -1,42 +1,100 @@
 ﻿
 using System.Configuration;
+using System.IO;
 
 namespace Verisoft.CardixNET.TMS.Common
 {
-    public static class ApplicationSettings
+    public sealed class ApplicationSettings
     {
-        public static string VtermAcquirerTermIdExtendedDataElements
+        private ApplicationSettings()
+        {
+          
+        }
+
+        private static ApplicationSettings instance = null;
+
+        public static ApplicationSettings Instance
+        {
+            get
+            {
+                if (instance == null)
+                {
+                    instance = new ApplicationSettings();
+                }
+                return instance;
+            }
+        }
+
+        public string VtermAcquirerTermIdExtendedDataElements
         {
             get { return ConfigurationManager.AppSettings["VtermAcquirerTermIdExtendedDataElements"]; }
         }
 
-        public static class Encryption
+        
+        public string EncryptionPassword
         {
-            public static string Password
-            {
-                get { return ConfigurationManager.AppSettings["EncryptionPassword"]; }
-            }
-            public static string Salt
-            {
-                get { return ConfigurationManager.AppSettings["EncryptionSalt"]; }
-            }
+            get { return ConfigurationManager.AppSettings["EncryptionPassword"]; }
         }
 
-        public static class LoggerSettings
+        public string EncryptionSalt
         {
-            public static string LoggerPath
-            {
-                get { return ConfigurationManager.AppSettings["LoggerPath"]; }
-            }
-            public static string TracePath
-            {
-                get { return ConfigurationManager.AppSettings["TracePath"]; }
-            }
-
-            public static string HsmLogPath
-            {
-                get { return ConfigurationManager.AppSettings["HsmLogPath"]; }
-            }
+            get { return ConfigurationManager.AppSettings["EncryptionSalt"]; }
         }
+                
+        public string LoggerPath
+        {
+            get { return ConfigurationManager.AppSettings["LoggerPath"]; }
+        }
+
+        public string LoggerTracePath
+        {
+            get { return ConfigurationManager.AppSettings["TracePath"]; }
+        }
+
+        public string LoggerHsmLogPath
+        {
+            get { return ConfigurationManager.AppSettings["HsmLogPath"]; }
+        }
+
+        public int ListenerPort
+        {
+            get { return int.Parse(ConfigurationManager.AppSettings["ListenerPort"]); }
+        }
+
+        public string ConstApplicationPath
+        {
+            get { return Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location); }
+        }
+
+        public string ServiceName
+        {
+            get { return ConfigurationManager.AppSettings["ServiceName"]; }
+        }
+
+        public string ConstApplicationVersion
+        {
+            get { return string.Format("v{0}", System.Reflection.Assembly.GetExecutingAssembly().GetName().Version); }
+        }
+
+        public bool TraceEnabled
+        {
+            get { return bool.Parse(ConfigurationManager.AppSettings["TraceEnabled"]); }
+        }
+
+        public bool TLSActive
+        {
+            get { return bool.Parse(ConfigurationManager.AppSettings["TLSActive"]); }
+        }
+
+        public string TLSCertificateName
+        {
+            get { return ConfigurationManager.AppSettings["TLSCertificateName"]; }
+        }
+
+        public string TLSCertificatePassword
+        {
+            get { return ConfigurationManager.AppSettings["TLSCertificatePassword"]; }
+        }
+
     }
 }

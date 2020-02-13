@@ -45,7 +45,7 @@ namespace Verisoft.CardixNET.TMS.Extensions.Reflection
                             throw new System.Exception(string.Format("You can't write anything this property :{0}", property.Name));
                         try
                         {
-                            object value = Converter.SetObjectValue(property.PropertyType, iso8583Field.Value, attribute);
+                            object value = Converter.Utility.SetObjectValue(property.PropertyType, iso8583Field.Value, attribute);
                             property.SetValue(requestObject, value);
                         }
                         catch (System.Exception ex)
@@ -76,7 +76,7 @@ namespace Verisoft.CardixNET.TMS.Extensions.Reflection
                                 Type = LogType.Task,
                                 Message = string.Format("Processor Exception:{0}", ex)
                             });
-                            Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Processor Exception:{0}", ex));
+                            Program.TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, string.Format("Processor Exception:{0}", ex));
                         }
                     }
                 }

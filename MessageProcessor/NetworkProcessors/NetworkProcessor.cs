@@ -79,6 +79,9 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                       //  case ProcessingCodes.PrmRemoteDownloadContinue:
                             GetResponseDataRemoteApplicationDownload();
                             break;
+                        case ProcessingCodes.FlyLibActivation:
+                            GetAndWriteResponseDataFlyLibActivation();
+                            break;
                         default:
                             //throw new NotImplementedException($"This processing code is not implemented yet. Processing code : {RequestModel.ProcessingCode}");
                             break;
@@ -119,8 +122,8 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                     Message = string.Format("Processor Exception:{0}", ex)
                 });
 
-                Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Processor Exception:{0}", ex));
-                resMsg = MessageParserHelper.GetParserSimpleResponseMessage(isoMessageContainer.Mti, "SH", false);
+                Program.TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, string.Format("Processor Exception:{0}", ex));
+                resMsg = MessageParse.Helper.GetParserSimpleResponseMessage(isoMessageContainer.Mti, "SH", false);
             }
 
             return new ProcessorModel
@@ -131,6 +134,59 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
             };
         }
 
+        private void GetAndWriteResponseDataFlyLibActivation()
+        {
+            var flyLibData = new FLYLIB_ACTIVATION();
+
+            flyLibData.TERMINAL_CODE = RequestModel.TerminalId;
+            flyLibData.TERMINAL_SERIAL_NO = RequestModel.DeviceDetail.SerialNo;
+
+            var tag24 = RequestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "24");
+            if (tag24 != null)
+                flyLibData.ANDROID_DEVICE_SERIAL_NO = MessageParse.Helper.HexStringToString(tag24.ValueStr).Trim();
+
+            var tag25 = RequestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "25");
+            if (tag25 != null)
+                flyLibData.ANDROID_VERSION = MessageParse.Helper.HexStringToString(tag25.ValueStr).Trim();
+
+            var tag26 = RequestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "26");
+            if (tag26 != null)
+                flyLibData.LIBRARY_VERSION = MessageParse.Helper.HexStringToString(tag26.ValueStr).Trim();
+
+            var tag27 = RequestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "27");
+            if (tag27 != null)
+                flyLibData.ANDROID_DEVICE_MODEL = MessageParse.Helper.HexStringToString(tag27.ValueStr).Trim();
+
+            using (UnitOfWork unitOfWork = new UnitOfWork())
+            {
+                try
+                {
+                    unitOfWork.FlyLibActivationRepository.Add(flyLibData);
+                    unitOfWork.Commit();
+                }
+                catch(System.Exception ex)
+                {
+                    NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.SYSTEM_MALFUNCTION;
+                }
+            }
+
+        }
+
+      /*  private bool CheckFlylib()
+        {
+            using (UnitOfWork unitOfWork = new UnitOfWork())
+            {
+                _terminal = unitOfWork.TerminalRepository.GetTerminalByTerminalCodeAndSerialNo(RequestModel.TerminalId, RequestModel.DeviceDetail.SerialNo);
+                if (_terminal == null)
+                {
+                    NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.NO_RECORD;
+                    return false;
+                }
+                if(_terminal.)
+                else if (_terminal.STATUS != (int)Enums.Flag.ACTIVE && _terminal.STATUS != (int)Enums.Flag.SETUP)
+                    NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.TERMINAL_STATUS_NOT_ACTIVE;
+            }
+        }*/
         private void CheckTerminal()
         {
             using (UnitOfWork unitOfWork = new UnitOfWork())
@@ -264,7 +320,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                     PrepareField63(tmsoffset, fullPackageSize, dataArray.ToArray());
 
                     ResponseModel.PackageData = new byte[data.Count() + 2];
-                    Array.Copy(MessageParserHelper.Pack(data.Count().ToString().PadLeft(4, '0')), 0, ResponseModel.PackageData, 0, 2);
+                    Array.Copy(MessageParse.Helper.Pack(data.Count().ToString().PadLeft(4, '0')), 0, ResponseModel.PackageData, 0, 2);
                     Array.Copy(data.ToArray(), 0, ResponseModel.PackageData, 2, data.Count());
                 }
                 //else
@@ -303,8 +359,8 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
             {
                 using (IUnitOfWork unitOfWork = new UnitOfWork())
                 {
-                    ResponseDataVTermMappingExtensions.DeleteResponseDataToResponseDataRepository(unitOfWork, Enums.TableType.VTERM, _terminal.TERMINAL_ID);
-                    ResponseDataVTermMappingExtensions.AddResponseDataVTERMToResponseDataRepository(unitOfWork, _terminal.TERMINAL_ID);
+                    ResponseDataVTermMapping.Extensions.DeleteResponseDataToResponseDataRepository(unitOfWork, Enums.TableType.VTERM, _terminal.TERMINAL_ID);
+                    ResponseDataVTermMapping.Extensions.AddResponseDataVTERMToResponseDataRepository(unitOfWork, _terminal.TERMINAL_ID);
                     unitOfWork.Commit();
                 }
 
@@ -373,7 +429,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                 PrepareField63(tmsoffset, fullPackageSize, dataArray.ToArray());
 
                 ResponseModel.PackageData = new byte[data.Count() + 2];
-                Array.Copy(MessageParserHelper.Pack(data.Count().ToString().PadLeft(4, '0')), 0, ResponseModel.PackageData, 0, 2);
+                Array.Copy(MessageParse.Helper.Pack(data.Count().ToString().PadLeft(4, '0')), 0, ResponseModel.PackageData, 0, 2);
                 Array.Copy(data.ToArray(), 0, ResponseModel.PackageData, 2, data.Count());
             }
             //else
@@ -401,7 +457,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                     missingPDSTags.Add("22");
                     return;
                 }
-                status = CheckCertificateVersions(MessageParserHelper.HexStringToByteArray(tag22.ValueStr, false));
+                status = CheckCertificateVersions(MessageParse.Helper.HexStringToByteArray(tag22.ValueStr, false));
             }
 
             if (status == false)
@@ -470,7 +526,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                     PrepareField63(tmsoffset, fullPackageSize, dataArray.ToArray());
 
                     ResponseModel.PackageData = new byte[data.Count() + 2];
-                    Array.Copy(MessageParserHelper.Pack(data.Count().ToString().PadLeft(4, '0')), 0, ResponseModel.PackageData, 0, 2);
+                    Array.Copy(MessageParse.Helper.Pack(data.Count().ToString().PadLeft(4, '0')), 0, ResponseModel.PackageData, 0, 2);
                     Array.Copy(data.ToArray(), 0, ResponseModel.PackageData, 2, data.Count());
                 }
                 //else
@@ -544,8 +600,8 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                 Array.Copy(tag22str, j, arrayVersID, 0, 4);
                 j += 4;
 
-                var tableID = int.Parse(MessageParserHelper.ByteArrayToHexString(arrayTbleID, false), System.Globalization.NumberStyles.HexNumber);
-                var version = MessageParserHelper.ByteArrayToHexString(arrayVersID, false);
+                var tableID = int.Parse(MessageParse.Helper.ByteArrayToHexString(arrayTbleID, false), System.Globalization.NumberStyles.HexNumber);
+                var version = MessageParse.Helper.ByteArrayToHexString(arrayVersID, false);
 
                 if (tableID == int.Parse(ParameterTableTypes.VCERTROOT.Value))
                     tblVersions = unitOfWork.TableVersionsRepository.FindByTableType((int)Enums.TableType.VCERTROOT);
@@ -575,9 +631,9 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
         {
             List<byte> field63 = new List<byte> { 0x00 }; // Compression Type
 
-            field63.AddRange(MessageParserHelper.HexStringToByteArray(offset.ToString("X8"), false));
-            field63.AddRange(MessageParserHelper.HexStringToByteArray(packageSize.ToString("X8"), false));
-            field63.AddRange(MessageParserHelper.CRCTremol(dataArray, 0, packageSize));
+            field63.AddRange(MessageParse.Helper.HexStringToByteArray(offset.ToString("X8"), false));
+            field63.AddRange(MessageParse.Helper.HexStringToByteArray(packageSize.ToString("X8"), false));
+            field63.AddRange(MessageParse.Helper.CRCTremol(dataArray, 0, packageSize));
 
             TLVObject tlvObject = new TLVObject("08", field63.ToArray());
             ResponseModel.AdditionalPrivateData = new TLV();

@@ -8,9 +8,28 @@ namespace Verisoft.CardixNET.TMS.Common
     //string plain = "Something you want to keep private with Triple DES";
     //string encrypted = CipherUtility.Encrypt<TripleDESCryptoServiceProvider>(plain, "password", "salt");
     //string decrypted = CipherUtility.Decrypt<TripleDESCryptoServiceProvider>(encrypted, "password", "salt");
-    public class CipherUtility
+    public sealed class Cipher
     {
-        public static string Encrypt<T>(string value, string password, string salt) where T : SymmetricAlgorithm, new()
+        private Cipher()
+        {
+
+        }
+
+        private static Cipher instance = null;
+
+        public static Cipher Utility
+        {
+            get
+            {
+                if (instance == null)
+                {
+                    instance = new Cipher();
+                }
+                return instance;
+            }
+        }
+
+        public  string Encrypt<T>(string value, string password, string salt) where T : SymmetricAlgorithm, new()
         {
             if (!string.IsNullOrEmpty(value))
             {
@@ -34,7 +53,7 @@ namespace Verisoft.CardixNET.TMS.Common
             return string.Empty;
         }
 
-        public static string Decrypt<T>(string text, string password, string salt) where T : SymmetricAlgorithm, new()
+        public  string Decrypt<T>(string text, string password, string salt) where T : SymmetricAlgorithm, new()
         {
             if (!string.IsNullOrEmpty(text))
             {

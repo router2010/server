@@ -75,8 +75,8 @@ namespace Verisoft.CardixNET.TMS.FinancialProcessors
                     Message = string.Format("Processor Exception:{0}", ex)
                 });
 
-                Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Processor Exception:{0}", ex));
-                resMsg = MessageParserHelper.GetParserSimpleResponseMessage(isoMessageContainer.Mti, "SH", false);
+                Program.TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, string.Format("Processor Exception:{0}", ex));
+                resMsg = MessageParse.Helper.GetParserSimpleResponseMessage(isoMessageContainer.Mti, "SH", false);
             }
 
             return new ProcessorModel
@@ -149,9 +149,9 @@ namespace Verisoft.CardixNET.TMS.FinancialProcessors
         {
             List<byte> field63 = new List<byte> { 0x00 }; // Compression Type
 
-            field63.AddRange(MessageParserHelper.HexStringToByteArray(offset.ToString("X8"), false));
-            field63.AddRange(MessageParserHelper.HexStringToByteArray(packageSize.ToString("X8"), false));
-            field63.AddRange(MessageParserHelper.CRCTremol(dataArray, 0, packageSize));
+            field63.AddRange(MessageParse.Helper.HexStringToByteArray(offset.ToString("X8"), false));
+            field63.AddRange(MessageParse.Helper.HexStringToByteArray(packageSize.ToString("X8"), false));
+            field63.AddRange(MessageParse.Helper.CRCTremol(dataArray, 0, packageSize));
 
             TLVObject tlvObject = new TLVObject("08", field63.ToArray());
             ResponseModel.AdditionalPrivateData = new TLV();

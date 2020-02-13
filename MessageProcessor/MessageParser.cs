@@ -76,13 +76,13 @@ namespace Verisoft.CardixNET.TMS
             tempByte = (byte)Math.DivRem(tempArray[1], 16, out tempLong);
             isoMsgContainer.Mti.Function = (Enums.IsoFunction)tempByte;
 
-            isoMsgContainer.Subheader.MTI = MessageParserHelper.ByteArrayToHexString(tempArray, false);  // Şimdilik hem subheader, hem diğer MTI bilgisini aynı şekilde dolduruyoruz. Birini sileceğiz
+            isoMsgContainer.Subheader.MTI = MessageParse.Helper.ByteArrayToHexString(tempArray, false);  // Şimdilik hem subheader, hem diğer MTI bilgisini aynı şekilde dolduruyoruz. Birini sileceğiz
 
             offset += 2;
 
             Array.Resize(ref tempArray, 3);
             Array.Copy(reqMessageBytes, offset, tempArray, 0, 3);
-            isoMsgContainer.Subheader.ProcessingCode = MessageParserHelper.ByteArrayToHexString(tempArray, false);
+            isoMsgContainer.Subheader.ProcessingCode = MessageParse.Helper.ByteArrayToHexString(tempArray, false);
 
 
             var processingCodeIsValid = ProcessingCodes.IsValid(isoMsgContainer.Subheader.ProcessingCode);
@@ -97,7 +97,7 @@ namespace Verisoft.CardixNET.TMS
             byte[] bitmapBytes = new byte[8];
             Array.Copy(reqMessageBytes, offset, bitmapBytes, 0, 8);
             BitArray tempBitArray = new BitArray(bitmapBytes);
-            BitArray bitmap = MessageParserHelper.ReverseBitArray(ref tempBitArray);
+            BitArray bitmap = MessageParse.Helper.ReverseBitArray(ref tempBitArray);
             isoMsgContainer.Bitmap = bitmapBytes;
             List<int> fieldList = new List<int>();
             offset += 8;
@@ -110,7 +110,7 @@ namespace Verisoft.CardixNET.TMS
                 Array.Resize(ref bitmapBytes, 16);
                 Array.Copy(reqMessageBytes, 2, bitmapBytes, 0, 16);
                 tempBitArray = new BitArray(bitmapBytes);
-                bitmap = MessageParserHelper.ReverseBitArray(ref tempBitArray);
+                bitmap = MessageParse.Helper.ReverseBitArray(ref tempBitArray);
 
                 offset += 8;
             }
@@ -139,7 +139,7 @@ namespace Verisoft.CardixNET.TMS
 
                 isoMsgContainer.Fields.Add(tempField);
             }
-            isoMsgContainer.RequestHexMessage = MessageParserHelper.ByteArrayToHexString(reqMessageBytes, false);
+            isoMsgContainer.RequestHexMessage = MessageParse.Helper.ByteArrayToHexString(reqMessageBytes, false);
 
             return isoMsgContainer;
         }
@@ -165,7 +165,7 @@ namespace Verisoft.CardixNET.TMS
             headerAndData.AddRange(Encoding.ASCII.GetBytes(RFU));
             headerAndData.Add((byte)((byte)isoMsgContainer.Mti.Version * 16 + (byte)isoMsgContainer.Mti.Class));
             headerAndData.Add((byte)((byte)(isoMsgContainer.Mti.Function + 1) * 16 + (byte)isoMsgContainer.Mti.Origin));
-            headerAndData.AddRange(MessageParserHelper.Pack(processingCode));  // Dinamik olacak ? 
+            headerAndData.AddRange(MessageParse.Helper.Pack(processingCode));  // Dinamik olacak ? 
 
             //Prepare MTI
             resMessageBytes[0] = (byte)((byte)isoMsgContainer.Mti.Version * 16 + (byte)isoMsgContainer.Mti.Class);
@@ -185,11 +185,11 @@ namespace Verisoft.CardixNET.TMS
                     propertyFieldValue = fieldInfo.GetValue(response);
                     if (attribute.Condition == Enums.PropertyCondition.Mandatory && (propertyFieldValue != null && !object.Equals(propertyFieldValue, GetDefaultValue(property.PropertyType))))
                     {
-                        fieldValues.Add(attribute.Seq, Converter.GetObjectValue(property.PropertyType, propertyFieldValue, attribute));
+                        fieldValues.Add(attribute.Seq, Converter.Utility.GetObjectValue(property.PropertyType, propertyFieldValue, attribute));
                     }
                     if ((attribute.Condition == Enums.PropertyCondition.Conditional || attribute.Condition == Enums.PropertyCondition.Optional) && (propertyFieldValue != null && !object.Equals(propertyFieldValue, GetDefaultValue(property.PropertyType))))
                     {
-                        var value = Converter.GetObjectValue(property.PropertyType, propertyFieldValue, attribute);
+                        var value = Converter.Utility.GetObjectValue(property.PropertyType, propertyFieldValue, attribute);
                         if (value != null)
                             fieldValues.Add(attribute.Seq, value);
                     }
@@ -217,8 +217,8 @@ namespace Verisoft.CardixNET.TMS
 
             Array.Resize(ref resMessageBytes, offset);
             headerAndData.AddRange(resMessageBytes);
-            headerAndData.AddRange(MessageParserHelper.CRCTremol(resMessageBytes, 0, resMessageBytes.Count()));
-            isoMsgContainer.ResponseHexMessage = MessageParserHelper.ByteArrayToHexString(headerAndData.ToArray(), false);
+            headerAndData.AddRange(MessageParse.Helper.CRCTremol(resMessageBytes, 0, resMessageBytes.Count()));
+            isoMsgContainer.ResponseHexMessage = MessageParse.Helper.ByteArrayToHexString(headerAndData.ToArray(), false);
             return headerAndData.ToArray();
         }
 
@@ -254,12 +254,12 @@ namespace Verisoft.CardixNET.TMS
                 case Enums.PropertyType.Byte:
                     Array.Resize(ref fieldValue, fieldByteLength);
                     byte[] t = (byte[])value;
-                    fieldValue = MessageParserHelper.HexStr2ByteArray(MessageParserHelper.ByteArrayToHexString(t, false));
+                    fieldValue = MessageParse.Helper.HexStr2ByteArray(MessageParse.Helper.ByteArrayToHexString(t, false));
                     break;
 
                 case Enums.PropertyType.NP:
                     Array.Resize(ref fieldValue, fieldByteLength);
-                    fieldValue = MessageParserHelper.HexStr2ByteArray(MessageParserHelper.ArrangeOddValue(value, (int)baseIso8583Field.MaxLength));
+                    fieldValue = MessageParse.Helper.HexStr2ByteArray(MessageParse.Helper.ArrangeOddValue(value, (int)baseIso8583Field.MaxLength));
                     break;
 
                 case Enums.PropertyType.X:
@@ -270,7 +270,7 @@ namespace Verisoft.CardixNET.TMS
                         value = value.ToString().Substring(1, value.ToString().Length - 1);
                         byte[] currencySign = { 0x44 };
                         Array.Copy(currencySign, 0, fieldValue, 0, 1);
-                        byte[] val = Encoding.Default.GetBytes(MessageParserHelper.ArrangeOddValue(value, (int)baseIso8583Field.MaxLength)); 
+                        byte[] val = Encoding.Default.GetBytes(MessageParse.Helper.ArrangeOddValue(value, (int)baseIso8583Field.MaxLength)); 
                         Array.Copy(val, 0, fieldValue, 1, val.Length);
                     }
                     else
@@ -278,7 +278,7 @@ namespace Verisoft.CardixNET.TMS
                         value = value.ToString().Substring(1, value.ToString().Length - 1);
                         byte[] currencySign = { 0x43 };
                         Array.Copy(currencySign, 0, fieldValue, 0, 1);
-                        byte[] val = Encoding.Default.GetBytes(MessageParserHelper.ArrangeOddValue(value, (int)baseIso8583Field.MaxLength)); 
+                        byte[] val = Encoding.Default.GetBytes(MessageParse.Helper.ArrangeOddValue(value, (int)baseIso8583Field.MaxLength)); 
                         Array.Copy(val, 0, fieldValue, 1, val.Length);
                     }
 
@@ -293,12 +293,12 @@ namespace Verisoft.CardixNET.TMS
                         variableFieldMsgLength[0] = (byte)fieldLength;
                         Array.Resize(ref fieldValue, fieldByteLength + 1);
                         Array.Copy(variableFieldMsgLength, 0, fieldValue, 0, 1);
-                        _fieldValue = MessageParserHelper.HexStr2ByteArray(MessageParserHelper.ArrangeOddValue(value, 1));
+                        _fieldValue = MessageParse.Helper.HexStr2ByteArray(MessageParse.Helper.ArrangeOddValue(value, 1));
                         Array.Copy(_fieldValue, 0, fieldValue, 1, fieldByteLength);
                     }
                     else if (baseIso8583Field.Format == Enums.FieldFormat.Byte)
                     {
-                        _fieldValue = MessageParserHelper.HexStr2ByteArray(MessageParserHelper.ArrangeOddValue(value, 1));
+                        _fieldValue = MessageParse.Helper.HexStr2ByteArray(MessageParse.Helper.ArrangeOddValue(value, 1));
                         fieldByteLength = _fieldValue.Length;
                         variableFieldMsgLength[0] = (byte)fieldByteLength;
                         Array.Resize(ref fieldValue, fieldByteLength + 1);
@@ -319,7 +319,7 @@ namespace Verisoft.CardixNET.TMS
 
                     Array.Resize(ref variableFieldMsgLength, 2);
                     fieldLength = value.ToString().Length;
-                    variableFieldMsgLength = MessageParserHelper.HexStringToByteArray(fieldLength.ToString("X4"), false);
+                    variableFieldMsgLength = MessageParse.Helper.HexStringToByteArray(fieldLength.ToString("X4"), false);
 
                     if (baseIso8583Field.Format == Enums.FieldFormat.Numeric)
                     {
@@ -327,7 +327,7 @@ namespace Verisoft.CardixNET.TMS
                         Array.Resize(ref fieldValue, fieldByteLength + 2);
                         Array.Copy(variableFieldMsgLength, 0, fieldValue, 0, 2);
 
-                        _fieldValue = MessageParserHelper.HexStr2ByteArray(MessageParserHelper.ArrangeOddValue(value, 0));
+                        _fieldValue = MessageParse.Helper.HexStr2ByteArray(MessageParse.Helper.ArrangeOddValue(value, 0));
                         Array.Copy(_fieldValue, 0, fieldValue, 2, fieldByteLength);
                     }
                     else if (baseIso8583Field.Format == Enums.FieldFormat.Byte)
@@ -336,7 +336,7 @@ namespace Verisoft.CardixNET.TMS
                         if (data != null)
                         {
                             fieldValue = new byte[data.Count() + 2];
-                            var length = MessageParserHelper.Pack(data.Count().ToString().PadLeft(4, '0'));
+                            var length = MessageParse.Helper.Pack(data.Count().ToString().PadLeft(4, '0'));
                             Array.Copy(length, 0, fieldValue, 0, length.Count());
                             Array.Copy(data, 0, fieldValue, 2, data.Count());
                         }
@@ -345,7 +345,7 @@ namespace Verisoft.CardixNET.TMS
                     {
                         Array.Resize(ref fieldValue, fieldLength + 2);
                         _fieldValue = Encoding.Default.GetBytes(value.ToString());
-                        variableFieldMsgLength = MessageParserHelper.HexStringToByteArray(_fieldValue.Length.ToString("X4"), false);
+                        variableFieldMsgLength = MessageParse.Helper.HexStringToByteArray(_fieldValue.Length.ToString("X4"), false);
                         Array.Copy(variableFieldMsgLength, 0, fieldValue, 0, 2);
                         Array.Copy(_fieldValue, 0, fieldValue, 2, fieldLength);
                     }
@@ -402,12 +402,12 @@ namespace Verisoft.CardixNET.TMS
             if (hasSecondaryBitMap)
                 Array.Resize(ref bitmap, 16);
 
-            BitArray tempPrimaryBitmap = MessageParserHelper.ReverseBitArray(ref primaryBitArray);
+            BitArray tempPrimaryBitmap = MessageParse.Helper.ReverseBitArray(ref primaryBitArray);
             tempPrimaryBitmap.CopyTo(bitmap, 0);
 
             if (hasSecondaryBitMap)
             {
-                tempPrimaryBitmap = MessageParserHelper.ReverseBitArray(ref secondaryBitArray);
+                tempPrimaryBitmap = MessageParse.Helper.ReverseBitArray(ref secondaryBitArray);
                 tempPrimaryBitmap.CopyTo(bitmap, 8);
             }
 
@@ -444,7 +444,7 @@ namespace Verisoft.CardixNET.TMS
 
                 case Enums.PropertyType.NP:
                     Array.Copy(message, offset, fieldByte, 0, fieldByteLength);
-                    fieldValue = MessageParserHelper.HexToString(ref fieldByte, 0, fieldByteLength, false);
+                    fieldValue = MessageParse.Helper.HexToString(ref fieldByte, 0, fieldByteLength, false);
 
                     if ((fieldMaxLength % 2) != 0)
                         fieldValue = fieldValue.ToString().Substring(1, fieldValue.ToString().Length - 1);
@@ -472,7 +472,7 @@ namespace Verisoft.CardixNET.TMS
                         fieldByteLength = (ushort)Math.Round((decimal)dataLenght / 2, MidpointRounding.AwayFromZero);
                         Array.Resize(ref fieldByte, fieldByteLength);
                         Array.Copy(message, offset + 1, fieldByte, 0, fieldByteLength);
-                        fieldValue = MessageParserHelper.ByteArrayToHexString(fieldByte, false);
+                        fieldValue = MessageParse.Helper.ByteArrayToHexString(fieldByte, false);
                         offset += fieldByteLength + 1;
                     }
                     else if (fieldFormat == Enums.FieldFormat.Byte)
@@ -495,12 +495,12 @@ namespace Verisoft.CardixNET.TMS
                 case Enums.PropertyType.LLLV:
                     Array.Resize(ref variableFieldMsgLength, 2);
                     Array.Copy(message, offset, variableFieldMsgLength, 0, 2);
-                    dataLenght = Int32.Parse(MessageParserHelper.ByteArrayToHexString(variableFieldMsgLength, false));
+                    dataLenght = Int32.Parse(MessageParse.Helper.ByteArrayToHexString(variableFieldMsgLength, false));
                     Array.Resize(ref fieldByte, dataLenght);
                     Array.Copy(message, offset + 2, fieldByte, 0, dataLenght);
 
                     if (fieldFormat == Enums.FieldFormat.Numeric)
-                        fieldValue = MessageParserHelper.HexToString(ref fieldByte, 0, (ushort)(dataLenght * 2), false);
+                        fieldValue = MessageParse.Helper.HexToString(ref fieldByte, 0, (ushort)(dataLenght * 2), false);
 
                     else if (fieldFormat == Enums.FieldFormat.NumericSpecial || fieldFormat == Enums.FieldFormat.AlphaNumericSpecial || fieldFormat == Enums.FieldFormat.AlphaNumeric)
                         fieldValue = Encoding.Default.GetString(message, offset + 2, dataLenght);

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.Serialization;
 using Newtonsoft.Json;
+using Verisoft.CardixNET.TMS.Common;
 using Verisoft.CardixNET.TMS.Config;
 using Verisoft.CardixNET.TMS.Exception.Model;
 using Verisoft.CardixNET.TMS.Validation.Model;
@@ -74,7 +75,7 @@ namespace Verisoft.CardixNET.TMS.Extensions
                                     Type = LogType.Task,
                                     Message = string.Format("Processor Exception:{0}", ex)
                                 });
-                                Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Processor Exception:{0}", ex));
+                                Program.TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, string.Format("Processor Exception:{0}", ex));
                             }
                         }
                     }

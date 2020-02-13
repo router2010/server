@@ -61,8 +61,7 @@ namespace Verisoft.CardixNET.TMS.Common.Email
         private EmailTemplateModel PrepareEmailTemplateModel(RequestModel requestModel, TERMINAL terminal)
         {
             #region TAGS
-            /*
-          PDS 00 - LANGUAGE
+         /*PDS 00 - LANGUAGE
           PDS 01 – TRANS TYPE
           PDS 02 - AUTH NO
           PDS 03 - MAC SIA – (Authentication Code)
@@ -79,8 +78,7 @@ namespace Verisoft.CardixNET.TMS.Common.Email
           PDS 14 – RespMessage P
           PDS 15 – LOCAL SUMMARY / HOST SUMMARY
           PDS 16 – LOCAL SUMMARY
-          PDS 17 – Card Totals
-       */
+          PDS 17 – Card Totals  */
             #endregion
 
             var model = new EmailTemplateModel
@@ -104,29 +102,32 @@ namespace Verisoft.CardixNET.TMS.Common.Email
 
             var tag00 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "00");
             if (tag00 != null)
-                model.Language = MessageParserHelper.HexStringToString(tag00.ValueStr).Trim();
+                model.Language = MessageParse.Helper.HexStringToString(tag00.ValueStr).Trim();
 
             var tag01 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "01");
             if (tag01 != null)
-                model.Title = Encoding.UTF8.GetString(MessageParserHelper.HexStringToByteArray(tag01.ValueStr, false)).Trim();
+                model.Title = Encoding.UTF8.GetString(MessageParse.Helper.HexStringToByteArray(tag01.ValueStr, false)).Trim();
 
             var tag06 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "06");
             if (tag06 != null)
-                model.ResponseMessageHost = Encoding.UTF8.GetString(MessageParserHelper.HexStringToByteArray(tag06.ValueStr, false)).Trim();
+                model.ResponseMessageHost = Encoding.UTF8.GetString(MessageParse.Helper.HexStringToByteArray(tag06.ValueStr, false)).Trim();
 
             var tag08 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "08");
             if (tag08 != null)
-                model.ResponseMessageDisplay = Encoding.UTF8.GetString(MessageParserHelper.HexStringToByteArray(tag08.ValueStr, false));
+                model.ResponseMessageDisplay = Encoding.UTF8.GetString(MessageParse.Helper.HexStringToByteArray(tag08.ValueStr, false));
+
+            if (tag06 == null && tag08 != null)
+                model.ResponseMessageHost = model.ResponseMessageDisplay;
 
             string date = null;
             var tag11 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "11");
             if (tag11 != null)
-                date = MessageParserHelper.HexStringToString(tag11.ValueStr).Trim();
+                date = MessageParse.Helper.HexStringToString(tag11.ValueStr).Trim();
 
             string time = null;
             var tag12 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "12");
             if (tag12 != null)
-                time = MessageParserHelper.HexStringToString(tag12.ValueStr).Trim();
+                time = MessageParse.Helper.HexStringToString(tag12.ValueStr).Trim();
 
             if (!string.IsNullOrEmpty(date) && !string.IsNullOrEmpty(time))
             {
@@ -147,12 +148,12 @@ namespace Verisoft.CardixNET.TMS.Common.Email
 
             var tag14 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "14");
             if (tag14 != null)
-                model.ResponseMessagePrint = Encoding.UTF8.GetString(MessageParserHelper.HexStringToByteArray(tag14.ValueStr, false)).Trim();
+                model.ResponseMessagePrint = Encoding.UTF8.GetString(MessageParse.Helper.HexStringToByteArray(tag14.ValueStr, false)).Trim();
 
             var tag15 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "15"); // LOCAL SUMMARY / HOST SUMMARY
             if (tag15 != null)
             {
-                var tempValue = MessageParserHelper.HexStringToString(tag15.ValueStr).Trim();
+                var tempValue = MessageParse.Helper.HexStringToString(tag15.ValueStr).Trim();
                 if (tempValue.Length == 150)
                 {
                     model.Batch = tempValue.Substring(0, 3);
@@ -191,7 +192,7 @@ namespace Verisoft.CardixNET.TMS.Common.Email
             var tag16 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "16"); // LOCAL SUMMARY
             if (tag16 != null)
             {
-                var tempValue = MessageParserHelper.HexStringToString(tag16.ValueStr).Trim();
+                var tempValue = MessageParse.Helper.HexStringToString(tag16.ValueStr).Trim();
                 if (tempValue.Length == 75)
                 {
                     model.Batch = tempValue.Substring(0, 3);

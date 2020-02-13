@@ -50,7 +50,7 @@ namespace Verisoft.CardixNET.TMS.Helper.TLV
 
             TLVTagBytes = new byte[TagSize];
             Array.Copy(encodedTLV, 0, TLVTagBytes, 0, TagSize);
-            TLVTag = Utils.ToHexStr(TLVTagBytes, 0, TagSize);
+            TLVTag = Utils.Function.ToHexStr(TLVTagBytes, 0, TagSize);
             int tlvLenOffset = TagSize;
 
             byte[] bLen = encodedTLV.Skip(TagSize).Take(LenSize).Reverse().ToArray();
@@ -103,7 +103,7 @@ namespace Verisoft.CardixNET.TMS.Helper.TLV
 
             TLVTagBytes = new byte[TagSize];
             Array.Copy(encodedTLV, 0, TLVTagBytes, 0, TagSize);
-            TLVTag = Utils.ToHexStr(TLVTagBytes, 0, TagSize);
+            TLVTag = Utils.Function.ToHexStr(TLVTagBytes, 0, TagSize);
             int tlvLenOffset = TagSize;
 
             if (encodedTLV[TagSize] < 128)

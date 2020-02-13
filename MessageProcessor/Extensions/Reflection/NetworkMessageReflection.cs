@@ -76,7 +76,7 @@ namespace Verisoft.CardixNET.TMS.Extensions.Reflection
                                     Type = LogType.Task,
                                     Message = string.Format("Processor Exception:{0}", ex)
                                 });
-                                Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Processor Exception:{0}", ex));
+                                Program.TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, string.Format("Processor Exception:{0}", ex));
                             }
                         }
                     }

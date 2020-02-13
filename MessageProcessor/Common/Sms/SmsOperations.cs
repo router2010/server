@@ -23,7 +23,7 @@ namespace Verisoft.CardixNET.TMS.Common.Sms
             if (tag10 == null)
                 return;
 
-            string cardholderGsmNumber = MessageParserHelper.HexStringToString(tag10.ValueStr).Trim();
+            string cardholderGsmNumber = MessageParse.Helper.HexStringToString(tag10.ValueStr).Trim();
             if (!string.IsNullOrEmpty(cardholderGsmNumber))
                 cardholderGsmNumber = cardholderGsmNumber.Replace("+", string.Empty).Replace(" ", "");
 
@@ -102,47 +102,47 @@ namespace Verisoft.CardixNET.TMS.Common.Sms
 
             var tag00 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "00");
             if (tag00 != null)
-                model.Language = MessageParserHelper.HexStringToString(tag00.ValueStr).Trim();
+                model.Language = MessageParse.Helper.HexStringToString(tag00.ValueStr).Trim();
 
             var tag01 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "01");
             if (tag01 != null)
-                model.TransactionType = Encoding.UTF8.GetString(MessageParserHelper.HexStringToByteArray(tag01.ValueStr, false)).Trim();
+                model.TransactionType = Encoding.UTF8.GetString(MessageParse.Helper.HexStringToByteArray(tag01.ValueStr, false)).Trim();
 
             var tag02 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "02");
             if (tag02 != null)
-                model.AuthCode = MessageParserHelper.HexStringToString(tag02.ValueStr).Trim();
+                model.AuthCode = MessageParse.Helper.HexStringToString(tag02.ValueStr).Trim();
 
             var tag04 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "04");
             if (tag04 != null)
-                model.InvoiceNumber = MessageParserHelper.HexStringToString(tag04.ValueStr).Trim();
+                model.InvoiceNumber = MessageParse.Helper.HexStringToString(tag04.ValueStr).Trim();
 
             var tag05 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "05");
             if (tag05 != null)
-                model.ResponseCode = MessageParserHelper.HexStringToString(tag05.ValueStr).Trim();
+                model.ResponseCode = MessageParse.Helper.HexStringToString(tag05.ValueStr).Trim();
 
             var tag06 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "06");
             if (tag06 != null)
-                model.ResponseResult = Encoding.UTF8.GetString(MessageParserHelper.HexStringToByteArray(tag06.ValueStr, false)).Trim();
+                model.ResponseResult = Encoding.UTF8.GetString(MessageParse.Helper.HexStringToByteArray(tag06.ValueStr, false)).Trim();
 
             var tag07 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "07");
 
             var tag08 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "08");
 
-            if ((tag07 != null && tag08 != null) && (tag05 != null && tag05.ValueStr != tag07.ValueStr))
+            if ((tag07 != null && tag08 != null) && (tag05 == null || (tag05 != null && tag05.ValueStr != tag07.ValueStr)))
             {
-                model.ResponseCode = MessageParserHelper.HexStringToString(tag07.ValueStr).Trim();
-                model.ResponseResult = Encoding.UTF8.GetString(MessageParserHelper.HexStringToByteArray(tag08.ValueStr, false)).Trim();
+                model.ResponseCode = MessageParse.Helper.HexStringToString(tag07.ValueStr).Trim();
+                model.ResponseResult = Encoding.UTF8.GetString(MessageParse.Helper.HexStringToByteArray(tag08.ValueStr, false)).Trim();
             }
 
             string date = null;
             var tag11 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "11");
             if (tag11 != null)
-                date = MessageParserHelper.HexStringToString(tag11.ValueStr).Trim();
+                date = MessageParse.Helper.HexStringToString(tag11.ValueStr).Trim();
 
             string time = null;
             var tag12 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "12");
             if (tag12 != null)
-                time = MessageParserHelper.HexStringToString(tag12.ValueStr).Trim();
+                time = MessageParse.Helper.HexStringToString(tag12.ValueStr).Trim();
 
             if (!string.IsNullOrEmpty(date) && !string.IsNullOrEmpty(time))
             {
@@ -162,7 +162,7 @@ namespace Verisoft.CardixNET.TMS.Common.Sms
 
             var tag13 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "13");
             if (tag13 != null)
-                model.CardType = MessageParserHelper.HexStringToString(tag13.ValueStr).Trim();
+                model.CardType = MessageParse.Helper.HexStringToString(tag13.ValueStr).Trim();
 
             return model;
         }

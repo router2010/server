@@ -31,6 +31,9 @@ using Verisoft.CardixNET.TMS.Domain.Services.Terminal.Atom;
 using Verisoft.CardixNET.TMS.Domain.Services.TableVersions;
 using Verisoft.CardixNET.TMS.Domain.Services.TableVersions.Atom;
 using Verisoft.CardixNET.TMS.Domain.Services.TerminalAcquirerMap;
+using Verisoft.CardixNET.TMS.Domain.Services.FlyLibActivation;
+using Verisoft.CardixNET.TMS.Domain.Services.FlyLibActivation.Atom;
+
 using Verisoft.CardixNET.TMS.Domain.Services.TerminalAcquirerMap.Atom;
 
 namespace Verisoft.CardixNET.TMS.Domain.UnitOfWork
@@ -54,6 +57,7 @@ namespace Verisoft.CardixNET.TMS.Domain.UnitOfWork
         private IPermissionDataRepository _permissionDataRepository;
         private IContactInfoRepository _contactInfoRepository;
         private IApplicationRepository _applicationRepository;
+        private IFlyLibActivationRepository _flylibRepository;
         private bool _disposed;
 
         public UnitOfWork()
@@ -61,6 +65,11 @@ namespace Verisoft.CardixNET.TMS.Domain.UnitOfWork
             _connection = new SqlConnection(ConfigurationManager.ConnectionStrings["DefaultConnection"].ConnectionString);
             _connection.Open();
             _transaction = _connection.BeginTransaction();
+        }
+
+        public IFlyLibActivationRepository FlyLibActivationRepository
+        {
+            get { return _flylibRepository ?? (_flylibRepository = new FlyLibActivationRepository(_transaction)); }
         }
 
         public IResponseCodesRepository ResponseCodesRepository

@@ -5,15 +5,34 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using Verisoft.CardixNET.TMS.Common;
 using Verisoft.CardixNET.TMS.Config;
 using Verisoft.CardixNET.TMS.Exception;
 using Verisoft.Logger;
 
 namespace Verisoft.CardixNET.TMS.Helper
 {
-    public static class MessageParserHelper
+    public sealed  class MessageParse
     {
-        public static BitArray ReverseBitArray(ref BitArray baToReverse)
+        private MessageParse()
+        {
+
+        }
+
+        private static MessageParse instance = null;
+
+        public static MessageParse Helper
+        {
+            get
+            {
+                if (instance == null)
+                {
+                    instance = new MessageParse();
+                }
+                return instance;
+            }
+        }
+        public BitArray ReverseBitArray(ref BitArray baToReverse)
         {
             if (baToReverse == null)
             {
@@ -38,7 +57,7 @@ namespace Verisoft.CardixNET.TMS.Helper
             return tempBA;
         }
 
-        public static string HexToString(ref byte[] byteArray, ushort startIndex, ushort length, bool addSpace)
+        public string HexToString(ref byte[] byteArray, ushort startIndex, ushort length, bool addSpace)
         {
             string lStr = "";
             if (byteArray == null)
@@ -68,7 +87,7 @@ namespace Verisoft.CardixNET.TMS.Helper
             return lStr.Trim();
         }
 
-        public static byte[] HexStr2ByteArray(string sourceStr)
+        public byte[] HexStr2ByteArray(string sourceStr)
         {
             byte[] locBytes = new byte[sourceStr.Length / 2];
             try
@@ -86,13 +105,13 @@ namespace Verisoft.CardixNET.TMS.Helper
                     Type = LogType.Task,
                     Message = string.Format("Processor Exception:{0}", ex)
                 });
-                Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Processor Exception:{0}", ex));
+                Program.TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, string.Format("Processor Exception:{0}", ex));
                 throw;
             }
             return locBytes;
         }
 
-        public static string HexStringToString(string hexString)
+        public string HexStringToString(string hexString)
         {
             if (hexString == null || (hexString.Length & 1) == 1)
             {
@@ -108,7 +127,7 @@ namespace Verisoft.CardixNET.TMS.Helper
             return sb.ToString();
         }
 
-        public static string[] SplitStringByLength(string value, int length)
+        public string[] SplitStringByLength(string value, int length)
         {
             int strLength = value.Length;
             int strCount = (strLength + length - 1) / length;
@@ -121,7 +140,7 @@ namespace Verisoft.CardixNET.TMS.Helper
             return result;
         }
 
-        public static string ByteArrayToHexString(byte[] byteArray, bool asDecimal)
+        public string ByteArrayToHexString(byte[] byteArray, bool asDecimal)
         {
             string result = string.Empty;
 
@@ -138,7 +157,7 @@ namespace Verisoft.CardixNET.TMS.Helper
             return result;
         }
 
-        public static byte[] HexStringToByteArray(string input, bool asDecimal)
+        public byte[] HexStringToByteArray(string input, bool asDecimal)
         {
             if (input.Length % 2 != 0)
                 throw new ArgumentException("Input string length cannot be odd.");
@@ -163,7 +182,7 @@ namespace Verisoft.CardixNET.TMS.Helper
             return list.ToArray();
         }
 
-        public static string ArrangeOddValue(object value, int length)
+        public string ArrangeOddValue(object value, int length)
         {
             if (length != 0)
             {
@@ -193,7 +212,7 @@ namespace Verisoft.CardixNET.TMS.Helper
             return value.ToString();
         }
 
-        public static byte[] GetParserSimpleResponseMessage(MtiStruct mtiStruct, string responseCode, bool isPureLog)
+        public byte[] GetParserSimpleResponseMessage(MtiStruct mtiStruct, string responseCode, bool isPureLog)
         {
             if (isPureLog)
             {
@@ -218,9 +237,9 @@ namespace Verisoft.CardixNET.TMS.Helper
             return returnMessage;
         }
 
-        public static readonly byte[] HexDigits = { 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x41, 0x42, 0x43, 0x44, 0x45, 0x46 };
+        public readonly byte[] HexDigits = { 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x41, 0x42, 0x43, 0x44, 0x45, 0x46 };
 
-        public static bool IsHex(string data)
+        public bool IsHex(string data)
         {
             if (data == null)
                 return false;
@@ -229,7 +248,7 @@ namespace Verisoft.CardixNET.TMS.Helper
 
             return Regex.IsMatch(data, "^[0-9a-fA-F]*$");
         }
-        public static byte[] GetBytes(string s)
+        public byte[] GetBytes(string s)
         {
             ASCIIEncoding ae = new ASCIIEncoding();
             return ae.GetBytes(s);
@@ -247,7 +266,7 @@ namespace Verisoft.CardixNET.TMS.Helper
         // <param name="hexData">string to convert to byte array</param>
         // <returns>byte array, in the same left-to-right order as the hexString</returns>
 
-        public static byte[] Pack(string hexData)
+        public byte[] Pack(string hexData)
         {
             // throw an exception if hexData is not hex encoded
             if (IsHex(hexData) == false)
@@ -267,7 +286,7 @@ namespace Verisoft.CardixNET.TMS.Helper
             }
             return binaryData;
         }
-        public static string PackUnpackedString(string unpacked)
+        public string PackUnpackedString(string unpacked)
         {
             StringBuilder sb = new StringBuilder();
             byte[] bytes = Pack(unpacked);
@@ -285,7 +304,7 @@ namespace Verisoft.CardixNET.TMS.Helper
         // <param name="discarded">number of characters in string ignored</param>
         // <returns>byte array, in the same left-to-right order as the hexString</returns>
 
-        public static byte[] Pack(string hexData, out int discarded)
+        public byte[] Pack(string hexData, out int discarded)
         {
             discarded = 0;
             StringBuilder clearData = new StringBuilder();
@@ -315,7 +334,7 @@ namespace Verisoft.CardixNET.TMS.Helper
             return binaryData;
         }
 
-        static readonly byte[] HexMap = {
+        readonly byte[] HexMap = {
             255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255, // 00
 			255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255, // 10
 			255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255, // 20
@@ -334,7 +353,7 @@ namespace Verisoft.CardixNET.TMS.Helper
 			255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255  // F0
 		};
 
-        public static int Pack(byte[] dst, int dstStart, byte[] src)
+        public  int Pack(byte[] dst, int dstStart, byte[] src)
         {
             int j = dstStart;
             int p = 0;
@@ -377,7 +396,7 @@ namespace Verisoft.CardixNET.TMS.Helper
             return j;
         }
 
-        public static void UnPackBytesB(byte[] binaryData, int srcOffs, byte[] dstBuf, int dstOffs, int count)
+        public void UnPackBytesB(byte[] binaryData, int srcOffs, byte[] dstBuf, int dstOffs, int count)
         {
             int j = dstOffs;
             for (int i = srcOffs; i < srcOffs + count; i++)
@@ -388,7 +407,7 @@ namespace Verisoft.CardixNET.TMS.Helper
             }
         }
 
-        public static string UnPack(byte[] binaryData, int offset, int length)
+        public string UnPack(byte[] binaryData, int offset, int length)
         {
             StringBuilder hexData = new StringBuilder();
             if (offset + length > binaryData.Length) return null;
@@ -404,7 +423,7 @@ namespace Verisoft.CardixNET.TMS.Helper
         // </summary>
         // <param name="bytes">Input Packed Byte Array.</param>
         // <returns>returns unpacked string.</returns>
-        public static string UnPack(byte[] binaryData)
+        public string UnPack(byte[] binaryData)
         {
             StringBuilder hexData = new StringBuilder();
             foreach (byte binary in binaryData)
@@ -419,7 +438,7 @@ namespace Verisoft.CardixNET.TMS.Helper
         // </summary>
         // <param name="bytes">Input Packed Byte Array.</param>
         // <returns>returns unpacked string, segmented with specified char</returns>
-        public static string UnPack(byte[] binaryData, IFormatProvider format)
+        public string UnPack(byte[] binaryData, IFormatProvider format)
         {
             StringBuilder hexData = new StringBuilder();
             foreach (byte binary in binaryData)
@@ -429,7 +448,7 @@ namespace Verisoft.CardixNET.TMS.Helper
             return hexData.ToString();
         }
 
-        public static byte[] Pad(byte[] source, int length, byte pad)
+        public byte[] Pad(byte[] source, int length, byte pad)
         {
             int padLength = source.Length % length;
             if (padLength == 0) return source;
@@ -446,7 +465,7 @@ namespace Verisoft.CardixNET.TMS.Helper
             return paddedBytes;
         }
 
-        public static string XOR(string s1, string s2)
+        public string XOR(string s1, string s2)
         {
             if (s1.Length != s2.Length)
                 throw new ArgumentException("ByteArray.XOR parameter1 and parameter2 must have equal length");
@@ -467,7 +486,7 @@ namespace Verisoft.CardixNET.TMS.Helper
             return UnPack(ba);
         }
 
-        public static byte[] XOR(byte[] b1, byte[] b2)
+        public byte[] XOR(byte[] b1, byte[] b2)
         {
             if (b1.Length != b2.Length)
             {
@@ -483,7 +502,7 @@ namespace Verisoft.CardixNET.TMS.Helper
             return b;
         }
 
-        public static byte[] CRCTremol(byte[] data, int start, int len)
+        public byte[] CRCTremol(byte[] data, int start, int len)
         {
             byte[] res = new byte[4];
             UInt32 crc, carry;

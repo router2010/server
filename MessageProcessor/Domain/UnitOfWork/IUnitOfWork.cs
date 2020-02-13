@@ -15,7 +15,7 @@ using Verisoft.CardixNET.TMS.Domain.Services.Sms;
 using Verisoft.CardixNET.TMS.Domain.Services.Terminal;
 using Verisoft.CardixNET.TMS.Domain.Services.TableVersions;
 using Verisoft.CardixNET.TMS.Domain.Services.TerminalAcquirerMap;
-
+using Verisoft.CardixNET.TMS.Domain.Services.FlyLibActivation;
 namespace Verisoft.CardixNET.TMS.Domain.UnitOfWork
 {
     public interface IUnitOfWork : IDisposable
@@ -49,6 +49,8 @@ namespace Verisoft.CardixNET.TMS.Domain.UnitOfWork
         IContactInfoRepository ContactInfoRepository { get; }
 
         IApplicationRepository ApplicationRepository { get; }
+
+        IFlyLibActivationRepository FlyLibActivationRepository { get; }
 
         void Commit();
     }

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using Verisoft.CardixNET.TMS.Common;
@@ -34,7 +35,7 @@ namespace Verisoft.CardixNET.TMS
                     Type = LogType.Global,
                     Message = string.Format("Message Parsing Error:{0}", ex)
                 });
-                Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Requested ISO Message can not parsed. Message:{0}, Error:{1}", MessageParserHelper.ByteArrayToHexString(requestMessage, false), ex));
+                Program.TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, string.Format("Requested ISO Message can not parsed. Message:{0}, Error:{1}", MessageParse.Helper.ByteArrayToHexString(requestMessage, false), ex));
             }
             try
             {
@@ -61,7 +62,7 @@ namespace Verisoft.CardixNET.TMS
                 {
                     if (processor == null)
                     {
-                        Program.TraceClass.AddTraceIf(Program.TraceEnabled, "Invalid MTI");
+                        Program.TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, "Invalid MTI");
                         return null; // default bir mesaj gönderilecek.
                     }
                     processorModel = processor.Process(requestIsoMsgContainer);
@@ -82,7 +83,7 @@ namespace Verisoft.CardixNET.TMS
 
                 if (processorModel == null)
                 {
-                    Program.TraceClass.AddTraceIf(Program.TraceEnabled, "Invalid MTI");
+                    Program.TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, "Invalid MTI");
                     return null; // default bir mesaj gönderilecek.
                 }
             }
@@ -94,7 +95,7 @@ namespace Verisoft.CardixNET.TMS
                     Type = LogType.Global,
                     Message = string.Format("Message Can not Sent:{0}", ex)
                 });
-                Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Message Can not Sent:{0}", ex));
+                Program.TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, string.Format("Message Can not Sent:{0}", ex));
 
                 return null; // default bir mesaj gönderilecek.
             }
@@ -108,7 +109,7 @@ namespace Verisoft.CardixNET.TMS
         {
             try
             {
-                byte[] variableFieldMsgLength = MessageParserHelper.HexStringToByteArray(responseMessage.Length.ToString("X4"), false);
+                byte[] variableFieldMsgLength = MessageParse.Helper.HexStringToByteArray(responseMessage.Length.ToString("X4"), false);
                 byte[] responseByteArray = new byte[responseMessage.Length + 2];
                 Array.Copy(variableFieldMsgLength, responseByteArray, variableFieldMsgLength.Length);
                 Array.Copy(responseMessage, 0, responseByteArray, variableFieldMsgLength.Length, responseMessage.Length);
@@ -123,11 +124,20 @@ namespace Verisoft.CardixNET.TMS
                     Type = LogType.Global,
                     Message = string.Format("Message Lenght can not add to response message:{0}", ex)
                 });
-                Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Message Lenght can not add to response message:{0}", ex));
+                Program.TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, string.Format("Message Lenght can not add to response message:{0}", ex));
             }
             return null;
         }
-
+        static void TimerStatisticHanlder()
+        {
+            return;
+            var totalMemoryMb = Math.Round((double)GC.GetTotalMemory(false) / 1024 / 1024);
+            // Calculate memory delta
+            // Print out statistics
+           // Console.WriteLine("Time : {0} - Used memory: {1} Mbytes, ", DateTime.Now.ToString("HH:mm:ss"),totalMemoryMb);
+            // Store total memory for delta calculation
+        
+        }
         private static void WriteRequestInfo(IsoMsgContainer requestIsoMsgContainer)
         {
             if (requestIsoMsgContainer.Fields == null)
@@ -137,7 +147,8 @@ namespace Verisoft.CardixNET.TMS
                 var field03 = requestIsoMsgContainer.Fields.FirstOrDefault(r => r.Number == 3);
                 var field11 = requestIsoMsgContainer.Fields.FirstOrDefault(r => r.Number == 11);
 
-                Console.WriteLine("REQUEST MTI = {0} [Fields : Proc. Code = {1}, Stan(F-11) = {2}]", requestIsoMsgContainer.Mti, field03.Value, field11.Value);
+               // Console.WriteLine("REQUEST MTI = {0} [Fields : Proc. Code = {1}, Stan(F-11) = {2}]", requestIsoMsgContainer.Mti, field03.Value, field11.Value);
+                TimerStatisticHanlder();
             }
             catch (System.Exception ex)
             {
@@ -147,7 +158,7 @@ namespace Verisoft.CardixNET.TMS
                     Type = LogType.Global,
                     Message = string.Format("Request Message can not write on screen :{0}", ex)
                 });
-                Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Request Message can not write on screen :{0}", ex));
+                Program.TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, string.Format("Request Message can not write on screen :{0}", ex));
             }
         }
 
@@ -155,7 +166,8 @@ namespace Verisoft.CardixNET.TMS
         {
             try
             {
-                Console.WriteLine("RESPONSE MTI = {0} [Fields : Proc. Code = {1}, Stan(F-11) = {2}, RRN(F-37) = {3}, Response Code(F-39) = {4}]", MTI, responseModel.ProcessingCode, responseModel.Stan, responseModel.RetRefNo, responseModel.ResponseCode);
+                //Console.WriteLine("RESPONSE MTI = {0} [Fields : Proc. Code = {1}, Stan(F-11) = {2}, RRN(F-37) = {3}, Response Code(F-39) = {4}]", MTI, responseModel.ProcessingCode, responseModel.Stan, responseModel.RetRefNo, responseModel.ResponseCode);
+                TimerStatisticHanlder();
             }
             catch (System.Exception ex)
             {
@@ -165,7 +177,7 @@ namespace Verisoft.CardixNET.TMS
                     Type = LogType.Global,
                     Message = string.Format("Response Message can not write on screen :{0}", ex)
                 });
-                Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Response Message can not write on screen :{0}", ex));
+                Program.TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, string.Format("Response Message can not write on screen :{0}", ex));
             }
         }
 
@@ -173,7 +185,7 @@ namespace Verisoft.CardixNET.TMS
         {
             try
             {
-                Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Request Message is Successfully get from Inbound:{0}", MessageParserHelper.ByteArrayToHexString(requestMessage, false)));
+                Program.TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, string.Format("Request Message is Successfully get from Inbound:{0}", MessageParse.Helper.ByteArrayToHexString(requestMessage, false)));
             }
             catch (System.Exception ex)
             {
@@ -183,7 +195,7 @@ namespace Verisoft.CardixNET.TMS
                     Type = LogType.Global,
                     Message = string.Format("Request Message can not get from Inbound :{0}", ex)
                 });
-                Program.TraceClass.AddTraceIf(Program.TraceEnabled, string.Format("Request Message can not get from Inbound :{0}", ex));
+                Program.TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, string.Format("Request Message can not get from Inbound :{0}", ex));
             }
         }
 
@@ -227,7 +239,7 @@ namespace Verisoft.CardixNET.TMS
             byte[] valueF63 = new byte[1024];
             string insertQuery = "INSERT INTO CARDIX.ISO_MESSAGE_DETAIL ";
             string firstParams = "(MTI,F_01,INSERTDATE,RAW_ISO_MESSAGE,ISO_MESSAGE_ID,";
-            string lastParams = string.Format("VALUES ('{0}','{1}',{2},'{3}','{4}',", isoMsgContainer.Mti.ToString(), Helper.TLV.Utils.ToHexStr(isoMsgContainer.Bitmap, 0, isoMsgContainer.Bitmap.Count()), "GETDATE()", isoMsgContainer.RequestHexMessage, ParentID);
+            string lastParams = string.Format("VALUES ('{0}','{1}',{2},'{3}','{4}',", isoMsgContainer.Mti.ToString(), Helper.TLV.Utils.Function.ToHexStr(isoMsgContainer.Bitmap, 0, isoMsgContainer.Bitmap.Count()), "GETDATE()", isoMsgContainer.RequestHexMessage, ParentID);
 
             foreach (var iso8583Field in isoMsgContainer.Fields)
             {
@@ -242,7 +254,7 @@ namespace Verisoft.CardixNET.TMS
                 {
                     if (value != null)
                     {
-                        fieldValue = string.Format("'{0}',", Helper.TLV.Utils.ToHexStr(value, 0, value.Count()));
+                        fieldValue = string.Format("'{0}',", Utils.Function.ToHexStr(value, 0, value.Count()));
 
                         if (FieldNumber == 63)
                             valueF63 = value;
@@ -252,7 +264,7 @@ namespace Verisoft.CardixNET.TMS
                         if(iso8583Field.Format == Enums.FieldFormat.AlphaNumericSpecial)
                             fieldValue = string.Format("'{0}',", iso8583Field.Value.ToString());
                         else
-                            fieldValue = string.Format("'{0}',", Helper.TLV.Utils.ToHexStr(Encoding.ASCII.GetBytes(iso8583Field.Value.ToString()), 0, Encoding.ASCII.GetBytes(iso8583Field.Value.ToString()).Count()));
+                            fieldValue = string.Format("'{0}',", Utils.Function.ToHexStr(Encoding.ASCII.GetBytes(iso8583Field.Value.ToString()), 0, Encoding.ASCII.GetBytes(iso8583Field.Value.ToString()).Count()));
                     }
                     
                 }
