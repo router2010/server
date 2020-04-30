@@ -180,8 +180,15 @@ namespace Verisoft.CardixNET.TMS
                         break;
                 }
             }
-            catch (IOException)
+            catch (IOException ioEx)
             {
+                LogClass.AddLog(new LogMessage
+                {
+                    Level = LogLevel.Exception,
+                    Type = LogType.Task,
+                    Message = string.Format("Read Data SSL Exception:{0}", ioEx)
+                });
+                TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, string.Format("Read Data SSL Exception:{0}", ioEx));
                 return;
             }
             catch (AuthenticationException e)
@@ -190,9 +197,9 @@ namespace Verisoft.CardixNET.TMS
                 {
                     Level = LogLevel.Exception,
                     Type = LogType.Task,
-                    Message = string.Format("Exception:{0}", e.Message)
+                    Message = string.Format("Read Data SSL Exception:{0}", e.Message)
                 });
-                TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, string.Format("Exception:{0}", e.Message));
+                TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, string.Format("Read Data SSL Exception:{0}", e.Message));
 
                 //Console.WriteLine("Authentication failed - closing the connection.");
             }
@@ -206,9 +213,9 @@ namespace Verisoft.CardixNET.TMS
                 {
                     Level = LogLevel.Exception,
                     Type = LogType.Task,
-                    Message = string.Format("Exception:{0}", ex)
+                    Message = string.Format("Read Data SSL Exception:{0}", ex)
                 });
-                TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, string.Format("Exception:{0}", ex));
+                TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, string.Format("Read Data SSL Exception:{0}", ex));
             }
             finally
             {
@@ -316,7 +323,7 @@ namespace Verisoft.CardixNET.TMS
                 }
                 finally
                 {
-                   GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
+                    GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
                     GC.Collect();
                     GC.WaitForPendingFinalizers();
                     GC.Collect();
