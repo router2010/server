@@ -202,7 +202,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
 
         private void TerminalStatusUpdate()
         {
-            if (RequestModel.ProcessingCode == ProcessingCodes.PrmDownloadComplete)
+            if (RequestModel.ProcessingCode == ProcessingCodes.PrmRemoteDownloadComplete)
             {
                 _terminal.STATUS = (int)Enums.Flag.ACTIVE;
                 _terminal.LASTUPDATEDATE = DateTime.Now;
