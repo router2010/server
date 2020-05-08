@@ -96,9 +96,12 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                     // We need to find a way to get rid of if blog below.
                     if (NetworkMessagesResponse.INTERNAL_RESPONSE_CODE == ResponseCodesInternal.SUCCESSFUL)
                     {
-                        _terminal.LAST_EOD_DATE = DateTime.Now;
-                        _terminal.LASTUPDATEDATE = DateTime.Now;
-                        UpdateTerminal(_terminal);
+                        
+                            _terminal.LAST_EOD_DATE = DateTime.Now;
+                            _terminal.LASTUPDATEDATE = DateTime.Now;
+                            UpdateTerminal(_terminal);
+                        
+                     
                     }
                 }
 
@@ -710,7 +713,8 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
             RequestModel.ProcessingCode == ProcessingCodes.PrmDownloadComplete ||
             RequestModel.ProcessingCode == ProcessingCodes.PrmCertDownload ||
             RequestModel.ProcessingCode == ProcessingCodes.PrmCertDownloadContinue ||
-            RequestModel.ProcessingCode == ProcessingCodes.PrmCertComplete)
+            RequestModel.ProcessingCode == ProcessingCodes.PrmCertComplete ||
+            RequestModel.ProcessingCode == ProcessingCodes.EndofDayNoMail)
                 return;
 
             var tag22 = RequestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "22");

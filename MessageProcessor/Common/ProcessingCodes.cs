@@ -23,8 +23,10 @@
         public const string PrmDownloadComplete            = "900009";
         public const string Summary                        = "929800";
         public const string EndOfDay                       = "949800";
+        public const string EndofDayNoMail                 = "949801";
         public const string EndOfDayReceiptCopy            = "949899";
         public const string FlyLibActivation               = "949900";
+       
 
         public static bool IsValid(string processingCode)
         {
