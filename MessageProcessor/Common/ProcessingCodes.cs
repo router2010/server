@@ -55,6 +55,7 @@
                 case PrmRemoteKeyExchangeStatus:
                 case PrmRemoteDownloadComplete:
                 case PrmDownloadConnectionStatus:
+                case EndofDayNoMail:
                 case FlyLibActivation:
                     validation = true;
                  break;
