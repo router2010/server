@@ -163,7 +163,7 @@ namespace Verisoft.CardixNET.TMS.Common.Sms
             var tag13 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "13");
             if (tag13 != null)
                 model.CardType = MessageParse.Helper.HexStringToString(tag13.ValueStr).Trim();
-
+       
             return model;
         }
 

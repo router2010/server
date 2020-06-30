@@ -100,8 +100,6 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                             _terminal.LAST_EOD_DATE = DateTime.Now;
                             _terminal.LASTUPDATEDATE = DateTime.Now;
                             UpdateTerminal(_terminal);
-                        
-                     
                     }
                 }
 
