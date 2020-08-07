@@ -449,7 +449,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
         {
             bool status = false;
             var tag22 = RequestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "22");
-
+            
             if (RequestModel.ProcessingCode == ProcessingCodes.PrmCertDownload)
             {
                 if (tag22 == null)
@@ -587,7 +587,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
 
             int j = 0;
             bool valid = true;
-
+         
             UnitOfWork unitOfWork = new UnitOfWork();
             for (int i = 0; i < 3; i++)
             {
@@ -604,6 +604,8 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                 var tableID = int.Parse(MessageParse.Helper.ByteArrayToHexString(arrayTbleID, false), System.Globalization.NumberStyles.HexNumber);
                 var version = MessageParse.Helper.ByteArrayToHexString(arrayVersID, false);
 
+          
+
                 if (tableID == int.Parse(ParameterTableTypes.VCERTROOT.Value))
                     tblVersions = unitOfWork.TableVersionsRepository.FindByTableType((int)Enums.TableType.VCERTROOT);
                 else if (tableID == int.Parse(ParameterTableTypes.VCERTCLIENT.Value))
@@ -613,8 +615,11 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                 else
                     tblVersions = null;
 
+               
+
                 if (tblVersions != null)
                 {
+                   
                     if (!version.Equals(tblVersions.TABLE_VERSION, StringComparison.OrdinalIgnoreCase))
                     {
                         valid = false; // if false download certificates
@@ -624,6 +629,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
             }
 
             unitOfWork.Dispose();
+
 
             return valid;
         }
