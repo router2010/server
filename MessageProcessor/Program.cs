@@ -8,6 +8,7 @@ using System.Net.Security;
 using System.Net.Sockets;
 using System.Runtime;
 using System.Security.Authentication;
+using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Threading;
 using Verisoft.CardixNET.TMS.Common;
@@ -38,6 +39,23 @@ namespace Verisoft.CardixNET.TMS
         private static void Main(string[] args)
         {
             serverCertificate = new X509Certificate2(ApplicationSettings.Instance.TLSCertificateName, ApplicationSettings.Instance.TLSCertificatePassword); // TODO these details will store in the config file.
+
+            try
+            {
+                if (serverCertificate != null)
+                {
+                    AsymmetricAlgorithm key = serverCertificate.PrivateKey;
+                }
+            }
+            catch (CryptographicException ex)
+            {
+                LogClass.AddLog(new LogMessage
+                {
+                    Level = LogLevel.Error,
+                    Type = LogType.Task,
+                    Message = string.Format("Certificate Private Key Access Error:{0}", ex)
+                });
+            }
 
             Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.High;
             Process.GetCurrentProcess().PriorityBoostEnabled = true;
@@ -400,6 +418,8 @@ namespace Verisoft.CardixNET.TMS
                 return true;  // client did not send his certificate
 
             return true; //ignore expired certificate
+
+
         }
     }
 }
