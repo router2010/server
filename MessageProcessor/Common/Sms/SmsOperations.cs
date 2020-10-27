@@ -197,9 +197,22 @@ namespace Verisoft.CardixNET.TMS.Common.Sms
                 return null;
 
             string filePath = string.Format("{0}{1}\\{2}-{3}.txt", AppDomain.CurrentDomain.BaseDirectory, "Templates", "Sms", model.Language);
-
+            
+            string CardNumber = String.Empty;
+            
             var template = System.IO.File.ReadAllText(filePath);
-
+            
+            var tempCardNumber = model.CardNumber.Replace(" ", "");
+          
+            if (tempCardNumber.Length > 5)
+            {
+                CardNumber = tempCardNumber.Substring(tempCardNumber.Length - 5, 5);
+            }
+            else
+            {
+                CardNumber = tempCardNumber;
+            }
+          
             template = template.Replace("{TransactionType}", model.TransactionType)
                 .Replace("{TransactionAmount}", model.TransactionAmount)
                 .Replace("{Currency}", model.Currency)
@@ -208,7 +221,7 @@ namespace Verisoft.CardixNET.TMS.Common.Sms
                 .Replace("{ResponseResult}", model.ResponseResult)
                 .Replace("{CardType}", model.CardType)
                 .Replace("{CardReaderType}", model.CardReaderType)
-                .Replace("{CardNumber}", model.CardNumber)
+                .Replace("{CardNumber}", CardNumber)
                 .Replace("{TransactionDateTime}", model.TransactionDateTime)
                 .Replace("{AuthCode}", model.AuthCode)
                 .Replace("{ResponseCode}", model.ResponseCode)

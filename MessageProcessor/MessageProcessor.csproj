@@ -195,6 +195,7 @@
     <Compile Include="Helper\TLV\TLV.cs" />
     <Compile Include="Helper\TLV\TLVObject.cs" />
     <Compile Include="Helper\TLV\Utils.cs" />
+    <Compile Include="GeneralProcessors\GeneralProcessor.cs" />
     <Compile Include="NetworkProcessors\NetworkProcessor.cs" />
     <Compile Include="Processors\IProcessor.cs" />
     <Compile Include="Helper\IsoMessageHelper.cs" />
