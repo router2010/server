@@ -2,9 +2,8 @@
 {MerchantName} \n
 {TownOfMerchant} \n
 {ResponseResult} \n
-{CardType} \n
-Card<{CardReaderType}>{CardNumber} \n
+{CardType}<{CardReaderType}>{CardNumber} \n
 {TransactionDateTime} \n
-Authorization Code {AuthCode} \n
-RC {ResponseCode}
-\nInvoice nr: {InvoiceNumber}
+AuthCode:{AuthCode} \n
+RC{ResponseCode}
+\nIN:{InvoiceNumber}

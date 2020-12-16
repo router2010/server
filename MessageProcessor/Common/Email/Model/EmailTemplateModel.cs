@@ -35,6 +35,11 @@ namespace Verisoft.CardixNET.TMS.Common.Email.Model
 
         public string ResponseMessageHost { get; set; }
 
+        public string TrackNo { get; set; }
+
+        public string SecurityCode { get; set; }
+
+        public string BatchTrackId { get; set; }
         public IList<EODDetailModel> EodDatas { get; set; }
 
         public EODDetailModel TerminalTotal { get; set; }
@@ -42,5 +47,7 @@ namespace Verisoft.CardixNET.TMS.Common.Email.Model
         public EODDetailModel HostTotal { get; set; }
 
         public string Language { get; internal set; }
+
+        public string DeviceSerialNo { get; set; }
     }
 }

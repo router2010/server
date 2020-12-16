@@ -80,20 +80,15 @@
 			</td>
 		</tr>
 
-		{CardTypesModel}
-		<!-- Card Types Begin-->
-		<!--<tr>
-			<td class="tg-yw4l">
-				<b> <span style="padding - left: 30px"> MASTERCARD<br /> </span> </b>
-				PRIJATÉ<br />
-				Počet: <span style="float: right; padding - right: 10px;"> 1 </span><br />
-				Suma:  <span style="float: right; padding - right: 10px;"> 3.33 € </span><br />
-				VRÁTENÉ<br>
-				Počet: <span style="float: right; padding - right: 10px;"> 0</span><br />
-				Suma:  <span style="float: right; padding - right: 10px;"> 0.00 €</span><br />
-			</td>
-		</tr>-->
-		<!-- Card Types End-->
+		<tr>
+		   <td>
+			<table class="tg">
+			     <thead>
+			       {Transaction_Details}
+			     </thead>
+                        </table>
+		   </td>
+	        </tr>
 
 		<tr>
 			<td class="tg-yw4l">
@@ -106,8 +101,7 @@
 				Amount: <span style="float: right; padding-right: 10px;"> {TerminalReturnedAmount} {Currency}</span>
 			</td>
 		</tr>
-
-		<tr>
+	<tr>
 			<td class="tg-yw4l">
 				<b> <span> Authorization Host <br /> </span></b>
 				RECEIVED<br />
@@ -122,7 +116,7 @@
 		<tr>
 			<td class="tg-yw4l">
 				<b> <span> Response Message<br /> </span></b>
-				Authorization Host: <span style="float: right; padding-right: 10px;"> {HostResponseMessage} </span><br />
+				Authorization Host: <span style="float: right; padding-right: 10px;"> {HostResponseMessage} {ResponseMessagePrint}</span><br />
 				<!--Terminal : <span style="float: right; padding - right: 10px;"> SÚČTY NESÚHLASIA </span><br />-->
 			</td>
 		</tr>
@@ -140,6 +134,11 @@
 		<tr>
 			<td class="tg-yw4l">
 				Sending Date : {SendingDate}
+			</td>
+		</tr>
+			<tr>
+			<td class="tg-yw4l">
+				Security Code : {SecurityCode}
 			</td>
 		</tr>
 	</table>

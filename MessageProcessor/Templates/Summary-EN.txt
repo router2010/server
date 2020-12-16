@@ -68,31 +68,20 @@
         </tr>
 
         <tr>
-            <td class="tg-us36">
-                From: Československá obchodná banka, a.s. <br />
-                Merchant: {MerchantName}<br />
-                Date and time: {TransactionDateTime}<br />
-                <b>
-                    Terminal: {TerminalCode}
-                </b>
-            </td>
+       	<td class="tg-us36">
+				From: Československá obchodná banka, a.s. <br />
+				Merchant: {MerchantName}<br />
+				Date and time: {TransactionDateTime}<br />
+				Batch Number:  {BatchNumber}<br />
+				Report Number: {ReportNumber}<br />
+				<b>
+					Terminal: {TerminalCode}
+				</b>
+			</td>
         </tr>
 
         {CardTypesModel}
-        <!-- Card Types Begin-->
-        <!--<tr>
-            <td class="tg-yw4l">
-                <b> <span style="padding - left: 30px"> MASTERCARD<br /> </span> </b>
-                PRIJATÉ<br />
-                Počet: <span style="float: right; padding - right: 10px;"> 1 </span><br />
-                Suma:  <span style="float: right; padding - right: 10px;"> 3.33 € </span><br />
-                VRÁTENÉ<br>
-                Počet: <span style="float: right; padding - right: 10px;"> 0</span><br />
-                Suma:  <span style="float: right; padding - right: 10px;"> 0.00 €</span><br />
-            </td>
-        </tr>-->
-        <!-- Card Types End-->
-
+     
         <tr>
             <td class="tg-yw4l">
                 <b> <span> TERMINAL<br /> </span> </b>
@@ -128,6 +117,7 @@
 				Sending Date : {SendingDate}
 			</td>
 		</tr>
+		
     </table>
 </body>
 </html>

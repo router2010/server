@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using Verisoft.CardixNET.TMS.Domain.Entities;
+using Verisoft.CardixNET.TMS.Domain.Services.IsoMesssage.Model;
 
 namespace Verisoft.CardixNET.TMS.Domain.Services.IsoMesssage
 {
@@ -12,5 +13,6 @@ namespace Verisoft.CardixNET.TMS.Domain.Services.IsoMesssage
         void Remove(ISO_MESSAGE entity);
         void Update(ISO_MESSAGE entity);
         void Insert(string query);
+        List<TransactionDetailModel> TransactionDetails(string serialNo, string BatchTrackId);
     }
 }

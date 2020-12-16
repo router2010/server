@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Configuration;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text;
 using Verisoft.CardixNET.TMS.Common.Email.Model;
 using Verisoft.CardixNET.TMS.Domain.Entities;
@@ -55,32 +56,36 @@ namespace Verisoft.CardixNET.TMS.Common.Email
                 SendToEmailTable(template: template,
                     receiverEmailAddress: model.ReceiverEmailAddress,
                     subject: emailSubject,
-                    terminalId: terminal.TERMINAL_ID);
+                    terminalId: terminal.TERMINAL_ID,
+                    TraceNo : model.TrackNo,
+                    securityCode: model.SecurityCode);
         }
 
         private EmailTemplateModel PrepareEmailTemplateModel(RequestModel requestModel, TERMINAL terminal)
         {
             #region TAGS
-         /*PDS 00 - LANGUAGE
-          PDS 01 – TRANS TYPE
-          PDS 02 - AUTH NO
-          PDS 03 - MAC SIA – (Authentication Code)
-          PDS 04 - INVOICE NO
-          PDS 05 – RespCode Host
-          PDS 06 – RespMessage Host
-          PDS 07 – RespCode
-          PDS 08 – RespMessage D
-          PDS 09 – Pin Entry Info
-          PDS 10 – Card Holder Phone
-          PDS 11 – TXN DATE YYYYMMDD
-          PDS 12 – TXN TIME HHmmSS
-          PDS 13 – Card Type Name
-          PDS 14 – RespMessage P
-          PDS 15 – LOCAL SUMMARY / HOST SUMMARY
-          PDS 16 – LOCAL SUMMARY
-          PDS 17 – Card Totals  */
+            /*PDS 00 - LANGUAGE
+             PDS 01 – TRANS TYPE
+             PDS 02 - AUTH NO
+             PDS 03 - MAC SIA – (Authentication Code)
+             PDS 04 - INVOICE NO
+             PDS 05 – RespCode Host
+             PDS 06 – RespMessage Host
+             PDS 07 – RespCode
+             PDS 08 – RespMessage D
+             PDS 09 – Pin Entry Info
+             PDS 10 – Card Holder Phone
+             PDS 11 – TXN DATE YYYYMMDD
+             PDS 12 – TXN TIME HHmmSS
+             PDS 13 – Card Type Name
+             PDS 14 – RespMessage P
+             PDS 15 – LOCAL SUMMARY / HOST SUMMARY
+             PDS 16 – LOCAL SUMMARY
+             PDS 17 – Card Totals
+             PDS 18 – Batch
+             PDS 19 – Stan*/
             #endregion
-
+          
             var model = new EmailTemplateModel
             {
                 MerchantName = terminal.MERCHANT.NAME,
@@ -195,8 +200,8 @@ namespace Verisoft.CardixNET.TMS.Common.Email
                 var tempValue = MessageParse.Helper.HexStringToString(tag16.ValueStr).Trim();
                 if (tempValue.Length == 75)
                 {
-                    model.Batch = tempValue.Substring(0, 3);
-                    model.Stan = tempValue.Substring(3, 3);
+                    model.Batch = tempValue.Substring(0, 3); // tag 18 'den tekrar doluyor.
+                    model.Stan = tempValue.Substring(3, 3);  // tag 19'dan tekrar doluyor.
 
                     model.TerminalTotal.SaleCount = int.Parse(tempValue.Substring(6, 4));
                     //+7 RFU
@@ -245,11 +250,101 @@ namespace Verisoft.CardixNET.TMS.Common.Email
                     }
                 }
             }
+            var tag18 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "18"); 
+            if (tag18 != null)
+            {
+                model.Batch = MessageParse.Helper.HexStringToString(tag18.ValueStr).Trim();
+            }
+            var tag19 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "19"); 
+            if (tag19 != null)
+            {
+                model.Stan = MessageParse.Helper.HexStringToString(tag19.ValueStr).Trim(); 
+            }
+        
+            var tag24 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "24"); // Batch Track Id
+            if (tag24 != null)
+            {
+                model.BatchTrackId = MessageParse.Helper.HexStringToString(tag24.ValueStr).Trim();
+            }
+            
+            if(!string.IsNullOrEmpty(requestModel.DeviceDetail.SerialNo))
+            {
+                model.DeviceSerialNo = requestModel.DeviceDetail.SerialNo;
+            }
+            model.TrackNo = Guid.NewGuid().ToString();
+            model.SecurityCode = CalculateSecurityCode(model);
 
             return model;
         }
-         
-        private string PrepareEmailTemplateForEOD(EmailTemplateModel model)
+
+        private string ReplaceTurkishCharacters(string value)
+        {
+            return value.ToLower().Replace("ı", "i").Replace("ö", "o").Replace("ü", "u").Replace("ç", "c").Replace("ş", "s").Replace("ğ", "g");
+        }
+        private string CalculateSecurityCode(EmailTemplateModel model)
+        {
+            var txDate = DateTime.Parse(model.TransactionDateTime).ToString("yyyy-MM-dd");
+            var trackNumber = model.TrackNo;
+            var batch = model.Batch.PadLeft(4, '0');
+            var stan = model.Stan.PadLeft(6, '0');
+            var terminalId = model.TerminalId;
+            var terminalSaleCount = model.TerminalTotal.SaleCount.ToString().PadLeft(6, '0');
+            var terminalSaleAmount = model.TerminalTotal.SaleAmount.ToString().Replace(",","").Replace(".","").PadLeft(12, '0');
+            var terminalRefundCount = model.TerminalTotal.RefundCount.ToString().PadLeft(6, '0');
+            var terminalRefundAmount = model.TerminalTotal.RefundAmount.ToString().Replace(",", "").Replace(".", "").PadLeft(12, '0');
+       
+            string input =  batch +   terminalRefundAmount + txDate + terminalRefundCount + stan +  terminalId + terminalSaleCount + trackNumber + terminalSaleAmount;
+            string value = ReplaceTurkishCharacters(input);
+
+            var hash = new SHA1Managed().ComputeHash(Encoding.UTF8.GetBytes(value));
+
+            return string.Concat(hash.Select(b => b.ToString("X2")));
+        }
+     
+        private string PrepareTransactionDetails(EmailTemplateModel model)
+        {
+            if (model == null)
+                return null;
+
+            List<Domain.Services.IsoMesssage.Model.TransactionDetailModel> transactionList=null;
+
+            string filePath = string.Format("{0}{1}\\{2}-{3}.txt", AppDomain.CurrentDomain.BaseDirectory, "Templates", "EOD-Detail", model.Language);
+
+            var template = System.IO.File.ReadAllText(filePath);
+
+            using (UnitOfWork _unitofWork = new UnitOfWork())
+            {
+                var txn = _unitofWork.IsoMessageRepository.TransactionDetails(model.DeviceSerialNo, model.BatchTrackId);
+                if(txn.Any() && txn != null)
+                {
+                    transactionList = txn;
+                }
+            }
+
+            if (transactionList == null)
+                return null;
+
+            string details = null;
+
+            foreach(var txn in transactionList)
+            {
+                string templateRaw = template.ToString();
+
+                templateRaw = templateRaw.Replace("{Transaction_Name}", txn.TXN_TYPE.Trim())
+                .Replace("{CardNumber}", txn.CONVERTED_CARD_NO.Trim())
+                .Replace("{Transaction_Date}", txn.CONVERTED_DATETIME.Trim())
+                .Replace("{Invoince_Number}", txn.INVOICE.Trim())
+                .Replace("{Amount}", txn.CONVERTED_AMOUNT.Trim())
+                .Replace("{Currency}", txn.CURRENCY.Trim())
+                .Replace("{Authorisation_Code}", txn.AUTH_NO.Trim());
+
+                 details += templateRaw;
+            }
+
+            
+            return details;
+        }
+       private string PrepareEmailTemplateForEOD(EmailTemplateModel model)
         {
             if (model == null)
                 return null;
@@ -258,6 +353,14 @@ namespace Verisoft.CardixNET.TMS.Common.Email
 
             var template = System.IO.File.ReadAllText(filePath);
 
+
+            var transactionDetails = PrepareTransactionDetails(model);
+
+            if (transactionDetails == null)
+            {
+                transactionDetails = "";
+            }
+            
             template = template.Replace("{MerchantName}", model.MerchantName)
                 .Replace("{TransactionDateTime}", model.TransactionDateTime)
                 .Replace("{BatchNumber}", model.Batch)
@@ -273,10 +376,11 @@ namespace Verisoft.CardixNET.TMS.Common.Email
                 .Replace("{HostReturnedAmount}", model.HostTotal.RefundAmount)
                 .Replace("{Currency}", model.Currency)
                 .Replace("{HostResponseMessage}", model.ResponseMessageHost)
-                .Replace("{TrackNumber}", Guid.NewGuid().ToString())
-                .Replace("{SendingDate}", DateTime.Now.ToString(dateTimeFormat));
-
-            template = template.Replace("{CardTypesModel}", PrepareCardTypeForEOD(model));
+                .Replace("{ResponseMessagePrint}", model.ResponseMessagePrint)
+                .Replace("{TrackNumber}",model.TrackNo)
+                .Replace("{SendingDate}", DateTime.Now.ToString(dateTimeFormat))
+                .Replace("{SecurityCode}", CalculateSecurityCode(model))
+                .Replace("{Transaction_Details}", transactionDetails);
 
             return template;
         }
@@ -318,6 +422,8 @@ namespace Verisoft.CardixNET.TMS.Common.Email
 
             template = template.Replace("{MerchantName}", model.MerchantName)
                 .Replace("{TransactionDateTime}", model.TransactionDateTime)
+                .Replace("{BatchNumber}", model.Batch)
+                .Replace("{ReportNumber}", model.Stan)
                 .Replace("{TerminalCode}", model.TerminalId)
                 .Replace("{TerminalReceivedCount}", model.TerminalTotal.SaleCount.ToString())
                 .Replace("{TerminalReceivedAmount}", model.TerminalTotal.SaleAmount)
@@ -325,8 +431,12 @@ namespace Verisoft.CardixNET.TMS.Common.Email
                 .Replace("{TerminalReturnedAmount}", model.TerminalTotal.RefundAmount)
                 .Replace("{Currency}", model.Currency)
                 .Replace("{HostResponseMessage}", model.ResponseMessageHost)
+                .Replace("{ResponseMessagePrint}", model.ResponseMessagePrint)
                 .Replace("{TrackNumber}", Guid.NewGuid().ToString())
-                .Replace("{SendingDate}", DateTime.Now.ToString(dateTimeFormat));
+                .Replace("{SendingDate}", DateTime.Now.ToString(dateTimeFormat))
+                .Replace("{SecurityCode}", CalculateSecurityCode(model));
+        
+               
 
             template = template.Replace("{CardTypesModel}", PrepareCardTypeForSummary(model));
 
@@ -359,7 +469,7 @@ namespace Verisoft.CardixNET.TMS.Common.Email
             return cardTypeHtmlStringModel;
         }
 
-        private void SendToEmailTable(string template, string receiverEmailAddress, string subject, int terminalId)
+        private void SendToEmailTable(string template, string receiverEmailAddress, string subject, int terminalId , string TraceNo, string securityCode)
         {
             var email = new EMAIL
             {
@@ -372,6 +482,8 @@ namespace Verisoft.CardixNET.TMS.Common.Email
                 CONTENT = template,
                 STATUS = 0,
                 INSERTDATE = DateTime.Now,
+                TRACE_NO = TraceNo,
+                SECURITY_CODE = securityCode
             };
 
             using (UnitOfWork unitOfWork = new UnitOfWork())

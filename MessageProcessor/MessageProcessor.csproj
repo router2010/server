@@ -162,6 +162,7 @@
     <Compile Include="Domain\Services\ContactInfo\Atom\ContactInfoRepository.cs" />
     <Compile Include="Domain\Services\ContactInfo\IContactInfoRepository.cs" />
     <Compile Include="Domain\Services\Currency\Atom\CurrencyRepository.cs" />
+    <Compile Include="Domain\Services\IsoMesssage\Model\TransactionDetailModel.cs" />
     <Compile Include="Domain\Services\NetworkMessage\Model\PermissionDataModel.cs" />
     <Compile Include="Domain\Services\PermissionData\Atom\PermissionDataRepository.cs" />
     <Compile Include="Domain\Services\PermissionData\IPermissionDataRepository.cs" />
@@ -246,7 +247,6 @@
     <Folder Include="Domain\Services\Currency\Model\" />
     <Folder Include="Domain\Services\Email\Model\" />
     <Folder Include="Domain\Services\FlyLibActivation\Model\" />
-    <Folder Include="Domain\Services\IsoMesssage\Model\" />
     <Folder Include="Domain\Services\PermissionData\Model\" />
     <Folder Include="Domain\Services\ResponseCode\Model\" />
     <Folder Include="Domain\Services\ResponseData\Model\" />
@@ -261,6 +261,7 @@
   <ItemGroup>
     <Content Include="Templates\EOD-CardType-EN.txt" />
     <Content Include="Templates\EOD-CardType-SK.txt" />
+    <Content Include="Templates\EOD-Detail-EN.txt" />
     <Content Include="Templates\EOD-EN.txt" />
     <Content Include="Templates\EOD-SK.txt" />
     <Content Include="Templates\Sms-EN.txt" />

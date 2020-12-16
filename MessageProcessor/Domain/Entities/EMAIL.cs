@@ -29,6 +29,9 @@ namespace Verisoft.CardixNET.TMS.Domain.Entities
 
         public string CONTENT { get; set; }
 
+        public string TRACE_NO { get; set; }
+
+        public string SECURITY_CODE { get; set; }
         public int STATUS { get; set; }
 
         public string SENDSERVICE { get; set; }

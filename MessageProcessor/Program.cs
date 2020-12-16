@@ -12,6 +12,7 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Threading;
 using Verisoft.CardixNET.TMS.Common;
+using Verisoft.CardixNET.TMS.Domain.UnitOfWork;
 using Verisoft.CardixNET.TMS.Helper;
 using Verisoft.Logger;
 
@@ -38,7 +39,6 @@ namespace Verisoft.CardixNET.TMS
 
         private static void Main(string[] args)
         {
-     
             serverCertificate = new X509Certificate2(ApplicationSettings.Instance.TLSCertificateName, ApplicationSettings.Instance.TLSCertificatePassword); // TODO these details will store in the config file.
 
             try
@@ -82,7 +82,7 @@ namespace Verisoft.CardixNET.TMS
             //Console.WriteLine("Starting Broker Server");
            // Console.WriteLine("Starting Listening Port {0}", ApplicationSettings.Instance.ListenerPort);
 
-            EventLog.WriteEntry(ApplicationSettings.Instance.ServiceName, "Service Started Successfully", EventLogEntryType.Information); 
+          EventLog.WriteEntry(ApplicationSettings.Instance.ServiceName, "Service Started Successfully", EventLogEntryType.Information); 
 
             _inboundThread = new Thread(StartInboundConnection)
             {
