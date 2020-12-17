@@ -18,9 +18,8 @@ namespace Verisoft.CardixNET.TMS.Domain.Services.IsoMesssage.Model
             public string TRAN_DATE { get; set; }
             public string TRAN_TIME { get; set; }
             public string TXN_TYPE { get; set; }
-            public string CONVERTED_DATETIME => DateTime.ParseExact(TRAN_DATE + TRAN_TIME, "yyyyMMddHHmmss", null).ToString(ConfigurationManager.AppSettings["DefaultDateTimeFormat"].ToString());
-
-            public string CONVERTED_AMOUNT => (decimal.Parse(AMOUNT.Substring(0, 12)) / 100).ToString("#,##0.00").ToString();
-            public string CONVERTED_CARD_NO => string.Format("**** {0}", CARD_NO.Substring(CARD_NO.Length - 4));
+            public string CONVERTED_DATETIME => string.IsNullOrEmpty(TRAN_DATE) || string.IsNullOrEmpty(TRAN_TIME) ? null : DateTime.ParseExact(TRAN_DATE + TRAN_TIME, "yyyyMMddHHmmss", null).ToString(ConfigurationManager.AppSettings["DefaultDateTimeFormat"].ToString());
+            public string CONVERTED_AMOUNT => string.IsNullOrEmpty(AMOUNT) ? null : (decimal.Parse(AMOUNT.Substring(0, 12)) / 100).ToString("#,##0.00").ToString();
+            public string CONVERTED_CARD_NO => string.IsNullOrEmpty(CARD_NO) ? null : string.Format("**** {0}", CARD_NO.Substring(CARD_NO.Length - 4));
     }
 }

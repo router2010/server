@@ -153,7 +153,10 @@ namespace Verisoft.CardixNET.TMS.Common.Email
 
             var tag14 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "14");
             if (tag14 != null)
-             model.ResponseMessagePrint = Encoding.UTF8.GetString(MessageParse.Helper.HexStringToByteArray(tag14.ValueStr, false)).Trim();
+            {
+                model.ResponseMessagePrint = Encoding.UTF8.GetString(MessageParse.Helper.HexStringToByteArray(tag14.ValueStr, false)).Trim();
+            }
+           
            
             var tag15 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "15"); // LOCAL SUMMARY / HOST SUMMARY
             if (tag15 != null)
@@ -328,15 +331,16 @@ namespace Verisoft.CardixNET.TMS.Common.Email
 
             foreach(var txn in transactionList)
             {
+          
                 string templateRaw = template.ToString();
 
-                templateRaw = templateRaw.Replace("{Transaction_Name}", txn.TXN_TYPE.Trim())
-                .Replace("{CardNumber}", txn.CONVERTED_CARD_NO.Trim())
-                .Replace("{Transaction_Date}", txn.CONVERTED_DATETIME.Trim())
-                .Replace("{Invoince_Number}", txn.INVOICE.Trim())
-                .Replace("{Amount}", txn.CONVERTED_AMOUNT.Trim())
-                .Replace("{Currency}", txn.CURRENCY.Trim())
-                .Replace("{Authorisation_Code}", txn.AUTH_NO.Trim());
+                templateRaw = templateRaw.Replace("{Transaction_Name}", string.IsNullOrEmpty(txn.TXN_TYPE) ? "" : txn.TXN_TYPE.Trim())
+                .Replace("{CardNumber}", string.IsNullOrEmpty(txn.CONVERTED_CARD_NO) ? "" : txn.CONVERTED_CARD_NO.Trim())
+                .Replace("{Transaction_Date}", string.IsNullOrEmpty(txn.CONVERTED_DATETIME) ? "" : txn.CONVERTED_DATETIME.Trim())
+                .Replace("{Invoince_Number}", string.IsNullOrEmpty(txn.INVOICE) ? "" : txn.INVOICE.Trim())
+                .Replace("{Amount}", string.IsNullOrEmpty(txn.CONVERTED_AMOUNT) ? "" : txn.CONVERTED_AMOUNT.Trim())
+                .Replace("{Currency}", string.IsNullOrEmpty(txn.CURRENCY) ? "" : txn.CURRENCY.Trim())
+                .Replace("{Authorisation_Code}", string.IsNullOrEmpty(txn.AUTH_NO) ? "" : txn.AUTH_NO.Trim());
 
                  details += templateRaw;
             }
@@ -376,7 +380,7 @@ namespace Verisoft.CardixNET.TMS.Common.Email
                 .Replace("{HostReturnedAmount}", model.HostTotal.RefundAmount)
                 .Replace("{Currency}", model.Currency)
                 .Replace("{HostResponseMessage}", model.ResponseMessageHost)
-                .Replace("{ResponseMessagePrint}", model.ResponseMessagePrint)
+                .Replace("{ResponseMessagePrint}", string.IsNullOrEmpty(model.ResponseMessagePrint) ? "" : "<br/>" + model.ResponseMessagePrint)
                 .Replace("{TrackNumber}",model.TrackNo)
                 .Replace("{SendingDate}", DateTime.Now.ToString(dateTimeFormat))
                 .Replace("{SecurityCode}", CalculateSecurityCode(model))
@@ -431,7 +435,7 @@ namespace Verisoft.CardixNET.TMS.Common.Email
                 .Replace("{TerminalReturnedAmount}", model.TerminalTotal.RefundAmount)
                 .Replace("{Currency}", model.Currency)
                 .Replace("{HostResponseMessage}", model.ResponseMessageHost)
-                .Replace("{ResponseMessagePrint}", model.ResponseMessagePrint)
+                .Replace("{ResponseMessagePrint}", string.IsNullOrEmpty(model.ResponseMessagePrint) ? "" : "<br/>"+ model.ResponseMessagePrint )
                 .Replace("{TrackNumber}", Guid.NewGuid().ToString())
                 .Replace("{SendingDate}", DateTime.Now.ToString(dateTimeFormat))
                 .Replace("{SecurityCode}", CalculateSecurityCode(model));
@@ -477,7 +481,7 @@ namespace Verisoft.CardixNET.TMS.Common.Email
                 DEVICE_TYPE = (int)Enums.DeviceType.Flypos,
                 TERMINAL_ID = terminalId,
                 PRIORITY = 1,
-                RECEIVER = receiverEmailAddress,
+                RECEIVER = "dogus.efe@verisoft.com",
                 SUBJECT = subject,
                 CONTENT = template,
                 STATUS = 0,
