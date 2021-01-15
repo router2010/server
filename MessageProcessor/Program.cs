@@ -82,7 +82,7 @@ namespace Verisoft.CardixNET.TMS
             //Console.WriteLine("Starting Broker Server");
            // Console.WriteLine("Starting Listening Port {0}", ApplicationSettings.Instance.ListenerPort);
 
-   //       EventLog.WriteEntry(ApplicationSettings.Instance.ServiceName, "Service Started Successfully", EventLogEntryType.Information); 
+            EventLog.WriteEntry(ApplicationSettings.Instance.ServiceName, "Service Started Successfully", EventLogEntryType.Information); 
 
             _inboundThread = new Thread(StartInboundConnection)
             {

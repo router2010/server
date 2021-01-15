@@ -70,6 +70,9 @@ namespace Verisoft.CardixNET.TMS.Domain.Services.IsoMesssage.Atom
         
         public List<TransactionDetailModel> TransactionDetails(string serialNo, string BatchTrackId)
         {
+            if (string.IsNullOrEmpty(serialNo) || string.IsNullOrEmpty(BatchTrackId))
+                return null;
+
             var result = Connection.Query<TransactionDetailModel>(@"SELECT DISTINCT CASE WHEN ID.MTI != '0400' THEN '0200'  ELSE ID.MTI END AS MTI, 
                            SUBSTRING(ID.F_03, 1, 4) + '00' as PROC_CODE, 
 						   ISNULL( ID63_01.VALUE, ISNULL(CST.CONSTANT_DISPLAY, '') ) as TXN_TYPE,
@@ -127,6 +130,9 @@ namespace Verisoft.CardixNET.TMS.Domain.Services.IsoMesssage.Atom
                           SERIAL_NO=serialNo
              },
              transaction: Transaction );
+
+            if (result == null)
+                return null;
 
             return result.ToList();
         }

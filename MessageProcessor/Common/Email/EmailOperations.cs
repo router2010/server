@@ -318,9 +318,13 @@ namespace Verisoft.CardixNET.TMS.Common.Email
             using (UnitOfWork _unitofWork = new UnitOfWork())
             {
                 var txn = _unitofWork.IsoMessageRepository.TransactionDetails(model.DeviceSerialNo, model.BatchTrackId);
-                if(txn.Any() && txn != null)
+                if(txn != null)
                 {
-                    transactionList = txn;
+                    if(txn.Any())
+                    {
+                        transactionList = txn;
+                    }
+                
                 }
             }
 
@@ -481,7 +485,7 @@ namespace Verisoft.CardixNET.TMS.Common.Email
                 DEVICE_TYPE = (int)Enums.DeviceType.Flypos,
                 TERMINAL_ID = terminalId,
                 PRIORITY = 1,
-                RECEIVER = "dogus.efe@verisoft.com",
+                RECEIVER = receiverEmailAddress,
                 SUBJECT = subject,
                 CONTENT = template,
                 STATUS = 0,
