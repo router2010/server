@@ -8,9 +8,9 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyDescription("Verisoft Terminal Management System Console Application")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("Verisoft")]
-[assembly: AssemblyProduct("MessageProcessor")]
+[assembly: AssemblyProduct("MessageProcessor-alpha1")]
 [assembly: AssemblyCopyright("Copyright ©  2021")]
-[assembly: AssemblyTrademark("")]
+[assembly: AssemblyTrademark("alpha1")]
 [assembly: AssemblyCulture("")]
 
 // Setting ComVisible to false makes the types in this assembly not visible 

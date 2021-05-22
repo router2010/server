@@ -50,7 +50,7 @@ namespace Verisoft.CardixNET.TMS.Common.Email
             else if (model.Language.ToUpper() == "EN" && model.TxType == 0) // Summary in English
                 emailSubject = "MPOS: Summary";
             else if (model.Language.ToUpper() != "EN" && model.TxType == 0)
-                emailSubject = "MPOS: Medzisúčet";
+                emailSubject = "MPOS: Priebežná";
 
             if (!string.IsNullOrEmpty(template))
                 SendToEmailTable(template: template,
