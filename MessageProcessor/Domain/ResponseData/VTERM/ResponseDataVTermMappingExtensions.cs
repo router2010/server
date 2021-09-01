@@ -181,22 +181,22 @@ namespace Verisoft.CardixNET.TMS.Domain.ResponseData.VTERM
                             vTerm.BrandShare = tempBrandShare[0];
                     }
 
-                    vTerm.AcquirerTermId = terminalAcquirer.ACQUIRER_TERMINAL_CODE.PadRight(8, ' ');
-                    vTerm.AcquirerMerchantNo = terminalAcquirer.ACQUIRER_MERCHANT_NO.PadRight(15, ' ');
-                    vTerm.ReceiptCode = terminalAcquirer.RECEIPT_CODE.PadRight(2, ' ');
+                    vTerm.AcquirerTermId = terminalAcquirer.ACQUIRER_TERMINAL_CODE.PadRight(8, ' ').Substring(0, 8);
+                    vTerm.AcquirerMerchantNo = terminalAcquirer.ACQUIRER_MERCHANT_NO.PadRight(15, ' ').Substring(0, 15);
+                    vTerm.ReceiptCode = terminalAcquirer.RECEIPT_CODE.PadRight(2, ' ').Substring(0, 2);
                     vTerm.MerchantSlipNameLen = terminalAcquirer.MERCHANT_SLIP_NAME.Length;
                     vTerm.MerchantSlipName = terminalAcquirer.MERCHANT_SLIP_NAME;
                     vTerm.MerchantSlipAddressLen = terminalAcquirer.MERCHANT_SLIP_ADDRESS.Length;
                     vTerm.MerchantSlipAddress = terminalAcquirer.MERCHANT_SLIP_ADDRESS;
                     vTerm.MerchantCityLen = terminalAcquirer.MERCHANT_CITY.Length;
                     vTerm.MerchantCity = terminalAcquirer.MERCHANT_CITY;
-                    vTerm.MerchantPhone = terminalAcquirer.MERCHANT_PHONE.PadRight(20, ' ');
-                    vTerm.MCC = terminalAcquirer.MCC.PadRight(4, ' ');
+                    vTerm.MerchantPhone = terminalAcquirer.MERCHANT_PHONE.PadRight(20, ' ').Substring(0, 20);
+                    vTerm.MCC = terminalAcquirer.MCC.PadRight(4, ' ').Substring(0, 4);
                     vTerm.TCC = terminalAcquirer.TCC;
-                    vTerm.TerminalSupportPhone = terminalAcquirer.TERMINAL_SUPPORT_PHONE.PadRight(20, ' ');
-                    vTerm.TerminalAutorisationPhone = terminalAcquirer.TERMINAL_AUTORISATION_PHONE.PadRight(20, ' ');
-                    vTerm.SSN = terminalAcquirer.SOCIAL_SECURITY_NUMBER.PadRight(11, ' ');
-                    vTerm.TaxNumber = terminalAcquirer.TAXNUMBER.PadRight(10, ' ');
+                    vTerm.TerminalSupportPhone = terminalAcquirer.TERMINAL_SUPPORT_PHONE.PadRight(20, ' ').Substring(0, 20);
+                    vTerm.TerminalAutorisationPhone = terminalAcquirer.TERMINAL_AUTORISATION_PHONE.PadRight(20, ' ').Substring(0, 20);
+                    vTerm.SSN = terminalAcquirer.SOCIAL_SECURITY_NUMBER.PadRight(11, ' ').Substring(0, 11).Substring(0, 11);
+                    vTerm.TaxNumber = terminalAcquirer.TAXNUMBER.PadRight(10, ' ').Substring(0, 10);
                     vTerm.TaxOfficeLen = terminalAcquirer.TAXOFFICE.Length;
                     vTerm.TaxOffice = terminalAcquirer.TAXOFFICE;
                     vTerm.RFU = Convert.ToInt32(terminalAcquirer.RFU);
@@ -327,7 +327,9 @@ namespace Verisoft.CardixNET.TMS.Domain.ResponseData.VTERM
 
                 #region TAG 03
 
-                string tempDataForTag03 = terminal.CONTACT_STATISTICS_STATUS.GetValueOrDefault().ToString().PadLeft(2, '0') + terminal.MAXIMUM_CONTACT_STATISTICS_INFORMATION_ACCUMULATION.GetValueOrDefault().ToString().PadLeft(4, '0');
+                string tempDataForTag03=String.Empty;
+                // Options data bozulduğu için kapatıldı. Kullanılmayan bir alan. Kapattık.
+                //terminal.CONTACT_STATISTICS_STATUS.GetValueOrDefault().ToString().PadLeft(2, '0') + terminal.MAXIMUM_CONTACT_STATISTICS_INFORMATION_ACCUMULATION.GetValueOrDefault().ToString().PadLeft(4, '0');
 
                 IEnumerable<PermissionDataModel> permissionDatas = new List<PermissionDataModel>();
 
