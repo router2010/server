@@ -8,7 +8,7 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyDescription("Verisoft Terminal Management System Console Application")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("Verisoft")]
-[assembly: AssemblyProduct("MessageProcessor-alpha1")]
+[assembly: AssemblyProduct("MessageProcessor")]
 [assembly: AssemblyCopyright("Copyright ©  2021")]
 [assembly: AssemblyTrademark("alpha1")]
 [assembly: AssemblyCulture("")]
@@ -34,4 +34,4 @@ using System.Runtime.InteropServices;
 
 [assembly: AssemblyInformationalVersion("1.0.7")]
 
-[assembly: AssemblyFileVersion("1.0.7.2")]
+[assembly: AssemblyFileVersion("1.0.7.3")]
