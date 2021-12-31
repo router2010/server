@@ -96,6 +96,8 @@
 				RECEIVED<br />
 				Count: <span style="float: right; padding-right: 10px;">  {TerminalReceivedCount} </span><br />
 				Amount:<span style="float: right; padding-right: 10px;"> {TerminalReceivedAmount} {Currency}</span><br />
+				{TerminalReceivedTIP}
+				<br />
 				RETURNED<br />
 				Count: <span style="float: right; padding-right: 10px;"> {TerminalReturnedCount} </span><br />
 				Amount: <span style="float: right; padding-right: 10px;"> {TerminalReturnedAmount} {Currency}</span>
@@ -107,6 +109,7 @@
 				RECEIVED<br />
 				Count: <span style="float: right; padding-right: 10px;">  {HostReceivedCount} </span><br />
 				Amount:<span style="float: right; padding-right: 10px;"> {HostReceivedAmount} {Currency}</span><br />
+				<br />
 				RETURNED<br />
 				Count: <span style="float: right; padding-right: 10px;"> {HostReturnedCount} </span><br />
 				Amount: <span style="float: right; padding-right: 10px;"> {HostReturnedAmount} {Currency}</span>

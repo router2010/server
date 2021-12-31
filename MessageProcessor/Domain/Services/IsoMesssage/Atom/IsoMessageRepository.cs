@@ -75,8 +75,9 @@ namespace Verisoft.CardixNET.TMS.Domain.Services.IsoMesssage.Atom
 
             var result = Connection.Query<TransactionDetailModel>(@"SELECT DISTINCT CASE WHEN ID.MTI != '0400' THEN '0200'  ELSE ID.MTI END AS MTI, 
                            SUBSTRING(ID.F_03, 1, 4) + '00' as PROC_CODE, 
-						   ISNULL( ID63_01.VALUE, ISNULL(CST.CONSTANT_DISPLAY, '') ) as TXN_TYPE,
-                           ID.F_02 as CARD_NO, ID.F_04 as AMOUNT, 
+						   ISNULL( REPLACE( REPLACE(ID63_01.VALUE, '*KÓPIA*', ''), '*COPY*', ''), ISNULL(CST.CONSTANT_DISPLAY, '') ) as TXN_TYPE,
+                           ID.F_02 as CARD_NO, ID.F_04 as AMOUNT,
+                           ISNULL( ID63_26.VALUE, '' ) as TIP_AMOUNT,
                            ID.F_22 as ENTRY_MODE, ID.F_41 as TERMINAL_ID, 
                            CURR.ALPHABETICCODE as CURRENCY,
                            ID63_02.VALUE as AUTH_NO, ID63_04.VALUE as INVOICE, 
@@ -121,6 +122,9 @@ namespace Verisoft.CardixNET.TMS.Domain.Services.IsoMesssage.Atom
                                            ON CST.[CONSTANT_NAME] = 'PROC_CODE' AND CST.[CONSTANT_VALUE] = SUBSTRING(ID.F_03, 1, 4) + '00'
                                            LEFT OUTER JOIN [CARDIX].[CURRENCY] CURR
                                            ON CURR.[NUMERICCODE] = ID.F_49 
+                                           LEFT OUTER  JOIN [CARDIX].[ISO_MESSAGE_F63_DETAIL] ID63_26
+                                           ON ID.ISO_MESSAGE_ID = ID63_26.ISO_MESSAGE_ID
+                                           AND ID63_26.TAG = '26'
                                     WHERE ID.F_60 = @BATCH_TRACK_ID
                                     AND ID.F_39 = '00'
                                     AND ID.MTI != '0400'

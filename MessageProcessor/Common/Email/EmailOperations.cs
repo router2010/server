@@ -83,7 +83,10 @@ namespace Verisoft.CardixNET.TMS.Common.Email
              PDS 16 – LOCAL SUMMARY
              PDS 17 – Card Totals
              PDS 18 – Batch
-             PDS 19 – Stan*/
+             PDS 19 – Stan
+             PDS 26 - TIP Amount   
+             */
+            
             #endregion
           
             var model = new EmailTemplateModel
@@ -157,7 +160,7 @@ namespace Verisoft.CardixNET.TMS.Common.Email
                 model.ResponseMessagePrint = Encoding.UTF8.GetString(MessageParse.Helper.HexStringToByteArray(tag14.ValueStr, false)).Trim();
             }
            
-           
+
             var tag15 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "15"); // LOCAL SUMMARY / HOST SUMMARY
             if (tag15 != null)
             {
@@ -170,6 +173,12 @@ namespace Verisoft.CardixNET.TMS.Common.Email
                     model.TerminalTotal.SaleCount = int.Parse(tempValue.Substring(6, 4));
                     //+7 RFU
                     model.TerminalTotal.SaleAmount = (decimal.Parse(tempValue.Substring(17, 12)) / 100).ToString("#,##0.00");
+
+                    var tag26 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "26"); // TIP Amount
+                    if (tag26 != null)
+                    {
+                        model.TerminalTotal.TIPAmount = (decimal.Parse(MessageParse.Helper.HexStringToString(tag26.ValueStr).Trim()) / 100).ToString("#,##0.00");
+                    }
 
                     model.TerminalTotal.RefundCount = int.Parse(tempValue.Substring(29, 4));
                     //+7 RFU
@@ -210,6 +219,12 @@ namespace Verisoft.CardixNET.TMS.Common.Email
                     //+7 RFU
                     model.TerminalTotal.SaleAmount = (decimal.Parse(tempValue.Substring(17, 12)) / 100).ToString("#,##0.00");
 
+                    var tag26 = requestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "26"); // TIP Amount
+                    if (tag26 != null)
+                    {
+                        model.TerminalTotal.TIPAmount = (decimal.Parse(MessageParse.Helper.HexStringToString(tag26.ValueStr).Trim()) / 100).ToString("#,##0.00");
+                    }
+                    
                     model.TerminalTotal.RefundCount = int.Parse(tempValue.Substring(29, 4));
                     //+7 RFU
                     model.TerminalTotal.RefundAmount = (decimal.Parse(tempValue.Substring(40, 12)) / 100).ToString("#,##0.00");
@@ -269,8 +284,10 @@ namespace Verisoft.CardixNET.TMS.Common.Email
             {
                 model.BatchTrackId = MessageParse.Helper.HexStringToString(tag24.ValueStr).Trim();
             }
+
             
-            if(!string.IsNullOrEmpty(requestModel.DeviceDetail.SerialNo))
+
+            if (!string.IsNullOrEmpty(requestModel.DeviceDetail.SerialNo))
             {
                 model.DeviceSerialNo = requestModel.DeviceDetail.SerialNo;
             }
@@ -341,7 +358,8 @@ namespace Verisoft.CardixNET.TMS.Common.Email
                 templateRaw = templateRaw.Replace("{Transaction_Name}", string.IsNullOrEmpty(txn.TXN_TYPE) ? "" : txn.TXN_TYPE.Trim())
                 .Replace("{CardNumber}", string.IsNullOrEmpty(txn.CONVERTED_CARD_NO) ? "" : txn.CONVERTED_CARD_NO.Trim())
                 .Replace("{Transaction_Date}", string.IsNullOrEmpty(txn.CONVERTED_DATETIME) ? "" : txn.CONVERTED_DATETIME.Trim())
-                .Replace("{Invoince_Number}", string.IsNullOrEmpty(txn.INVOICE) ? "" : txn.INVOICE.Trim())
+                .Replace("{Invoice_Number}", string.IsNullOrEmpty(txn.INVOICE) ? "" : "VS " + txn.INVOICE.Trim())
+                .Replace("{TIP_Amount}", string.IsNullOrEmpty(txn.TIP_AMOUNT) || decimal.Parse(txn.TIP_AMOUNT.Trim()) <= 0 ? "" : "TIP " + (decimal.Parse(txn.TIP_AMOUNT.Trim()) / 100).ToString("#,##0.00") + " " + txn.CURRENCY.Trim())
                 .Replace("{Amount}", string.IsNullOrEmpty(txn.CONVERTED_AMOUNT) ? "" : txn.CONVERTED_AMOUNT.Trim())
                 .Replace("{Currency}", string.IsNullOrEmpty(txn.CURRENCY) ? "" : txn.CURRENCY.Trim())
                 .Replace("{Authorisation_Code}", string.IsNullOrEmpty(txn.AUTH_NO) ? "" : txn.AUTH_NO.Trim());
@@ -349,7 +367,6 @@ namespace Verisoft.CardixNET.TMS.Common.Email
                  details += templateRaw;
             }
 
-            
             return details;
         }
        private string PrepareEmailTemplateForEOD(EmailTemplateModel model)
@@ -389,6 +406,14 @@ namespace Verisoft.CardixNET.TMS.Common.Email
                 .Replace("{SendingDate}", DateTime.Now.ToString(dateTimeFormat))
                 .Replace("{SecurityCode}", CalculateSecurityCode(model))
                 .Replace("{Transaction_Details}", transactionDetails);
+
+            string tipAmountHtmlTemplate = $"TIP:<span style='float: right; padding - right: 10px; '> {model.TerminalTotal.TIPAmount} {model.Currency}</span><br />";
+
+            if (!string.IsNullOrEmpty(model.TerminalTotal.TIPAmount))
+                template = template.Replace("{TerminalReceivedTIP}", tipAmountHtmlTemplate);
+            else
+                template = template.Replace("{TerminalReceivedTIP}", string.Empty);
+
 
             return template;
         }
@@ -444,9 +469,15 @@ namespace Verisoft.CardixNET.TMS.Common.Email
                 .Replace("{SendingDate}", DateTime.Now.ToString(dateTimeFormat))
                 .Replace("{SecurityCode}", CalculateSecurityCode(model));
         
-               
-
             template = template.Replace("{CardTypesModel}", PrepareCardTypeForSummary(model));
+
+            string tipAmountHtmlTemplate = $"TIP:<span style='float: right; padding - right: 10px; '> {model.TerminalTotal.TIPAmount} {model.Currency}</span><br />";
+
+            if (!string.IsNullOrEmpty(model.TerminalTotal.TIPAmount))
+                template = template.Replace("{TerminalReceivedTIP}", tipAmountHtmlTemplate);
+            else
+                template = template.Replace("{TerminalReceivedTIP}", string.Empty);
+
 
             return template;
         }

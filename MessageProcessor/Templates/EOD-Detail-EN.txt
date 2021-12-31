@@ -1,5 +1,5 @@
 <tr >
 <th style="border:none;text-align:left;"><b>{Transaction_Name} {CardNumber}</b><br/>{Transaction_Date}</th>
-<th style="border:none;text-align:center;"><b>{Invoince_Number}</b><br/><br/></th>
+<th style="border:none;text-align:center;"><b>{Invoice_Number}</b><br/>{TIP_Amount}<br/></th>
 <th style="border:none;text-align:right;"><b>{Amount} {Currency}</b><br/><span style="padding-right:10px !important">{Authorisation_Code}</span></th>
 </tr>

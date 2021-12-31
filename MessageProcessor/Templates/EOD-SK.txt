@@ -95,6 +95,8 @@
 			    PRIJATÉ<br />
 			    Počet: <span style="float: right; padding-right: 10px;">  {TerminalReceivedCount} </span><br />
 			    Suma:<span style="float: right; padding-right: 10px;"> {TerminalReceivedAmount} {Currency}</span><br />
+				{TerminalReceivedTIP}
+				<br />
 			    VRÁTENÉ<br />
 			    Počet: <span style="float: right; padding-right: 10px;"> {TerminalReturnedCount} </span><br />
 			    Suma: <span style="float: right; padding-right: 10px;"> {TerminalReturnedAmount} {Currency}</span>
@@ -107,6 +109,7 @@
 			    PRIJATÉ<br />
 			    Počet: <span style="float: right; padding-right: 10px;">  {HostReceivedCount} </span><br />
 			    Suma:<span style="float: right; padding-right: 10px;"> {HostReceivedAmount} {Currency}</span><br />
+				<br />
 			    VRÁTENÉ<br />
 			    Počet: <span style="float: right; padding-right: 10px;"> {HostReturnedCount} </span><br />
 			    Suma: <span style="float: right; padding-right: 10px;"> {HostReturnedAmount} {Currency}</span>

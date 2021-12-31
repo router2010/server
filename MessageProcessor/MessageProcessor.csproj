@@ -261,6 +261,7 @@
     <Content Include="Templates\EOD-CardType-EN.txt" />
     <Content Include="Templates\EOD-CardType-SK.txt" />
     <Content Include="Templates\EOD-Detail-EN.txt" />
+    <Content Include="Templates\EOD-Detail-SK.txt" />
     <Content Include="Templates\EOD-EN.txt" />
     <Content Include="Templates\EOD-SK.txt" />
     <Content Include="Templates\Sms-EN.txt" />
