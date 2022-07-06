@@ -161,8 +161,8 @@ namespace Verisoft.CardixNET.TMS
             headerAndData.Add((byte)0x17); // Subheader Length  Default Length : decimal 23
             headerAndData.Add(isoMsgContainer.Subheader.EncryptionIndicator); // Encryption Indicator - 0 = Clear Msg
             headerAndData.Add(isoMsgContainer.Subheader.VendorID);
-            headerAndData.AddRange(Encoding.ASCII.GetBytes(isoMsgContainer.Subheader.SerialNumber));
-            headerAndData.AddRange(Encoding.ASCII.GetBytes(RFU));
+            headerAndData.AddRange(Encoding.UTF8.GetBytes(isoMsgContainer.Subheader.SerialNumber));
+            headerAndData.AddRange(Encoding.UTF8.GetBytes(RFU));
             headerAndData.Add((byte)((byte)isoMsgContainer.Mti.Version * 16 + (byte)isoMsgContainer.Mti.Class));
             headerAndData.Add((byte)((byte)(isoMsgContainer.Mti.Function + 1) * 16 + (byte)isoMsgContainer.Mti.Origin));
             headerAndData.AddRange(MessageParse.Helper.Pack(processingCode));  // Dinamik olacak ? 

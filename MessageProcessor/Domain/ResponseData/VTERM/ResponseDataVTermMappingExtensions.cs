@@ -253,33 +253,33 @@ namespace Verisoft.CardixNET.TMS.Domain.ResponseData.VTERM
             {
                 dataArray.AddRange(Encode.Utility.Pack(vTerm.AcquirerId));
                 dataArray.Add((byte)vTerm.AcquirerNameLen);
-                dataArray.AddRange(Encode.Utility.GetAsciiBytes(vTerm.AcquirerName));
-                dataArray.AddRange(Encode.Utility.GetAsciiBytes(vTerm.AcquirerTermId));
-                dataArray.AddRange(Encode.Utility.GetAsciiBytes(vTerm.AcquirerMerchantNo));
+                dataArray.AddRange(Encode.Utility.GetUTF8Bytes(vTerm.AcquirerName));
+                dataArray.AddRange(Encode.Utility.GetUTF8Bytes(vTerm.AcquirerTermId));
+                dataArray.AddRange(Encode.Utility.GetUTF8Bytes(vTerm.AcquirerMerchantNo));
                 dataArray.Add(vTerm.BrandShare);
                 dataArray.Add((byte)vTerm.AcquirerShortNameLen);
-                dataArray.AddRange(Encode.Utility.GetAsciiBytes(vTerm.AcquirerShortName));
-                dataArray.AddRange(Encode.Utility.GetAsciiBytes(vTerm.ReceiptCode));
+                dataArray.AddRange(Encode.Utility.GetUTF8Bytes(vTerm.AcquirerShortName));
+                dataArray.AddRange(Encode.Utility.GetUTF8Bytes(vTerm.ReceiptCode));
                 dataArray.Add((byte)vTerm.MerchantSlipNameLen);
-                dataArray.AddRange(Encode.Utility.GetAsciiBytes(vTerm.MerchantSlipName));
+                dataArray.AddRange(Encode.Utility.GetUTF8Bytes(vTerm.MerchantSlipName));
                 dataArray.Add((byte)vTerm.MerchantSlipAddressLen);
-                dataArray.AddRange(Encode.Utility.GetAsciiBytes(vTerm.MerchantSlipAddress));
+                dataArray.AddRange(Encode.Utility.GetUTF8Bytes(vTerm.MerchantSlipAddress));
                 dataArray.Add((byte)vTerm.MerchantCityLen);
-                dataArray.AddRange(Encode.Utility.GetAsciiBytes(vTerm.MerchantCity));
+                dataArray.AddRange(Encode.Utility.GetUTF8Bytes(vTerm.MerchantCity));
                 dataArray.AddRange(Encode.Utility.Pack(vTerm.MerchantPhone.Replace(" ", "").PadRight(20, 'F'))); //dataArray.AddRange(Encode.GetAsciiBytes(vTerm.MerchantPhone));
-                dataArray.AddRange(Encode.Utility.GetAsciiBytes(vTerm.MCC));
-                dataArray.AddRange(Encode.Utility.GetAsciiBytes(vTerm.TCC));
+                dataArray.AddRange(Encode.Utility.GetUTF8Bytes(vTerm.MCC));
+                dataArray.AddRange(Encode.Utility.GetUTF8Bytes(vTerm.TCC));
                 dataArray.AddRange(Encode.Utility.Pack(vTerm.TerminalSupportPhone.Replace(" ", "").PadRight(20, 'F'))); //dataArray.AddRange(Encode.GetAsciiBytes(vTerm.TerminalSupportPhone));
                 dataArray.AddRange(Encode.Utility.Pack(vTerm.TerminalAutorisationPhone.Replace(" ", "").PadRight(20, 'F'))); //dataArray.AddRange(Encode.GetAsciiBytes(vTerm.TerminalAutorisationPhone));
-                dataArray.AddRange(Encode.Utility.GetAsciiBytes(vTerm.SSN));
-                dataArray.AddRange(Encode.Utility.GetAsciiBytes(vTerm.TaxNumber));
+                dataArray.AddRange(Encode.Utility.GetUTF8Bytes(vTerm.SSN));
+                dataArray.AddRange(Encode.Utility.GetUTF8Bytes(vTerm.TaxNumber));
                 dataArray.Add((byte)vTerm.TaxOfficeLen);
-                dataArray.AddRange(Encode.Utility.GetAsciiBytes(vTerm.TaxOffice));
+                dataArray.AddRange(Encode.Utility.GetUTF8Bytes(vTerm.TaxOffice));
                 dataArray.Add((byte)vTerm.RFU);
                 dataArray.AddRange(vTerm.DoktorPosKdvOrani);
                 dataArray.AddRange(vTerm.DoktorPosStopajOrani);
                 dataArray.AddRange(vTerm.OfflineSurchargeOrani);
-                dataArray.AddRange(Encode.Utility.GetAsciiBytes(vTerm.DefaultCurrency));
+                dataArray.AddRange(Encode.Utility.GetUTF8Bytes(vTerm.DefaultCurrency));
                 dataArray.Add(vTerm.Permission1);
                 dataArray.Add(vTerm.Permission2);
                 dataArray.Add(vTerm.Permission3);
@@ -403,7 +403,7 @@ namespace Verisoft.CardixNET.TMS.Domain.ResponseData.VTERM
                 }
 
                 if (contactInfoTerminal != null && !string.IsNullOrEmpty(contactInfoTerminal.EMAIL))
-                    vTermBase.GeneralExtendedData += string.Format("07{0}{1}", (contactInfoTerminal.EMAIL.Length).ToString("X2").PadLeft(4, '0'), Encode.Utility.ByteArrayToHexString(Encode.Utility.GetAsciiBytes(contactInfoTerminal.EMAIL), false));
+                    vTermBase.GeneralExtendedData += string.Format("07{0}{1}", (contactInfoTerminal.EMAIL.Length).ToString("X2").PadLeft(4, '0'), Encode.Utility.ByteArrayToHexString(Encode.Utility.GetUTF8Bytes(contactInfoTerminal.EMAIL), false));
 
                 #endregion
 
@@ -463,7 +463,7 @@ namespace Verisoft.CardixNET.TMS.Domain.ResponseData.VTERM
             dataArray.AddRange(Encode.Utility.Pack(parameterTableHeader.ParameterTableType));
             dataArray.Add(parameterTableHeader.Action);
             dataArray.AddRange(BitConverter.IsLittleEndian ? BitConverter.GetBytes((byte)parameterTableHeader.TableNameLen).Reverse() : BitConverter.GetBytes((byte)parameterTableHeader.TableNameLen));
-            dataArray.AddRange(Encode.Utility.GetAsciiBytes(parameterTableHeader.TableName));
+            dataArray.AddRange(Encode.Utility.GetUTF8Bytes(parameterTableHeader.TableName));
             dataArray.AddRange(Encode.Utility.Pack(parameterTableHeader.Version));
             vTermLen = 8 + 3 + 3 + 2 + vTermBase.GeneralExtendedDataLen + parameterTableHeader.DataLen;
             dataArray.AddRange(Encode.Utility.Pack(vTermLen.ToString("x8")));
