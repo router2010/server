@@ -224,6 +224,12 @@ namespace Verisoft.CardixNET.TMS.Common
             return ae.GetBytes(s);
         }
 
+        public byte[] GetUTF8Bytes(string s)
+        {
+            UTF8Encoding ub = new UTF8Encoding();
+            return ub.GetBytes(s);
+        }
+
         public byte[] HexStr2ByteArray(string sourceStr)
         {
             if (string.IsNullOrEmpty(sourceStr))

@@ -264,7 +264,7 @@ namespace Verisoft.CardixNET.TMS
                         if(iso8583Field.Format == Enums.FieldFormat.AlphaNumericSpecial)
                             fieldValue = string.Format("'{0}',", iso8583Field.Value.ToString());
                         else
-                            fieldValue = string.Format("'{0}',", Utils.Function.ToHexStr(Encoding.ASCII.GetBytes(iso8583Field.Value.ToString()), 0, Encoding.ASCII.GetBytes(iso8583Field.Value.ToString()).Count()));
+                            fieldValue = string.Format("'{0}',", Utils.Function.ToHexStr(Encoding.UTF8.GetBytes(iso8583Field.Value.ToString()), 0, Encoding.UTF8.GetBytes(iso8583Field.Value.ToString()).Count()));
                     }
                     
                 }
