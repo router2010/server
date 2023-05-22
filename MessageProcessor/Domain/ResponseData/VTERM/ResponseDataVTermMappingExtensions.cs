@@ -252,19 +252,19 @@ namespace Verisoft.CardixNET.TMS.Domain.ResponseData.VTERM
             foreach (var vTerm in vTerms)
             {
                 dataArray.AddRange(Encode.Utility.Pack(vTerm.AcquirerId));
-                dataArray.Add((byte)vTerm.AcquirerNameLen);
+                dataArray.Add((byte)Encode.Utility.GetUTF8Bytes(vTerm.AcquirerName).Length);
                 dataArray.AddRange(Encode.Utility.GetUTF8Bytes(vTerm.AcquirerName));
                 dataArray.AddRange(Encode.Utility.GetUTF8Bytes(vTerm.AcquirerTermId));
                 dataArray.AddRange(Encode.Utility.GetUTF8Bytes(vTerm.AcquirerMerchantNo));
                 dataArray.Add(vTerm.BrandShare);
-                dataArray.Add((byte)vTerm.AcquirerShortNameLen);
+                dataArray.Add((byte)Encode.Utility.GetUTF8Bytes(vTerm.AcquirerShortName).Length);
                 dataArray.AddRange(Encode.Utility.GetUTF8Bytes(vTerm.AcquirerShortName));
                 dataArray.AddRange(Encode.Utility.GetUTF8Bytes(vTerm.ReceiptCode));
-                dataArray.Add((byte)vTerm.MerchantSlipNameLen);
+                dataArray.Add((byte)Encode.Utility.GetUTF8Bytes(vTerm.MerchantSlipName).Length);
                 dataArray.AddRange(Encode.Utility.GetUTF8Bytes(vTerm.MerchantSlipName));
-                dataArray.Add((byte)vTerm.MerchantSlipAddressLen);
+                dataArray.Add((byte)Encode.Utility.GetUTF8Bytes(vTerm.MerchantSlipAddress).Length);
                 dataArray.AddRange(Encode.Utility.GetUTF8Bytes(vTerm.MerchantSlipAddress));
-                dataArray.Add((byte)vTerm.MerchantCityLen);
+                dataArray.Add((byte)Encode.Utility.GetUTF8Bytes(vTerm.MerchantCity).Length);
                 dataArray.AddRange(Encode.Utility.GetUTF8Bytes(vTerm.MerchantCity));
                 dataArray.AddRange(Encode.Utility.Pack(vTerm.MerchantPhone.Replace(" ", "").PadRight(20, 'F'))); //dataArray.AddRange(Encode.GetAsciiBytes(vTerm.MerchantPhone));
                 dataArray.AddRange(Encode.Utility.GetUTF8Bytes(vTerm.MCC));
@@ -273,7 +273,7 @@ namespace Verisoft.CardixNET.TMS.Domain.ResponseData.VTERM
                 dataArray.AddRange(Encode.Utility.Pack(vTerm.TerminalAutorisationPhone.Replace(" ", "").PadRight(20, 'F'))); //dataArray.AddRange(Encode.GetAsciiBytes(vTerm.TerminalAutorisationPhone));
                 dataArray.AddRange(Encode.Utility.GetUTF8Bytes(vTerm.SSN));
                 dataArray.AddRange(Encode.Utility.GetUTF8Bytes(vTerm.TaxNumber));
-                dataArray.Add((byte)vTerm.TaxOfficeLen);
+                dataArray.Add((byte)Encode.Utility.GetUTF8Bytes(vTerm.TaxOffice).Length);
                 dataArray.AddRange(Encode.Utility.GetUTF8Bytes(vTerm.TaxOffice));
                 dataArray.Add((byte)vTerm.RFU);
                 dataArray.AddRange(vTerm.DoktorPosKdvOrani);
