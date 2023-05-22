@@ -39,7 +39,7 @@ namespace Verisoft.CardixNET.TMS
 
         private static void Main(string[] args)
         {
-            serverCertificate = new X509Certificate2(ApplicationSettings.Instance.TLSCertificateName, ApplicationSettings.Instance.TLSCertificatePassword); // TODO these details will store in the config file.
+            serverCertificate = new X509Certificate2(Directory.GetCurrentDirectory() + "\\" + ApplicationSettings.Instance.TLSCertificateName, ApplicationSettings.Instance.TLSCertificatePassword); // TODO these details will store in the config file.
 
             try
             {
