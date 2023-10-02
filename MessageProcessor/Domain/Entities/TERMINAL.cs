@@ -83,6 +83,10 @@ namespace Verisoft.CardixNET.TMS.Domain.Entities
         public int STATUS { get; set; }
         public DateTime? DATE_OF_INITIALIZATION { get; set; }
         public DateTime? LAST_EOD_DATE { get; set; }
+        public DateTime? LAST_PARAMETER_DOWNLOAD { get; set; }
+        public DateTime? DATE_OF_DEACTIVATION { get; set; }
+        public DateTime? LAST_ACTIVITY_DATE { get; set; }
+
 
         [Computed]
         public CONTACTINFO CONTACTINFO { get; set; }
