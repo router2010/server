@@ -73,9 +73,12 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                             break;
                         case ProcessingCodes.PrmDownload:
                         case ProcessingCodes.PrmDownloadContinue:
+                            _terminal.LAST_PARAMETER_DOWNLOAD = DateTime.Now;
+                            _terminal.LASTUPDATEDATE = DateTime.Now;
+                            UpdateTerminal(_terminal);
                             GetResponseDataFullParameter();
                             break;
-                        case ProcessingCodes.PrmRemoteDownload:
+                        case ProcessingCodes.PrmRemoteApplicationDownload:
                       //  case ProcessingCodes.PrmRemoteDownloadContinue:
                             GetResponseDataRemoteApplicationDownload();
                             break;
@@ -87,6 +90,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                             break;
                     }
                 }
+
 
                 SetResponseMessage();
 
@@ -112,7 +116,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                 }
 
                 if (NetworkMessagesResponse.INTERNAL_RESPONSE_CODE == ResponseCodesInternal.SUCCESSFUL)
-                    TerminalStatusUpdate();
+                    TerminalStatusActivityDateUpdate();
             }
             catch (System.Exception ex)
             {
@@ -201,15 +205,18 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
             }
         }
 
-        private void TerminalStatusUpdate()
+        private void TerminalStatusActivityDateUpdate()
         {
-            if (RequestModel.ProcessingCode == ProcessingCodes.PrmRemoteDownloadComplete)
+            if (RequestModel.ProcessingCode == ProcessingCodes.PrmRemoteApplicationDownloadComplete || RequestModel.ProcessingCode == ProcessingCodes.PrmDownloadComplete)
             {
                 _terminal.STATUS = (int)Enums.Flag.ACTIVE;
                 _terminal.LASTUPDATEDATE = DateTime.Now;
-                _terminal.DATE_OF_INITIALIZATION = DateTime.Now;
-                UpdateTerminal(_terminal);
+                _terminal.DATE_OF_INITIALIZATION = _terminal.DATE_OF_INITIALIZATION is null ? DateTime.Now: _terminal.DATE_OF_INITIALIZATION;
             }
+
+            _terminal.LAST_ACTIVITY_DATE = DateTime.Now;
+            _terminal.LASTUPDATEDATE = DateTime.Now;
+            UpdateTerminal(_terminal);
         }
 
         private void FillNetworkMessageRequestForBeginning(IsoMsgContainer isoMessageContainer)
@@ -281,7 +288,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                     else
                     {
                         copySize = fullPackageSize;
-                        ResponseModel.ProcessingCode = ProcessingCodes.PrmRemoteDownload;
+                        ResponseModel.ProcessingCode = ProcessingCodes.PrmRemoteApplicationDownload;
                     }
 
                     if (RequestModel.AdditionalPrivateData != null && RequestModel.AdditionalPrivateData.ObjectList != null)
@@ -302,11 +309,11 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                               //  ResponseModel.ProcessingCode = ProcessingCodes.PrmRemoteDownloadContinue;
                             }
                             else
-                                ResponseModel.ProcessingCode = ProcessingCodes.PrmRemoteDownload;
+                                ResponseModel.ProcessingCode = ProcessingCodes.PrmRemoteApplicationDownload;
                         }
                         else
                         {
-                            if (RequestModel.ProcessingCode != ProcessingCodes.PrmRemoteDownload) //First PACK do not Check TAG 09
+                            if (RequestModel.ProcessingCode != ProcessingCodes.PrmRemoteApplicationDownload) //First PACK do not Check TAG 09
                             {
                                 NetworkMessagesResponse.INTERNAL_RESPONSE_CODE = ResponseCodesInternal.MISSING_PDS_TAG;
                                 missingPDSTags.Add("09");
@@ -723,12 +730,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
 
             var tag22 = RequestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "22");
 
-            if (tag22 == null)
-            {
-                SendEmail();
-                SendSms();
-            }
-            else if (tag22.ValueStr == ParameterTableTypes.ConnectionType.Manual)
+            if (tag22 == null || tag22.ValueStr == ParameterTableTypes.ConnectionType.Manual)
             {
                 SendEmail();
                 SendSms();
