@@ -78,6 +78,13 @@ namespace Verisoft.CardixNET.TMS.Domain.ResponseData.VTERM
 
         private List<VTerm> GetVTermList(int terminalId)
         {
+
+            CONTACTINFO contactInfoTerminal;
+            using (IUnitOfWork unitOfWork = new UnitOfWork.UnitOfWork())
+            {
+                contactInfoTerminal = unitOfWork.ContactInfoRepository.Find(terminalId, (int)Enums.ObjectType.Terminal);
+            }
+
             var vTerms = new List<VTerm>();
 
             IEnumerable<TERMINAL_ACQUIRER_MAP> terminalAcquirers = new List<TERMINAL_ACQUIRER_MAP>();
@@ -205,7 +212,7 @@ namespace Verisoft.CardixNET.TMS.Domain.ResponseData.VTERM
                     vTerm.OfflineSurchargeOrani = new byte[] { 0x00, 0x00, 0x00, 0x00 };
                     vTerm.DefaultCurrency = terminalAcquirer.DEFAULT_CURRENCY;
                     vTerm.AcquirerIdTermIdExtendedData = ApplicationSettings.Instance.VtermAcquirerTermIdExtendedDataElements;
-
+                    vTerm.PostCode = (!string.IsNullOrWhiteSpace(contactInfoTerminal.POSTCODE) ? contactInfoTerminal.POSTCODE: " ");
                     // Dökümana eklenecek...
                     vTerm.AcquirerIdTermIdExtendedData += string.Format("0700520301{0}{1}{2}{3}{4}02{5}{6}{7}{8}{9}03{10}{11}{12}{13}{14}",
                         decimal.Round(terminalAcquirer.SALE_MINIMUM_AMOUNT.GetValueOrDefault(), 2, MidpointRounding.AwayFromZero).ToString().Replace(".", "").Replace(",", "").PadLeft(12, '0'),
@@ -292,6 +299,8 @@ namespace Verisoft.CardixNET.TMS.Domain.ResponseData.VTERM
                 dataArray.Add(vTerm.Permission10);
                 dataArray.AddRange(BitConverter.IsLittleEndian ? BitConverter.GetBytes((byte)vTerm.AcquirerIdTermIdExtendedDataLen).Reverse() : BitConverter.GetBytes((byte)vTerm.AcquirerIdTermIdExtendedDataLen));
                 dataArray.AddRange(Encode.Utility.Pack(vTerm.AcquirerIdTermIdExtendedData));
+                dataArray.Add((byte)Encode.Utility.GetUTF8Bytes(vTerm.PostCode).Length);
+                dataArray.AddRange(Encode.Utility.GetUTF8Bytes(vTerm.PostCode));
             }
 
             return dataArray;

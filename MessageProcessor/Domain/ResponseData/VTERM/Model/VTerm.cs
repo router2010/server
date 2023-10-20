@@ -43,5 +43,6 @@
         public byte Permission10 { get; set; }
         public int AcquirerIdTermIdExtendedDataLen { get; set; }
         public string AcquirerIdTermIdExtendedData { get; set; }
+        public string PostCode { get; set; }
     }
 }
