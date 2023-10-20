@@ -375,13 +375,52 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                 UpdateTerminalVersionName();
             }
 
+
+            // PARSE TAG 0x07
+            // TLVObject tlvObject = new TLVObject("07", "06 0001 00000001 0003 00000000 0004 00000001 0005 00000000 0006 00000001 0008 00000001");
+            // TLVObject tlvObject = new TLVObject("07", "01 0001 00000001");
+            // TLVObject tlvObject = new TLVObject("07", "00");
+            // RequestModel.AdditionalPrivateData.ObjectList.Add(tlvObject);
+            Dictionary<string, string> paramTableVersionPairs = new Dictionary<string, string>();
+            var tag07 = RequestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "07");
+
+            if (tag07 != null && tag07.ValueStr != "00")
+            {
+                int tableCount = int.Parse(tag07.ValueStr.Substring(0, 2), System.Globalization.NumberStyles.HexNumber);
+                string onlyData = tag07.ValueStr.Remove(0, 2);
+                int iterTemp = 0;
+                for (int i = 0; i < tableCount; i++)
+                {
+                    paramTableVersionPairs.Add(onlyData.Substring(iterTemp, 4), onlyData.Substring(iterTemp + 4, 8));
+                    iterTemp += 12;
+                }
+            }
+
             List<RESPONSE_DATA> responseDatas = GetResponseData();
 
             if (responseDatas.Any())
             {
                 foreach (var responseData in responseDatas)
                 {
-                    dataArray.AddRange(responseData.DATA);
+                    if (paramTableVersionPairs.Count > 0) 
+                    {
+                        byte[] paramTableType = new byte[2];
+                        Array.Copy(responseData.DATA, 0, paramTableType, 0, 2);
+                        string paramTableTypeString = Encode.Utility.ByteArrayToHexString(paramTableType, false);
+
+                        byte[] nameRefLen = new byte[2];
+                        Array.Copy(responseData.DATA, 3, nameRefLen, 0, 2);
+                        int nameRefLenInt = int.Parse(Encode.Utility.ByteArrayToHexString(nameRefLen, false), System.Globalization.NumberStyles.HexNumber);
+
+                        byte[] tableVersion = new byte[4];
+                        Array.Copy(responseData.DATA, 5 + nameRefLenInt, tableVersion, 0, 4);
+                        string tableVersionString = Encode.Utility.ByteArrayToHexString(tableVersion, false);
+
+                        if (paramTableTypeString == "0001" || !paramTableVersionPairs.ContainsKey(paramTableTypeString) || paramTableVersionPairs[paramTableTypeString] != tableVersionString)
+                            dataArray.AddRange(responseData.DATA);
+                    }
+                    else
+                        dataArray.AddRange(responseData.DATA);
                 }
 
                 fullPackageSize = dataArray.Count;
