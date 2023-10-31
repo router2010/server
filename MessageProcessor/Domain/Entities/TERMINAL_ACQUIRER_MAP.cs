@@ -30,6 +30,8 @@ namespace Verisoft.CardixNET.TMS.Domain.Entities
 
         public string MERCHANT_PHONE { get; set; }
 
+        public string POST_CODE { get; set; }
+
         public int MCG { get; set; }
 
         public string MCC { get; set; }
