@@ -344,20 +344,6 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                 //}
             }
         }
-        private void UpdateTerminalVersionName()
-        {
-            TERMINAL _term;
-            using (UnitOfWork unitOfWork = new UnitOfWork())
-            {
-                _term = unitOfWork.TerminalRepository.GetTerminalByTerminalCodeAndSerialNo(RequestModel.TerminalId, RequestModel.DeviceDetail.SerialNo);
-
-                if (_term != null)
-                {
-                    _term.POS_APPLICATION_VERSION = RequestModel.DeviceDetail.VersionNo;
-                    UpdateTerminal(_term);
-                }
-            }
-        }
         private void GetResponseDataFullParameter()
         {
             List<byte> dataArray = new List<byte>();
@@ -372,7 +358,8 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
                     unitOfWork.Commit();
                 }
 
-                UpdateTerminalVersionName();
+                _terminal.POS_APPLICATION_VERSION = RequestModel.DeviceDetail.VersionNo;
+                UpdateTerminal(_terminal);
             }
 
 
