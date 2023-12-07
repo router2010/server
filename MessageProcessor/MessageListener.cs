@@ -232,6 +232,7 @@ namespace Verisoft.CardixNET.TMS
                 
             }
         }
+                    Message = string.Format("Message Lenght can not add to response message:{0}", ex)
         private void InsertISODetail(IsoMsgContainer isoMsgContainer, long ParentID)
         {
             
