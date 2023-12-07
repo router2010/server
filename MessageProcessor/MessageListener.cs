@@ -201,38 +201,49 @@ namespace Verisoft.CardixNET.TMS
 
         private void ParseAndInsertField63(byte[] FieldValue, long IsoMessageID)
         {
-            
-            if (FieldValue == null || FieldValue.Count() <= 0) return;
-
-            TLV additionalPrivateData = new TLV();
-            additionalPrivateData.ParseTlv(FieldValue);
-
-            foreach (var obj in additionalPrivateData.ObjectList)
+            try
             {
-                string FormattedString = null;
-                string insertQuery = "INSERT INTO CARDIX.ISO_MESSAGE_F63_DETAIL";
-                string firstParams = "(ISO_MESSAGE_ID,TAG,VALUE)";
-                string lastParams = null;
+                if (FieldValue == null || FieldValue.Count() <= 0) return;
 
-                if (obj.TagStr != "09" && obj.TagStr != "17" && obj.TagStr != "22")
-                    FormattedString = Encoding.UTF8.GetString(obj.Value);
-                else
-                    FormattedString = obj.ValueStr;
-                                
-                lastParams = string.Format("VALUES ('{0}','{1}','{2}'", IsoMessageID, obj.TagStr, FormattedString);
-                lastParams += ") ";
+                TLV additionalPrivateData = new TLV();
+                additionalPrivateData.ParseTlv(FieldValue);
 
-                insertQuery += firstParams + lastParams;
-
-                using (UnitOfWork unitOfWork = new UnitOfWork())
+                foreach (var obj in additionalPrivateData.ObjectList)
                 {
-                    unitOfWork.IsoMessageRepository.Insert(query: insertQuery);
-                    unitOfWork.Commit();
+                    string FormattedString = null;
+                    string insertQuery = "INSERT INTO CARDIX.ISO_MESSAGE_F63_DETAIL";
+                    string firstParams = "(ISO_MESSAGE_ID,TAG,VALUE)";
+                    string lastParams = null;
+
+                    if (obj.TagStr != "09" && obj.TagStr != "17" && obj.TagStr != "22")
+                        FormattedString = Encoding.UTF8.GetString(obj.Value);
+                    else
+                        FormattedString = obj.ValueStr;
+
+                    lastParams = string.Format("VALUES ('{0}','{1}','{2}'", IsoMessageID, obj.TagStr, FormattedString);
+                    lastParams += ") ";
+
+                    insertQuery += firstParams + lastParams;
+
+                    using (UnitOfWork unitOfWork = new UnitOfWork())
+                    {
+                        unitOfWork.IsoMessageRepository.Insert(query: insertQuery);
+                        unitOfWork.Commit();
+                    }
+
                 }
-                
+            }
+            catch (System.Exception ex)
+            {
+                Program.LogClass.AddLog(new LogMessage
+                {
+                    Level = LogLevel.Exception,
+                    Type = LogType.Global,
+                    Message = string.Format("Field 63 Parse Error:{0}", ex)
+                });
+                Program.TraceClass.AddTraceIf(ApplicationSettings.Instance.TraceEnabled, string.Format("Field 63 Parse Error:{0}", ex));
             }
         }
-                    Message = string.Format("Message Lenght can not add to response message:{0}", ex)
         private void InsertISODetail(IsoMsgContainer isoMsgContainer, long ParentID)
         {
             

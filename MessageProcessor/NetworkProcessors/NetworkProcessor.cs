@@ -748,18 +748,22 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
             if (RequestModel.ProcessingCode == ProcessingCodes.PrmDownload ||
             RequestModel.ProcessingCode == ProcessingCodes.PrmDownloadContinue ||
             RequestModel.ProcessingCode == ProcessingCodes.PrmDownloadComplete ||
+            RequestModel.ProcessingCode == ProcessingCodes.PrmRemoteApplicationDownloadComplete ||
             RequestModel.ProcessingCode == ProcessingCodes.PrmCertDownload ||
             RequestModel.ProcessingCode == ProcessingCodes.PrmCertDownloadContinue ||
             RequestModel.ProcessingCode == ProcessingCodes.PrmCertComplete ||
             RequestModel.ProcessingCode == ProcessingCodes.EndofDayNoMail)
                 return;
 
-            var tag22 = RequestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "22");
-
-            if (tag22 == null || tag22.ValueStr == ParameterTableTypes.ConnectionType.Manual)
+            if (RequestModel.AdditionalPrivateData != null)
             {
-                SendEmail();
-                SendSms();
+                var tag22 = RequestModel.AdditionalPrivateData.ObjectList.FirstOrDefault(r => r.TagStr == "22");
+
+                if (tag22 == null || tag22.ValueStr == ParameterTableTypes.ConnectionType.Manual)
+                {
+                    SendEmail();
+                    SendSms();
+                }
             }
         }
 
