@@ -596,7 +596,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
         {
             using (UnitOfWork unitOfWork = new UnitOfWork())
             {
-                return unitOfWork.ResponseDataRepository.GetAllCertificatesResponseData().ToList();
+                return unitOfWork.ResponseDataRepository.GetAllCertificatesResponseData(ResponseModel.DeviceDetail.VersionNo).ToList();
             }
         }
 

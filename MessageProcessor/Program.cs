@@ -168,7 +168,7 @@ namespace Verisoft.CardixNET.TMS
             try
             {
                 sslStream.AuthenticateAsServer(serverCertificate, true, SslProtocols.Tls12, false);
-                sslStream.ReadTimeout = 30 * 1000;
+                sslStream.ReadTimeout = 60 * 1000;
 
                 while (tcpClient.Connected)
                 {

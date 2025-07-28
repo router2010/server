@@ -18,5 +18,6 @@ namespace Verisoft.CardixNET.TMS.Domain.Entities
         public int INSERTUSER_ID { get; set; }
         public DateTime? LASTUPDATEDATE { get; set; }
         public int? LASTUPDATEUSER_ID { get; set; }
+        public bool IS_NEW_CERTIFICATE { get; set; }
     }
 }

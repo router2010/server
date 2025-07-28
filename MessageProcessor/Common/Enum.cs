@@ -162,7 +162,11 @@
             Iphone = 3095,
             Flypos = 3111
         }
-
+        public enum CertificateVersion
+        {
+            NewVersion = 1,
+            OldVersion = 0
+        }
         public enum TableType
         {
             VTERM = 2045,

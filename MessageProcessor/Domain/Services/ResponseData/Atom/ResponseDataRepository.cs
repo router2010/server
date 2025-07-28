@@ -1,11 +1,16 @@
-﻿using System;
+﻿using Dapper;
+using Dapper.Contrib.Extensions;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
-using Dapper;
-using Dapper.Contrib.Extensions;
+using Verisoft.CardixNET.TMS.Common;
+using Verisoft.CardixNET.TMS.Domain.Dtos;
 using Verisoft.CardixNET.TMS.Domain.Entities;
 using Verisoft.CardixNET.TMS.Domain.UnitOfWork;
+using Verisoft.CardixNET.TMS.Helper;
+using Verisoft.CardixNET.TMS.Model;
+using Verisoft.Logger;
 
 namespace Verisoft.CardixNET.TMS.Domain.Services.ResponseData.Atom
 {
@@ -58,20 +63,51 @@ namespace Verisoft.CardixNET.TMS.Domain.Services.ResponseData.Atom
             );
         }
 
-        public IEnumerable<RESPONSE_DATA> GetAllCertificatesResponseData()
+        public IEnumerable<RESPONSE_DATA> GetAllCertificatesResponseData(string versionNo)
         {
-            return Connection.Query<RESPONSE_DATA>(
-                "SELECT * FROM [RESPONSE].RESPONSE_DATA WHERE (TABLE_TYPE_ID = @CERTROOT OR TABLE_TYPE_ID = @CERTCLIENT OR TABLE_TYPE_ID = @CERTKEY)",
+            try
+            {
+                int applicationVersionNo = Convert.ToInt16(versionNo.Substring(versionNo.Length - 3));
+                if (applicationVersionNo > 119)
+                {
+                    return Connection.Query<RESPONSE_DATA>(
+                    "SELECT * FROM [RESPONSE].RESPONSE_DATA WHERE (TABLE_TYPE_ID = @CERTROOT OR TABLE_TYPE_ID = @CERTCLIENT OR TABLE_TYPE_ID = @CERTKEY) AND IS_NEW_CERTIFICATE = @CERTIFICATEVERSION",
+                    param: new
+                    {
+                        CERTROOT = Common.Enums.TableType.VCERTROOT,
+                        CERTCLIENT = Common.Enums.TableType.VCERTCLIENT,
+                        CERTKEY = Common.Enums.TableType.VCERTKEY,
+                        CERTIFICATEVERSION = Common.Enums.CertificateVersion.NewVersion
+                    },
+                    transaction: Transaction
+                );
+                }
+                else
+                {
+                return Connection.Query<RESPONSE_DATA>(
+                "SELECT * FROM [RESPONSE].RESPONSE_DATA WHERE (TABLE_TYPE_ID = @CERTROOT OR TABLE_TYPE_ID = @CERTCLIENT OR TABLE_TYPE_ID = @CERTKEY) AND IS_NEW_CERTIFICATE = @CERTIFICATEVERSION",
                 param: new
                 {
                     CERTROOT = Common.Enums.TableType.VCERTROOT,
                     CERTCLIENT = Common.Enums.TableType.VCERTCLIENT,
-                    CERTKEY = Common.Enums.TableType.VCERTKEY
+                    CERTKEY = Common.Enums.TableType.VCERTKEY,
+                    CERTIFICATEVERSION = Common.Enums.CertificateVersion.OldVersion
                 },
                 transaction: Transaction
-            );
+                );}
+            }
+            catch (System.Exception ex)
+            {
+                int applicationVersionNo = Convert.ToInt16(versionNo.Substring(versionNo.Length - 3));
+                Program.LogClass.AddLog(new LogMessage
+                {
+                    Level = LogLevel.Exception,
+                    Type = LogType.Task,
+                    Message = string.Format("GetAllCertificatesResponseData:{0}-{0}-{0}", applicationVersionNo ,versionNo, ex)
+                });
+                return null;
+            }
         }
-
         public IEnumerable<RESPONSE_DATA> GetApplicationsResponseDate()
         {
             return Connection.Query<RESPONSE_DATA>(
