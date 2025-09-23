@@ -68,7 +68,7 @@ namespace Verisoft.CardixNET.TMS.Domain.Services.ResponseData.Atom
             try
             {
                 int applicationVersionNo = Convert.ToInt16(versionNo.Substring(versionNo.Length - 3));
-                if (applicationVersionNo > 119)
+                if (applicationVersionNo > 122)
                 {
                     return Connection.Query<RESPONSE_DATA>(
                     "SELECT * FROM [RESPONSE].RESPONSE_DATA WHERE (TABLE_TYPE_ID = @CERTROOT OR TABLE_TYPE_ID = @CERTCLIENT OR TABLE_TYPE_ID = @CERTKEY) AND IS_NEW_CERTIFICATE = @CERTIFICATEVERSION",
