@@ -47,34 +47,16 @@ namespace Verisoft.CardixNET.TMS.Domain.Services.ResponseData.Atom
             ).FirstOrDefault();
         }
 
-        public IEnumerable<RESPONSE_DATA> GetResponseDataByTerminalId(int terminalId, string versionNo)
+        public IEnumerable<RESPONSE_DATA> GetResponseDataByTerminalId(int terminalId)
         {
             try
             {
-                // Parse version number
-                int applicationVersionNo = Convert.ToInt16(versionNo.Substring(versionNo.Length - 3));
-                int certVersion = applicationVersionNo > 125
-                    ? (int)Common.Enums.CertificateVersion.NewVersion
-                    : (int)Common.Enums.CertificateVersion.OldVersion;
-
-                Program.LogClass.AddLog(new LogMessage
-                {
-                    Level = LogLevel.Info,
-                    Type = LogType.Task,
-                    Message = $"GetResponseDataByTerminalId: Terminal={terminalId}, Version={versionNo}, ParsedVersion={applicationVersionNo}, CertVersion={certVersion}"
-                });
-
                 // Query certificates
-                var certificates = Connection.Query<RESPONSE_DATA>(
-                    @"SELECT * FROM [RESPONSE].RESPONSE_DATA WHERE (TERMINAL_ID = @TERMINAL_ID OR TERMINAL_ID IS NULL) AND TABLE_TYPE_ID NOT IN (@CERTROOT, @CERTCLIENT, @CERTKEY, @REMOTEAPP) AND IS_NEW_CERTIFICATE = @CERTIFICATEVERSION ORDER BY TABLE_TYPE_ID",
+                var certificates = Connection.Query<RESPONSE_DATA>("SELECT * FROM [RESPONSE].RESPONSE_DATA WHERE (TERMINAL_ID = @TERMINAL_ID OR TERMINAL_ID IS NULL ) AND (TABLE_TYPE_ID IN ( SELECT TABLE_ID FROM [RESPONSE].PARAM_TABLE_RELATIONS WHERE [PROCESSING_CODE] = @PROCCODE ))",
                     param: new
                     {
                         TERMINAL_ID = terminalId,
-                        CERTROOT = Common.Enums.TableType.VCERTROOT,
-                        CERTCLIENT = Common.Enums.TableType.VCERTCLIENT,
-                        CERTKEY = Common.Enums.TableType.VCERTKEY,
-                        REMOTEAPP = Common.Enums.TableType.VAPPLICATION,
-                        CERTIFICATEVERSION = certVersion
+                        PROCCODE = Common.ProcessingCodes.PrmDownload
                     },
                     transaction: Transaction
                 ).ToList();
@@ -87,7 +69,7 @@ namespace Verisoft.CardixNET.TMS.Domain.Services.ResponseData.Atom
                 {
                     Level = LogLevel.Exception,
                     Type = LogType.Task,
-                    Message = $"Exception in GetResponseDataByTerminalId: Terminal={terminalId}, Version={versionNo}, Exception={ex}"
+                    Message = $"Exception in GetResponseDataByTerminalId: Terminal={terminalId}, Exception={ex}"
                 });
 
                 return Enumerable.Empty<RESPONSE_DATA>();
@@ -108,26 +90,29 @@ namespace Verisoft.CardixNET.TMS.Domain.Services.ResponseData.Atom
                     Message = $"Version: {versionNo}, Parsed Version No: {applicationVersionNo}"
                 });
 
-                int certVersion = applicationVersionNo > 125
+                int certVersion = applicationVersionNo > 126
                     ? (int)Common.Enums.CertificateVersion.NewVersion
                     : (int)Common.Enums.CertificateVersion.OldVersion;
 
                 // Query all matching certificates
-                var certificates = Connection.Query<RESPONSE_DATA>(
-                    "SELECT * FROM [RESPONSE].RESPONSE_DATA " +
-                    "WHERE (TABLE_TYPE_ID = @CERTROOT OR TABLE_TYPE_ID = @CERTCLIENT OR TABLE_TYPE_ID = @CERTKEY) " +
-                    "AND IS_NEW_CERTIFICATE = @CERTIFICATEVERSION " +
-                    "ORDER BY TABLE_TYPE_ID",
+                var certificates = Connection.Query<RESPONSE_DATA>("SELECT * FROM [RESPONSE].RESPONSE_DATA WHERE (TABLE_TYPE_ID IN (SELECT TABLE_ID FROM [RESPONSE].PARAM_TABLE_RELATIONS WHERE [PROCESSING_CODE] = @PROCCODE) AND IS_NEW_CERTIFICATE = @CERTIFICATEVERSION)",
                     param: new
                     {
-                        CERTROOT = Common.Enums.TableType.VCERTROOT,
-                        CERTCLIENT = Common.Enums.TableType.VCERTCLIENT,
-                        CERTKEY = Common.Enums.TableType.VCERTKEY,
+                        PROCCODE = Common.ProcessingCodes.PrmCertDownload,
                         CERTIFICATEVERSION = certVersion
                     },
                     transaction: Transaction
                 ).ToList(); // Convert to list to iterate multiple times
+                foreach (var cert in certificates)
+                {
+                    Program.LogClass.AddLog(new LogMessage
+                    {
+                        Level = LogLevel.Info,
+                        Type = LogType.Task,
+                        Message = $"GetAllCertificatesResponseData: RESPONSE_DATA_ID={cert.RESPONSE_DATA_ID}, TERMINAL_ID={cert.TERMINAL_ID}, CertVersion={certVersion}"
+                    });
 
+                }
                 return certificates;
             }
             catch (System.Exception ex)

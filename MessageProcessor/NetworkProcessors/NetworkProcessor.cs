@@ -580,7 +580,7 @@ namespace Verisoft.CardixNET.TMS.NetworkProcessors
         {
             using (UnitOfWork unitOfWork = new UnitOfWork())
             {
-                return unitOfWork.ResponseDataRepository.GetResponseDataByTerminalId(_terminal.TERMINAL_ID, ResponseModel.DeviceDetail.VersionNo).OrderBy(r => r.TABLE_TYPE_ID).ToList();
+                return unitOfWork.ResponseDataRepository.GetResponseDataByTerminalId(_terminal.TERMINAL_ID).OrderBy(r => r.TABLE_TYPE_ID).ToList();
             }
         }
 
