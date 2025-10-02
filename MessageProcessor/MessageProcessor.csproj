@@ -218,6 +218,7 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
+    <None Include="2026pfx.pfx" />
     <None Include="App.config">
       <SubType>Designer</SubType>
     </None>
